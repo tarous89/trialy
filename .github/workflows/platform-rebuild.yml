@@ -4,7 +4,7 @@ name: Platform rebuild
 # policies, so a suite run as one would prove nothing (TECHNICAL_SCOPE.md 9.5).
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/platform-rebuild-**']
     paths: ['app/**', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
   pull_request:
     paths: ['app/**', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
