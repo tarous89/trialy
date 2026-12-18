@@ -1,6 +1,6 @@
 # Platform rebuild scope — 17 December 2026
 
-Status: **scope with the owner's answers of 18 December 2026 worked in. Nothing in this folder has been built.** The running service and the rest of this repository are unchanged.
+Status: **being built.** Phase 0 (architecture validation) is done: see `MEASUREMENTS.md` and the builder entries in `DECISIONS.md`. Nothing of the product is built yet. The running service and the rest of this repository are unchanged.
 
 The owner asked for the Platform to be rebuilt from scratch, hosted inside the Intel web service like the other TrialAgents apps, with the interface kept as it is, automations removed, and four functions: host every assistant-generated app in one workspace; link all apps to one database; enforce access control and audit with minimal delay; keep the database schema clear and mergeable. Priorities: performance, then flexibility in hosting code, then access control and audit.
 

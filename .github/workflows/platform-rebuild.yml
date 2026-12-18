@@ -1,0 +1,61 @@
+name: Platform rebuild
+# Tests of the rebuilt Platform (docs/scopes/platform-rebuild-2026-12-17). They run on
+# PostgreSQL 16 as an ordinary database role: a superuser skips privileges and row
+# policies, so a suite run as one would prove nothing (TECHNICAL_SCOPE.md 9.5).
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
+  pull_request:
+    paths: ['app/**', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  database:
+    name: request protocol and isolation (PostgreSQL 16)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Start PostgreSQL 16 with default logging and a slow-statement log
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "alter system set log_min_duration_statement = 200" -c "select pg_reload_conf()"
+          sudo -u postgres psql -c "create role platform_app login createrole password 'platform'" -c "create database platform_test owner platform_app"
+          sudo -u postgres psql -d platform_test -c "create extension pg_trgm"
+          sudo chmod -R a+rX /var/log/postgresql
+          echo "PLATFORM_TEST_PGLOG=$(sudo -u postgres psql -Atc "select pg_current_logfile()" | grep . || ls /var/log/postgresql/*.log | head -1)" >> "$GITHUB_ENV"
+      - run: node --test tests/phase0/request.test.mjs
+        env:
+          PLATFORM_TEST_DATABASE_URL: postgres://platform_app:platform@127.0.0.1:5432/platform_test
+  containment:
+    name: native app containment (Chromium, Firefox, WebKit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node --test tests/containment/containment.test.mjs
+        env:
+          CONTAINMENT_ENGINES: chromium,firefox,webkit
+          CONTAINMENT_REPORT: containment
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: containment-report
+          path: containment-*.json
+          retention-days: 14

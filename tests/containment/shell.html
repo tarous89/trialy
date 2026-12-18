@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>App shell</title>
+<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style>
+<body>
+<script>
+// Phase 0 prototype of the native shell (TECHNICAL_SCOPE.md 12.3): the same for every app,
+// holds no secret, creates the app frame from a document the host posts, and forwards
+// well-formed messages. It never inserts app-provided HTML into its own document.
+let app = null
+addEventListener('message', event => {
+  const message = event.data
+  if (event.source === parent && message && message.type === 'load' && typeof message.document === 'string' && !app) {
+    app = document.createElement('iframe')
+    app.setAttribute('sandbox', 'allow-scripts')
+    app.srcdoc = message.document
+    document.body.append(app)
+  } else if (app && event.source === app.contentWindow && message && typeof message === 'object') {
+    parent.postMessage({ type: 'app', message, activation: navigator.userActivation ? navigator.userActivation.isActive : null }, '*')
+  }
+})
+parent.postMessage({ type: 'shell-ready' }, '*')
+</script>

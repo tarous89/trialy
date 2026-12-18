@@ -83,4 +83,19 @@ A second outside review of the merged scope returned 24 findings and a general c
 
 ## Builder entries
 
-None yet.
+Dated entries by the builder: deviations, resolved "verify" items and owner answers received during the build. Earlier entries are never rewritten.
+
+### 18 December 2026, phase 0
+
+| # | Subject | Entry |
+|---|---|---|
+| B1 | `TCP_NODELAY` on the shared database client | postgres.js 3.4.7 leaves Nagle's algorithm on and writes the four messages of a split request separately, so a request above about 1 KB took two round trips. With no-delay set on the client's sockets it is one flight at every size measured (to 200 KB). The Platform sets it through the client's `socket` option when it is staged into Intel (phase 2, an edit to Intel's `db/client-config.mjs` listed with the other staged edits). It changes no behaviour of the sibling apps except that their small writes are no longer held back. Evidence: MEASUREMENTS.md, assumption 1. |
+| B2 | Request form | Form C (split) is built. Measured against B and D on the workload of section 20; it is the fastest on every operation, holds connections for the shortest time and is the only form with no record value in the log. MEASUREMENTS.md, assumptions 2 and 3. |
+| B3 | Search statement | The simple form (filter by the trigram index, sort, limit) is built. Collecting the matched ids first was faster for rare terms (1 ms against 50 ms) and broke the 80 ms budget for a term found in every row (355 ms). |
+| B4 | Save statement | Grouped by table and kind, as section 8.2 specifies. One expression per change was measured: equal up to 5 changes, twice as slow at 50. |
+| B5 | Creating a workspace is serialised | Two workspaces created at the same moment failed with "tuple concurrently updated" (concurrent grants to the same login role). Workspace creation takes a transaction-level advisory lock, so creations run one after another. It is rare and takes milliseconds. |
+| B6 | Native app containment in Chromium: **open, with the owner** | The containment test found two ways out of the app frame in Chromium 158 that no policy closes: `<link rel=prerender>` (a request to any address, so data the viewer can read could be sent out by an app) and WebRTC (UDP to any address). Section 12.3 names WebRTC as a residual risk and says the native runtime is enabled only in engines where the test records none. Read strictly, native apps would be off in Chrome and Edge. Put to the owner with the Phase 0 pull request; phases 1 and 2 do not depend on the answer, phase 3 does. |
+| B7 | Workspace role is a barrier for compiled SQL only | A statement that runs `reset role` inside a request regains the login role. The Platform never executes SQL text from an app, a person or an assistant; the compiler emits every statement and never emits `reset role` or `set role`. A test in phase 1 asserts that no compiled statement can contain either. |
+| B8 | Audit `changes` are keyed by physical column name | The statement-level trigger records the changed columns under their physical names (`c_<id>`); the reader maps them to field names through the catalog, so a renamed field shows its current name in the log. |
+| B9 | Governor values | Stay at the starting values of section 4 (3 of 5 connections, 2 per workspace, `busy` after 2 s): at 50 requests a second the Platform held on average 0.3 connections. |
+| B10 | Not verified in phase 0 | The production database's logging settings and role rights (section 24 item 16); the containment test inside the ChatGPT and Claude hosts (fallback of 12.3 applies until it passes: native apps open on the website from those hosts); the Intel memory gate with the Platform enabled (phase 2). |
