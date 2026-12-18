@@ -1,7 +1,7 @@
 # TrialAgents Platform rebuild — technical scope
 
 Status: scope of 17 December 2026 with the owner's answers of 18 December 2026 worked in ([DECISIONS.md](DECISIONS.md)). Nothing described here has been built.
-External review of 18 December 2026: its findings and the owner's answers to them (D18 to D25) are worked into the text. A short "Review F…" comment marks each place and says what changed and why; section 27 is the index.
+External review of 18 December 2026: its findings and the owner's answers to them (D18 to D25) are worked into the text, and so are the two decisions that followed the same day (D26 on sends, D27 on plans; marked "Owner D26" and "Owner D27"). A short "Review F…" comment marks each place and says what changed and why; section 27 is the index.
 Audience: the engineer or agent who builds it, who may have no other context. Read [SCOPE.md](SCOPE.md) first for the product intent, then this document, then the appendices as each phase needs them.
 
 | Appendix | Content | Needed in phase |
@@ -202,6 +202,55 @@ Consequences to handle:
 
 > **Review F2.3 (18 Dec 2026).** Creating an organization no longer follows from the first sign-in. *Why:* that contradicted 17.1, where an external account is never a member of any organization or workspace.
 
+### 5.4 Plans and limits
+
+Owner decision D27. A plan belongs to an organization.
+
+| Plan | Price | Emails to people outside, per day | Apps | Team members |
+|---|---|---|---|---|
+| Free | none | 10 | 5 | 3 |
+| Startup | $195 a month | 50 | 20 | 10 |
+| Business | $495 a month | 200 | 100 | 99 |
+| Enterprise | agreed with each customer | set per organization | set per organization | set per organization |
+
+These three numbers are the only differences between plans in the first release. Every function is available on every plan.
+
+```sql
+platform.plans(id text pk, name, price_cents int, currency text,
+               external_emails_per_day int, max_apps int, max_members int)   -- seeded: free, startup, business, enterprise
+platform.organizations(…, plan text not null default 'free' → platform.plans,
+               plan_limits jsonb)                                            -- Enterprise only: the agreed numbers
+platform.org_usage(org_id, day date, external_emails int not null default 0, pk(org_id, day))
+```
+
+What is counted:
+
+- **Emails to people outside.** One for each recipient address of each message, when the address is not the account address of a member of the organization. Every email the platform queues for the organization counts: `send_email` through either sender (15.3), exchange invitations, reminders, updates, digests and notices (16), and app-share invitations (17.2). Not counted: emails to members, one-time codes (they keep their own limit of 5 an hour) and invitations to join the organization (a link, no email; 5.3). A day is a calendar day in UTC.
+- **Apps.** Rows of `platform.apps` that are not archived, over all workspaces of the organization. The draft of a new app counts.
+- **Team members.** Rows of `platform.org_members`, owners included. Guests, link visitors and exchange recipients are not members and do not count.
+
+Enforcement is in the database, inside the one message of the request (7.1), so it adds no round trip:
+
+1. `platform.claim_external_emails(n)` runs in the statement that writes the outbox rows. It adds `n` to today's row of `org_usage` (`insert … on conflict … do update … returning`) and raises `PV007` when the sum passes the limit. The transaction rolls back: the send is refused whole, nothing is queued and the counter is unchanged.
+2. `platform.claim_app_slot()` runs when an app row is created (draft of a new app, installation, duplicate) or restored from the archive. It locks the organization row, counts and raises `PV007` at the limit.
+3. `platform.claim_member_slot()` runs when an invitation is created (check only) and when it is accepted (lock, count, insert).
+4. All three are `security definer`: the workspace role cannot read rows of other workspaces (9.5). The limit is `plan_limits` when set, else the row of `platform.plans`.
+5. The router maps `PV007` to the error `plan_limit` with `{limit: 'external_emails' | 'apps' | 'members', max, used, plan}`. The interface shows it through the shared notice (14.2 item 8), for example: "Your Free plan allows 10 emails a day to people outside your organization. An organization owner can upgrade on the Subscription page." Assistants receive the same code and text.
+6. Emails the worker creates (scheduled reminders, digests, notices; 16.4) claim in the same way when they are queued. Without quota the item stays scheduled and is tried again after the next 00:00 UTC; a reminder or notice whose date has passed by then is dropped. One `org_audit` row per organization and day records that the limit was reached.
+7. Usage above the limit of the current plan (a subscription ended, a lower plan chosen): nothing is archived, removed or blocked. New apps, new members and further sends are refused until usage is under the limit.
+
+Billing:
+
+- Stripe, through Intel's shared set-up (D10; Appendix D8). Two recurring prices in US dollars, created by the owner in the Stripe dashboard; their ids come from the environment (`PLATFORM_STRIPE_PRICE_STARTUP`, `PLATFORM_STRIPE_PRICE_BUSINESS`; names only, rule 6 of section 0 applies).
+- An organization owner starts checkout for one organization; the session carries `metadata.platform_organization` and the plan. The webhook branch sets `organizations.plan` when a subscription starts, changes or ends. An ended or unpaid subscription puts the organization back on `free`.
+- Changing between Startup and Business, and cancelling, go through Stripe's billing portal ("Manage subscription", as today).
+- Enterprise has no checkout. TrialAgents sets `plan = 'enterprise'` and `plan_limits` with a documented script (`scripts/set-plan.mjs`); no screen is built for it in the first release.
+- Today's subscription is not carried over: one product, "TrialAgents Team" at €490 a month, with the Stripe ids kept on the user row (`src/server/subscription.ts`). The rebuild starts with no subscribers.
+
+The Subscription page changes only as far as 14.2 item 9 allows.
+
+> **Owner D27 (18 Dec 2026).** This section is new. It replaces "the Subscription page keeps its appearance" of D10 and backlog decision K1 of 19 November 2026, which had left plans, seats and quotas open. *Why:* the owner replaced the send restrictions with limits by plan and named the plans, prices and limits.
+
 ## 6. Data plane
 
 ### 6.1 Schemas
@@ -217,7 +266,8 @@ Types and constraints are indicative; names are fixed unless there is a reason r
 
 ```sql
 -- organizations and people
-platform.organizations(id uuid pk, name, created_at, billing jsonb)
+platform.organizations(id uuid pk, name, created_at, billing jsonb, plan text not null default 'free', plan_limits jsonb)   -- section 5.4
+platform.plans(…), platform.org_usage(org_id, day, external_emails)   -- section 5.4
 platform.org_members(org_id, user_id text → public.users, role text check (role in ('owner','member')), created_at, pk(org_id,user_id))
 platform.invitations(id, org_id, label, role, grants jsonb, token_hash, expires_at, accepted_at, revoked_at, created_by)
 
@@ -229,7 +279,7 @@ platform.workspaces(
   home_version   bigint not null default 1,   -- bumped when apps or projects change
   chatgpt_data_max, chatgpt_apps_max, claude_data_max, claude_apps_max text default 'edit',
   archived_at, created_at)
-platform.workspace_members(workspace_id, user_id, external_send boolean default false, pk(workspace_id,user_id))
+platform.workspace_members(workspace_id, user_id, pk(workspace_id,user_id))   -- no external_send flag (D26)
 platform.assistant_limits(workspace_id, user_id, assistant, data_level, apps_level, pk(...))
 platform.projects(id, workspace_id, name, archived_at, version)
 
@@ -519,7 +569,7 @@ Rules, in evaluation order:
    - Any other table follows `platform.table_access`: the most specific row wins (person and table, then team and table, then person and all tables, then team and all tables). Default for members when no row exists: `edit` (owner decision D23). Guests and links never get this default, and an assistant stays capped by its Data level.
    - Through an app, the effective right on a table is the lower of the table right and the app role, and is further limited to the columns and modes of the app's binding.
 5. **Assistants.** For principal `chatgpt` or `claude`: the lower of the organization maximum, the person's own rights and the person's personal limit, separately for Data and for Apps. Data `view` removes writes; Data `blocked` removes all record access. Apps is `blocked` unless the person owns the target app or is creating a new one; Apps `edit` still requires a person's approval for every app change (decision A4).
-6. **External send.** Sending to people outside the workspace requires `workspace_members.external_send` or organization owner. The right belongs to a person. An assistant acting for that person sends under it, with Data level Edit, after confirming with the person in the conversation (owner decision D20, section 13.2 item 6).
+6. **Sending to people outside.** There is no per-person right any more (owner decision D26); the `external_send` flag of today is not rebuilt. An organization owner or member may send to people outside the organization wherever the app or screen offers it. A guest, a link visitor or an exchange recipient never sends on the organization's behalf. An assistant acting for a member sends with Data level Edit, and its send counts as that person's request (section 13.2 item 6). Volume is limited by the organization's plan only (section 5.4).
 7. **Project scope.** An app whose manifest scope is `project` sees only rows in `_project_rows` for its project.
 
 Cases that follow from the rules above, stated so that nobody has to derive them:
@@ -530,9 +580,11 @@ Cases that follow from the rules above, stated so that nobody has to derive them
 
 > **Review F4.1 (18 Dec 2026).** The default for a table with no rule is `edit` (D23), and the three cases above are spelled out. *Why:* with `view` as default, apps could not write to shared tables until an owner opened each one; decision A2 requires that restricted data stays protected through a merge.
 
+> **Owner D26 (18 Dec 2026).** Rule 6 no longer names a right, and the Access page no longer shows the row "Send to people outside the workspace". *Why:* the owner lifted the restrictions on sending and limits it by plan only. The assistant dials stay: they are the organization's own setting for what an assistant may do.
+
 Who may change what: as in Appendix C §D.2 (an owner sets any role; an editor grants Editor or Viewer; a viewer grants Viewer; only owners lower or remove; never your own role; people only, never an assistant). Access requests and member removal with ownership transfer are kept as implemented today.
 
-Access grid (`read_access_grid`, `save_access_grid`): the interface renders whatever row kinds the server returns. Return `project`, `tool`, `database`, `table`, `connection` and `external_send` rows. Do not return `column`, `app_section`, `workflow` or `automation` rows (owner decision D12; a visible change listed in SCOPE.md section 4.1).
+Access grid (`read_access_grid`, `save_access_grid`): the interface renders whatever row kinds the server returns. Return `project`, `tool`, `database`, `table` and `connection` rows. Do not return `column`, `app_section`, `workflow` or `automation` rows (owner decision D12), nor the `external_send` row (owner decision D26). Both are visible changes listed in SCOPE.md section 4.1.
 
 ### 9.2 Snapshot
 
@@ -541,7 +593,7 @@ Computed by one SQL statement per `(workspace, user, principal)`, and for `guest
 ```ts
 type AccessSnapshot = {
   workspaceId, userId, principal, accessVersion,
-  orgRole: 'owner'|'member'|null, archived: boolean, externalSend: boolean,
+  orgRole: 'owner'|'member'|null, archived: boolean,
   assistant: null | {data:'edit'|'view'|'blocked', apps:'edit'|'view'|'blocked'},
   apps:   Map<appId,   {role:'owner'|'editor'|'viewer', projectId: string|null}>,
   tables: Map<tableId, 'view'|'edit'>,              // direct access, as on the Database page
@@ -845,14 +897,17 @@ Today a confirmation counts as a person's click when it arrives through a panel-
 3. **Website only**, never in the panel: access changes (`save_access_grid`, roles, team default, assistant levels), connector creation and credentials, member removal, schema changes that drop or merge. The panel shows the review link, as it does today for connectors.
 4. The audit row of every approved change records the channel (`website`, `panel-chatgpt`, `panel-claude`) and the token id.
 5. A model-visible tool can never confirm a preview. `commit_change` with a `review` argument (today model-visible, `src/server/mcp.ts:114`) is not carried over.
-6. **Sends to people outside the organization** (owner decision D20): emails through either sender, exchange emails and invitations, publishing to recipients. One rule for all of them:
+6. **Sends to people outside the organization** (owner decisions D20 and D26): emails through either sender, exchange emails and invitations, publishing to recipients. One rule for all of them:
    - A person's click on Send is the approval, on the website or in the panel, where the approval token of item 2 travels with the click. No second confirmation is added. A kept review screen whose button is that Send click stays as it is.
-   - An assistant sends after it has confirmed the recipients and the content with the person in the conversation. No click in the panel or on the website is required. The send tools take `confirmedWithUser: true` and refuse without it; their descriptions tell the assistant to show recipients, subject and text and to wait for a yes; they are annotated as having an effect outside, so that a host can ask in its own way. This is a send, not the confirmation of a preview, so item 5 stands.
-   - In both cases the person must hold the external-send right (section 9.1 rule 6), the limits and suppression lists of section 15.3 apply, and the audit row records the channel: `website`, `panel-chatgpt`, `panel-claude`, `conversation-chatgpt` or `conversation-claude`.
+   - An assistant's send is taken as the person's request. No click in the panel or on the website is required, and the send tools take no confirmation flag. Their descriptions say to send when the person asked for it and to tell the person what was sent; they are annotated as having an effect outside, so that a host can ask in its own way. This is a send, not the confirmation of a preview, so item 5 stands.
+   - The only limit on volume is the organization's plan (section 5.4). The limits per workspace and per recipient of today, the recipient rule of the TrialAgents sender and the per-person right are not rebuilt (15.3, 9.1 rule 6). The suppression and unsubscribe lists stay: they serve the people who receive the email.
+   - The audit row records the person, the principal and the channel: `website`, `panel-chatgpt`, `panel-claude`, `conversation-chatgpt` or `conversation-claude`.
 
 > **Review F1.4 and F2.2 (18 Dec 2026).** Item 6 replaces "external sends" in the website-only list and "an assistant's send is always a preview" in 15.3 (D20). *Why:* the same kind of send was treated in three different ways; the owner set one rule.
 
-Residual dependence, to be stated to the owner: in the panel, the platform still relies on ChatGPT and Claude to keep panel-only tools and `_meta` away from the model. The token adds a second barrier and an audit trail; it is not cryptographic proof of a human. Item 3 exists because of this. For item 6 the platform cannot check that the conversation took place: it relies on the assistant and on the host's own prompts, so an instruction hidden in a document or record that an assistant reads could cause a send. The external-send right, the recipient rule of the TrialAgents sender, the daily limits and the log bound the effect; revisit the rule if misuse is seen.
+> **Owner D26 (18 Dec 2026).** Item 6 no longer asks the assistant for a confirmation flag and no longer refers to a send right or to daily limits. *Why:* the owner's words: "if assistant approves, we trust it was based on user's request. lets lift these restrictions on sending emails. just limit sending based on subscription to avoid spam". The rule covers sends only; every other approval in this section is unchanged.
+
+Residual dependence, to be stated to the owner: in the panel, the platform still relies on ChatGPT and Claude to keep panel-only tools and `_meta` away from the model. The token adds a second barrier and an audit trail; it is not cryptographic proof of a human. Item 3 exists because of this. For item 6 the owner decided that an assistant's send is trusted as the person's request (D26). The plan limit bounds the volume and the log records every send.
 
 ## 14. Interface compatibility
 
@@ -881,9 +936,12 @@ Only these. Log each in `docs/scopes/platform-rebuild-2026-12-17/UI_CHANGES.md` 
 6. The app frame host (`FrontendCodeRuntime.tsx`): the changes of section 12.4 and the native shell. No visual change.
 7. Wording that names automations in kept dialogs (archive, duplicate, remove member, assistant level descriptions; Appendix A §4b) is shortened by removing the automation clause only.
 
-8. Wording that an owner decision or this document requires, using existing components and with no change of layout: the help text of "JavaScript calculation" in the field editor (D17, section 6.5); one sentence in the sharing review saying that a shared document stays readable until the share ends (D14, section 16.3); the extraction label "recognised by ChatGPT" or "recognised by Claude" if no label exists (D4, section 6.6); the "applying" state of a schema change in the existing review (11.3); and the messages for new error codes (`busy`, `user_action_required`, workspace being updated, app stopped responding), shown through the shared notice or the existing "app unavailable" state.
+8. Wording that an owner decision or this document requires, using existing components and with no change of layout: the help text of "JavaScript calculation" in the field editor (D17, section 6.5); one sentence in the sharing review saying that a shared document stays readable until the share ends (D14, section 16.3); the extraction label "recognised by ChatGPT" or "recognised by Claude" if no label exists (D4, section 6.6); the "applying" state of a schema change in the existing review (11.3); and the messages for new error codes (`busy`, `user_action_required`, `plan_limit`, workspace being updated, app stopped responding), shown through the shared notice or the existing "app unavailable" state.
+9. The Subscription page (`src/web/Subscription.tsx`), for the plans of section 5.4, with the existing cards, list and button styles and no new layout: "Current subscription" shows the plan name (Free, Startup, Business or Enterprise) in place of Personal or Team, and three more rows in its existing details list with today's use against the limits (emails to people outside, apps, team members); the single "Team subscription" card becomes one card each for Startup, Business and Enterprise, listing the price and the three limits; the Enterprise card has a contact link in place of the upgrade button. The server returns the plans and the usage, so the page holds no prices. The lines of today's Team card that section 5.4 does not define (storage, connectors, support) are not shown.
 
 > **Review F2.7 (18 Dec 2026).** Item 8 is new. *Why:* sections 6.5, 6.6, 11.3 and 16.3 already require these texts, while rule 4 of section 0 forbids any edit that is not in this list.
+
+> **Owner D27 (18 Dec 2026).** Item 9 and the `plan_limit` message are new. *Why:* the page offers one plan, Team at €490 a month with unlimited apps; the owner set four plans with other prices and limits.
 
 Anything else that looks necessary is a deviation: record it and ask.
 
@@ -941,11 +999,13 @@ send_email({sender: 'trialagents' | <connector id>, to: string[1..20], subject, 
 | | Sender `trialagents` | Sender = the customer's own Resend connection |
 |---|---|---|
 | Transport | Intel's Resend account (`app/lib/email.ts`), display name "<organization> via TrialAgents", reply-to the acting person | A `generic_https` connector with base `https://api.resend.com`, bearer credential and an operation `POST /emails`; the platform recognises that base address as an email sender, builds the request and adds `Idempotency-Key` |
-| Recipients | Members of the organization and addresses the workspace has a current exchange with | Any address |
-| Limits | Per workspace and per recipient per day (carry today's values from Appendix B §5.6; verify) plus the suppression and unsubscribe lists | The connector's own per-minute limits; the customer's Resend account bears the reputation |
+| Recipients | Any address | Any address |
+| Limits | The organization's plan limit of emails to people outside per day (section 5.4); the suppression and unsubscribe lists | The same plan limit; the connector's own per-minute limits; the customer's Resend account bears the reputation |
 | Set-up | none | An assistant prepares the connector from a built-in recipe with `prepare_connector`; an owner approves it and enters the key and the sending address on the website |
 
-Rules for both: from an app, a send must follow a user action (as in 15.2), and that click is the approval; an assistant sends after confirming with the person in the conversation (section 13.2 item 6, owner decision D20); a send to anyone outside the organization requires the external-send right. Every send is written to the outbox in the same transaction as its audit row and delivered by the worker (section 22).
+Rules for both: from an app, a send must follow a user action (as in 15.2), and that click is the approval; an assistant's send is taken as the person's request (section 13.2 item 6, owner decision D26); the sender is an organization owner or member, or an assistant acting for one (9.1 rule 6). The plan limit is claimed in the transaction that writes the email to the outbox (`platform.claim_external_emails`, section 5.4); over the limit the send is refused whole with `plan_limit`. Every send is written to the outbox in the same transaction as its audit row and delivered by the worker (section 22).
+
+> **Owner D26 and D27 (18 Dec 2026).** The TrialAgents sender reaches any address; the limits of 200 emails per workspace and 20 per recipient in 24 hours (Appendix B §5.6) are not rebuilt; the plan limit replaces them and counts both senders. *Why:* the owner lifted the restrictions and limits sending by plan. Counting the customer's own Resend account as well is the scope author's reading, recorded as open in SCOPE.md section 15.2.
 
 Verification codes must not wait for the worker's 15 s loop. The code email is written to the outbox and committed; the request answers at once; the web process then makes one delivery attempt straight away, holding no database connection (10 s timeout, `Idempotency-Key` = the email id, the row leased so that the worker does not send it as well). If the attempt fails the row stays queued and the worker retries with the normal backoff. The recipient page keeps its "send again" action under the existing limit of 5 codes per hour.
 
@@ -972,7 +1032,7 @@ Appendix B §7 lists each coupling. In the rebuild:
 | Reads and writes `records` directly (about 8 places), including tracked-table sync writing status rows into the app's tables | The write path of section 8.2 with principal `system` or `recipient` and the app's binding, so validation, audit and versions apply |
 | `document_versions`, `document_payloads` | `platform.document_versions`, `platform.blobs` |
 | `audit_events` | `ws_x._audit` through the audit function; exchange's own event tables stay |
-| Access: `external_send`, group owner, inspector exclusion | Snapshot; the inspector role no longer exists |
+| Access: `external_send`, group owner, inspector exclusion | Snapshot: organization owner, or member with the role the app requires. The `external_send` flag and the inspector role no longer exist (D26) |
 | App bindings and "reads cover only groups the app created" | `app_id` on the group; manifest `exchange: true` |
 | Workspace row lock around writes | Removed. Where the module relied on it for ordering (verify each site), use `select … for update` on the exchange group row |
 | Review flow (`review_required`) | Previews of section 13; sends to recipients follow section 13.2 item 6 |
@@ -986,7 +1046,7 @@ From Appendix B (verify each against the code before changing behaviour):
 1. `current_exchange()` assumes the group owner is the organization owner.
 2. `EXCHANGE_EXPOSE_CODES` returns the one-time code in the response; the rebuilt service must have no such switch outside tests.
 3. `extend_exchange` with notification skips the send rule; it must follow section 13.2 item 6.
-4. Scheduled email batches skip the sending-budget check at send time.
+4. Scheduled email batches skip the sending-budget check at send time. In the rebuild the budget is the plan limit, claimed when the batch is queued (section 5.4 item 6).
 5. The `/report-abuse` link in emails has no handler.
 6. Dead edit branches in `/public-app/call` (public edit mode was removed by migration 096).
 7. Access to a shared document is not re-checked after sharing: once shared, a version stays readable by the recipient whatever happens to the document's own rules. Owner decision D14: keep this behaviour, and say so in the sharing review.
@@ -1056,8 +1116,8 @@ Fewer than 20, with a `tools/list` response under 30 KB (today about 200 tools a
 | `call_connector` | Section 15.2 |
 | `documents` | Search, list, read text, check a quote; for scanned files, fetch the original and store recognised text (section 6.6) |
 | `exchange` | Reads groups, recipients, submissions, messages |
-| `prepare_exchange` | Prepares exchange changes for a person's approval. Emails to recipients (invitations, reminders, published updates) are sent once the assistant has confirmed them with the person in the conversation (section 13.2 item 6) |
-| `send_email` | Section 15.3; sends once the assistant has confirmed recipients and content with the person in the conversation (section 13.2 item 6) |
+| `prepare_exchange` | Prepares exchange changes for a person's approval. Emails to recipients (invitations, reminders, published updates) are sent at the person's request and count against the plan limit (sections 13.2 item 6 and 5.4) |
+| `send_email` | Section 15.3; sends at the person's request, with no further click; counts against the plan limit (sections 13.2 item 6 and 5.4) |
 | `read_logs` | Section 10.3 under the person's rights (never the full owner view) |
 | `access` | Reads effective access; prepares a change for approval on the website |
 | `read_guide` | One guide, under 8 KB, on building apps: manifest, SDK, vendored libraries, limits |
@@ -1116,11 +1176,11 @@ External exchange, email and sign-in are part of the first release; the release 
 |---|---|---|
 | 0. Architecture validation | Throwaway code and tests only: the one-message request through Intel's own client module; try-locks under a running schema change; the workspace role switch and its cost; the queries of section 20 on 100,000 rows with values read from JSON; a hostile native app in three browsers and inside the ChatGPT and the Claude host; esbuild and text extraction inside the Intel memory gate | Each assumption is written into `MEASUREMENTS.md` as proven, or as replaced by its stated fallback (7.1 rule 4, 9.5, 12.3). Both single-flight forms of 7.1 have been tried before three round trips are recorded as accepted. A failed assumption with no stated fallback stops the build and goes to the owner |
 | 1. Data core | `schema.sql`; workspace schemas; catalog; compiler; write path; `begin_request`; access snapshot and triggers; audit triggers; round-trip counter; load script | Section 20 numbers for read, search, save, snapshot; access-table trigger test; audit completeness test (every row change has a log row); cross-workspace fuzz test |
-| 2. Shell and sign-in | Staging into Intel; adapter; router; `me`, organizations, invitations, members; Home, Apps list, Database, Access, Logs; previews; fixtures recorded from the current server | Fixture comparison for the operations of these screens; their Playwright and screenshot tests; Intel memory gate |
-| 3. App hosting | Three runtimes; frame shells; SDK; build; publish and drafts; installation with table connection; catalog apps stripped of automations | 16 catalog apps open, read and save with no server run; containment test in three browsers; a new native app built from files and published |
-| 4. Connectors, email, worker | Section 15; worker thread; outbox; Resend webhook; documents and extraction | An app calls an HTTPS test service through a connector with no connection held during the call; both email senders deliver to a test inbox; a 25 MB document uploads, extracts and is found by search |
+| 2. Shell and sign-in | Staging into Intel; adapter; router; `me`, organizations, invitations, members; plans, limits and the Subscription page (5.4); Home, Apps list, Database, Access, Logs; previews; fixtures recorded from the current server | Fixture comparison for the operations of these screens; a fourth person cannot join a Free organization; a Stripe test subscription moves an organization to Startup and its end moves it back to Free; their Playwright and screenshot tests; Intel memory gate |
+| 3. App hosting | Three runtimes; frame shells; SDK; build; publish and drafts; installation with table connection; catalog apps stripped of automations | 16 catalog apps open, read and save with no server run; a sixth app in a Free organization is refused with `plan_limit`; containment test in three browsers; a new native app built from files and published |
+| 4. Connectors, email, worker | Section 15; worker thread; outbox; Resend webhook; documents and extraction | An app calls an HTTPS test service through a connector with no connection held during the call; both email senders deliver to a test inbox; the eleventh email to an outside address on one day from a Free organization is refused with `plan_limit` and nothing is queued; a 25 MB document uploads, extracts and is found by search |
 | 5. External exchange | Section 16 and 17 | Carried-over exchange tests pass; recipient pages pass their browser tests; an external account claims an address and opens a room without a code; "Shared with me" lists it; revocation takes effect on the next request |
-| 6. Assistants | Section 19; approval tokens | From a clean conversation in each host: build and publish an app in three tool calls or fewer plus one approval; ChatGPT runs a `read` connector call directly; a model-visible tool cannot confirm any preview (test); a send without `confirmedWithUser` is refused (test); for a scanned document the assistant receives `text_unavailable`, stores recognised text, and the document is then found by search |
+| 6. Assistants | Section 19; approval tokens | From a clean conversation in each host: build and publish an app in three tool calls or fewer plus one approval; ChatGPT runs a `read` connector call directly; a model-visible tool cannot confirm any preview (test); an assistant's `send_email` is queued with no click and logged with its conversation channel (test); for a scanned document the assistant receives `text_unavailable`, stores recognised text, and the document is then found by search |
 | 7. Schema tools | Section 11 | Merge two tables used by three apps: all three open with merged rows; restore reverts it while nothing was edited, and after an edit the full revert is refused and the archived table comes back; merge columns and merge rows likewise; a plan against a stale `schema_version` is refused |
 
 Catalog apps across phases. The exit test of phase 3 is: all 16 catalog apps open, read and save records with no server run, while `documents.*`, `exchange.*`, `connectors.*` and `email.*` answer `capability_unavailable` from a stub. Screens that need those are not part of this exit. Phase 4 runs again the apps that use documents, connectors or email. Phase 5 runs again the apps that use exchange and ends with the complete test suites of all 16 apps. The release test after phase 7 runs them once more.
@@ -1166,7 +1226,7 @@ Verify before relying on (each marked "verify" above is repeated here):
 6. How each host accepts a PDF returned by a tool, for assistant text recognition; that the interface has a label for the extraction state (6.6).
 7. Reachability of each "legacy" operation with `simpleApps` on (14.2).
 8. Whether `run_component_frontend` is needed by name for the standard tracker (12.6).
-9. Today's email limits (15.3). Which emails are sent inside the request is resolved: none today (Appendix B §5.8).
+9. Resolved: today's email limits are not carried over; the plan limit replaces them (D26, D27). Which emails are sent inside the request is resolved: none today (Appendix B §5.8).
 10. Each exchange defect and each workspace-lock site (16.2, 16.3).
 11. Whether permitted response fields can express "the whole response" for services such as OpenAI (15.1).
 12. Whether ChatGPT and Claude hide `_meta` and panel-only tools from the model in their current versions (13.2).
@@ -1189,7 +1249,7 @@ Risks:
 | An app share accepted through a forwarded link by someone who registers the recipient's address | Today's behaviour and the house pattern; shares expire, are revocable and are logged with the accepting account; add the one-time code here if the owner wants it |
 | Calculated columns accept a subset of JavaScript | Clear plan-time errors naming what is allowed; the subset is extended on demand; apps cover anything more elaborate |
 | Development on `main` breaks the current service's deploys | Accepted by the owner (D16): not public, may stop working |
-| An assistant sends to people outside after confirming in the conversation, which the platform cannot check (D20) | External-send right of the person; recipient rule of the TrialAgents sender; daily limits; the log names the assistant and the channel; revisit if misuse is seen |
+| An assistant's send is trusted as the person's request, and the TrialAgents sender reaches any address (D26). The shared sending domain carries the reputation of every organization, free ones included | Plan limit per organization and day (10 on Free); suppression list fed by the Resend webhook; every send logged with person, assistant and channel; revisit if bounce or complaint rates rise |
 | A large schema change pauses its workspace | Only that workspace; changes above 5 s run on the worker; copy-and-swap is added if a measured pause exceeds 60 s |
 
 ## 25. Alternatives considered
@@ -1238,7 +1298,7 @@ A comment that starts "Review F…" sits under the text it concerns and says in 
 | F1.1 | One round trip per request is not what the client does | Request is one message without bind parameters; measured at one flight (D18) | 7.1 |
 | F1.2 | A schema change can stop the whole service | Locks are tried, never waited for; large changes run on the worker | 7.1, 7.2 |
 | F1.3 | Isolation between workspaces | `workspace_id` and policy on every table; a database role per workspace from launch (D19) | 9.5 |
-| F1.4 | Apps can send data out through approved connectors | Bounds stated in one place; sends to people follow one rule (D20) | 15.2, 13.2 |
+| F1.4 | Apps can send data out through approved connectors | Bounds stated in one place; sends to people follow one rule (D20, D26) | 15.2, 13.2 |
 | F1.5 | External access can outlive expiry or mix between links | Grant in the cache key; expiry and revocation checked on every request | 9.2 |
 | F1.6 | Duplicate writes | The key is claimed before the write and the result stored with it | 7.3 |
 | F1.7 | Calculated columns can be slow at 100,000 rows | Limits, two budget lines, a fixed fallback; D17 kept | 6.5, 20 |
@@ -1247,7 +1307,7 @@ A comment that starts "Review F…" sits under the text it concerns and says in 
 | F1.10 | Merge approval and restore | Plan checked again at apply; full revert only while nothing was edited (D21) | 11.3 |
 | F1.11 | Native app code has no execution limits | Heartbeat, freeze marker, message limits, test inside both assistant hosts | 12.3 |
 | F2.1 | App owners approving schema changes | An app owner approves only new tables and columns of the app's own tables (D22) | 11.3 |
-| F2.2 | One rule for sends to people outside | A person's Send click, or an assistant after confirming in the conversation (D20) | 13.2 |
+| F2.2 | One rule for sends to people outside | A person's Send click, or an assistant acting on the person's request; volume limited by plan only (D20, D26, D27) | 13.2, 5.4 |
 | F2.3 | First sign-in creates an organization | Signing in creates nothing; creation depends on the entry | 5.3 |
 | F2.4 | Link tables missing from the row audit | Same triggers, logged against the source row | 10.2 |
 | F2.5 | Bindings per app while versions are immutable | No in-place restore of a version (decision A12); bindings stay per app | 12.1 |
@@ -1262,3 +1322,5 @@ A comment that starts "Review F…" sits under the text it concerns and says in 
 | F4.3 | How one tab learns of another's change | A change counter on every response and on the 30-second re-check | 12.5 |
 | F4.4 | Performance acceptance | Warm and cold, 20 workspaces, end-to-end against decision P1; measured in CI and again on production before cutover (D18) | 20 |
 | F4.5 | Phase dependencies | Stubs at the end of phase 3; full app tests after phase 5 and at release | 21 |
+
+After the review, on the same day, the owner changed the outcome of F2.2 and added plans (D26, D27): an assistant's send is trusted as the person's request, the restrictions on sending are lifted, and sending is limited by plan only. Comments that start "Owner D26" or "Owner D27" mark those places: 5.4, 9.1, 13.2, 14.2 and 15.3.

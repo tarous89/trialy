@@ -1,6 +1,6 @@
 # TrialAgents Platform rebuild — product scope
 
-Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. No question is open: the fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md).
+Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md). Two later decisions of the same day, on sending and on plans, are worked in (section 15.2); three points of detail about them are open, each with a working assumption.
 Companion documents: [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) (the build specification) and appendices A to D (inventories of what exists today).
 
 This document says what the rebuilt product is, what stays, what goes and what the owner still has to decide. It avoids implementation detail; the technical scope carries that.
@@ -47,24 +47,26 @@ Set by the owner, in this order. Where two goals conflict, the earlier one wins.
 | 16 | All 16 catalog apps launch in their newest form, including the eight Radars without scheduled scans. | Owner, 18 Dec 2026 |
 | 17 | Calculated columns are supported. Nothing existing has to stay compatible. | Owner, 18 Dec 2026 |
 | 18 | The rebuild is developed on `main`. The current service is not public and may stop working meanwhile. | Owner, 18 Dec 2026 |
-| 19 | Billing uses the shared Stripe set-up. | Owner, 18 Dec 2026 |
+| 19 | Billing uses the shared Stripe set-up. The plans are those of decision 32. | Owner, 18 Dec 2026 |
 | 20 | Retention is 90 days for everything: restores of archived items and logs of a deleted workspace. | Owner, 18 Dec 2026 |
 | 21 | Only the access model of 19 November 2026 is built. | Owner, 18 Dec 2026 |
 | 22 | A document shared with an outside recipient stays readable until the share ends. | Owner, 18 Dec 2026 |
 | 23 | A short phase 0 proves the central technical assumptions before the build. There is no staging copy; a single database round trip per request is the aim, and more are accepted only after the ways to reach one were tried. | Owner, 18 Dec 2026 (D18) |
 | 24 | Each workspace gets its own database role from launch. | Owner, 18 Dec 2026 (D19) |
-| 25 | Sending to people outside: a person's click on Send is the approval, with no further confirmation; an assistant sends after confirming with the person in the conversation, with no further click. | Owner, 18 Dec 2026 (D20) |
+| 25 | Sending to people outside: a person's click on Send is the approval, with no further confirmation; an assistant's send needs no click either. Completed by decision 31. | Owner, 18 Dec 2026 (D20) |
 | 26 | A merge is reverted in full only while nothing was edited after it; later, restore brings the archived items back and leaves current data alone. | Owner, 18 Dec 2026 (D21) |
 | 27 | An app owner approves only new tables and columns for the app's own tables; every other schema change needs an organization owner. | Owner, 18 Dec 2026 (D22) |
 | 28 | A member can edit a shared table unless an owner restricts it. | Owner, 18 Dec 2026 (D23) |
 | 29 | Standard web apps can use React, a chart library, an icon set and date utilities, at fixed versions. | Owner, 18 Dec 2026 (D24) |
 | 30 | Duplicate detection starts with exact matches after normalisation; near-identical names come later. | Owner, 18 Dec 2026 (D25) |
+| 31 | An assistant's send is trusted as the person's request. The restrictions on sending are lifted: no per-person right, no recipient rule, no limits per workspace or per recipient. Sending is limited by plan only. | Owner, 18 Dec 2026 (D26) |
+| 32 | Four plans: Free, Startup at $195 a month, Business at $495 a month, Enterprise at a custom price, with limits on emails to people outside per day, apps and team members (section 7.1). | Owner, 18 Dec 2026 (D27) |
 
 ## 4. What stays the same
 
 The React components, style sheets and wording of the website and of the ChatGPT and Claude panels are reused. This is possible because every screen talks to the server through one injected function, `call(name, arguments)`; what sits behind that function is replaced (Appendix A). The interface uses 167 server operations today: 119 are kept and 48 exist only for automations.
 
-The interface source may be edited only in the ways listed in the technical scope, section 14.2: the connection to the server, removal of automation elements, removal of the old "legacy" mode, sign-in links, and the one new screen. Every such edit is logged in a file the owner can review.
+The interface source may be edited only in the ways listed in the technical scope, section 14.2: the connection to the server, removal of automation elements, removal of the old "legacy" mode, sign-in links, the one new screen, a few required texts, and the plan cards of the Subscription page. Every such edit is logged in a file the owner can review.
 
 Kept screens: Home, Apps, the app view, Templates and installation, Create, Database (tables, columns, links, import, record history), Access, Logs, Connectors, Review (pending changes and the approval footer), Documents, project and app settings, sharing, the external exchange screens (rooms, updates, collection links) and the recipient pages.
 
@@ -84,6 +86,9 @@ These cannot be avoided under the decisions above.
 8. The Access page no longer lists rows for single columns, tracker tabs or automations, because the rules behind them are not rebuilt.
 9. The older "legacy" tabs, reachable only with a special address, are not carried over.
 10. Temporary trackers for people who are not signed in (inside ChatGPT and Claude) are not carried over.
+11. The Access page no longer shows the switch "Send to people outside the workspace". Every member may send; the plan limits how much (decision 31).
+12. The Subscription page shows the four plans of section 7.1 and today's use against their limits, in place of the single Team plan at €490 a month (decision 32).
+13. When a plan limit is reached, a message says which limit and that an organization owner can upgrade.
 
 ## 5. The four functions
 
@@ -121,7 +126,7 @@ Proof: load test with 100,000 rows per table inside the time targets of section 
 
 ### 5.3 Enforce access and keep an audit trail, with minimal delay
 
-What the team gets: the same rules as today's decided model (Appendix C §D.6): organization owner, member, app owner, editor and viewer; a team default per app; access per table, where an app's own tables follow the role on the app; two dials for each assistant (Data and Apps: edit, view only, blocked); a switch for sending to people outside the workspace.
+What the team gets: the same rules as today's decided model (Appendix C §D.6): organization owner, member, app owner, editor and viewer; a team default per app; access per table, where an app's own tables follow the role on the app; two dials for each assistant (Data and Apps: edit, view only, blocked). The switch for sending to people outside the workspace is gone: every member may send, and the plan limits how much (section 7.1).
 
 How it is met:
 
@@ -133,7 +138,7 @@ How it is met:
 - The log cannot be edited. Record history and undo read from it.
 - Reads are not logged row by row. Connector calls, emails, document downloads by external recipients and sign-ins are.
 
-Approvals: today an approval counts as "a person clicked" because a particular tool was called. In the rebuild, a click produces a one-time approval code tied to that person, that workspace and that exact change, issued where the assistant cannot read it. Changes to access and connector credentials can only be approved on the website. A send to people outside is approved by the person's click on Send, with no further confirmation; an assistant may make such a send after it has confirmed recipients and content with the person in the conversation, under that person's right to send. A residual limit is stated openly in the technical scope: inside ChatGPT and Claude the platform relies on the host to keep panel-only messages away from the model.
+Approvals: today an approval counts as "a person clicked" because a particular tool was called. In the rebuild, a click produces a one-time approval code tied to that person, that workspace and that exact change, issued where the assistant cannot read it. Changes to access and connector credentials can only be approved on the website. A send to people outside is approved by the person's click on Send, with no further confirmation; an assistant's send is taken as the person's request and needs no click (decisions 25 and 31). A residual limit is stated openly in the technical scope: inside ChatGPT and Claude the platform relies on the host to keep panel-only messages away from the model.
 
 Proof: a removed member's next request fails; no data change exists without a log entry (checked by a test that compares tables against the log); the time targets in section 11 hold with access checks on.
 
@@ -169,10 +174,31 @@ Changed:
 
 Two ways to send, both available to apps and to assistants:
 
-1. **Through TrialAgents**: the shared sender with today's guard rails. Recipients are limited to members of the workspace and people the workspace already exchanges with; daily limits apply.
+1. **Through TrialAgents**: the shared sender, to any address. The message shows "<organization> via TrialAgents" and replies go to the person who sent it.
 2. **Through the customer's own Resend account**: the customer connects their Resend key and sending domain. Messages go from their address to any recipient, under their own account and reputation.
 
 External exchange messages (invitations, reminders, verification codes) keep using the TrialAgents sender.
+
+Who may send: every member of the organization, and an assistant acting for a member. A person's click on Send is the approval. An assistant's send is taken as the person's request and needs no click (decisions 25 and 31). There is no per-person right to send, no rule about who may receive, and no limit per workspace or per recipient. Addresses that bounced, complained or unsubscribed are still skipped. Every send is logged.
+
+### 7.1 Plans and limits
+
+The amount of sending is limited by the organization's plan, to avoid spam. The same plans limit apps and team members (decision 32).
+
+| Plan | Price | Emails to people outside, per day | Apps | Team members |
+|---|---|---|---|---|
+| Free | none | 10 | 5 | 3 |
+| Startup | $195 a month | 50 | 20 | 10 |
+| Business | $495 a month | 200 | 100 | 99 |
+| Enterprise | custom | agreed per customer | agreed per customer | agreed per customer |
+
+- **Emails to people outside** are counted per recipient, for the whole organization, per calendar day (UTC). Everything the platform sends for the organization to someone who is not a member counts: emails from apps and assistants through either sender, exchange invitations, reminders, updates and digests, and invitations to a shared app. Emails to members and one-time codes do not count.
+- **Apps** are counted over all workspaces of the organization; archived apps do not count.
+- **Team members** include the owners. Outside recipients and guests of a shared app do not count.
+- At a limit the action is refused with a message that names the limit and points to the Subscription page. Automatic reminders wait for the next day.
+- Nothing is removed when an organization is above a limit after moving to a lower plan. New apps, members and sends are refused until it is under the limit again.
+- Apart from these three limits every function is available on every plan.
+- Startup and Business are bought on the Subscription page through Stripe. Enterprise is set up by TrialAgents.
 
 ## 8. External exchange and external accounts
 
@@ -191,7 +217,7 @@ Sharing a single app stays as today: by email (the recipient signs in with that 
 
 - Under 20 tools visible to the assistant instead of about 200, and one short guide instead of about 95 KB of mandatory reading. The tool list shrinks from 516 KB to a target under 30 KB.
 - What an assistant can do: open the workspace or an app; read the schema; query and save records; propose schema changes; read, write and preview app files; propose installing a template; call connectors; read documents; read exchange status and prepare an email; read logs; read access and propose a change.
-- What an assistant cannot do: approve its own proposals, enter credentials or change access. It may send to outside recipients only after confirming with the person in the conversation, and only if that person has the right to send outside.
+- What an assistant cannot do: approve its own proposals, enter credentials or change access. It can send to people outside when the person asks for it, with no further click, within the plan limit; the assistant's Data dial must be on edit.
 - The panel shown inside ChatGPT and Claude is the same interface as the website.
 - Removed: the per-app "commands" (27 to 50 per catalog app) through which assistants operated an app. Assistants read and write the app's tables directly, under the same rights.
 - Scanned documents: the platform does not recognise text in images. When an assistant asks for the text of a scanned file, the answer tells it to read the file itself, recognise the text and store it with the document. Text stored this way is marked as recognised by that assistant.
@@ -251,7 +277,7 @@ No timeline is given: it depends on who builds it and is for the owner to set af
 5. **Radars without scans** are tables to fill in. They ship by owner decision; their descriptions must not promise more.
 6. **No two-step sign-in and no verified email**, by owner decision, for now. An email address therefore grants access only together with the emailed code or the emailed link, and changes to access and connector credentials can only be approved on the website.
 7. **One database for all TrialAgents apps.** A heavy Platform query can slow the other apps. Statement timeouts and the connection budget limit this; a separate database for the Platform is the fallback.
-8. **An assistant may send to people outside after confirming in the conversation.** The platform cannot check that the conversation took place, so a hidden instruction in a document an assistant reads could cause a send. The person's right to send outside, the daily limits, the recipient rule of the TrialAgents sender and the log bound the effect.
+8. **Sending is limited by plan only.** An assistant's send counts as the person's request, and the shared TrialAgents sender reaches any address (owner decisions D26 and D27). The plan limit bounds the volume, from 10 emails a day for a free organization, and every send is logged. The shared sending domain carries the reputation of all organizations, so bounce and complaint rates need watching after launch.
 9. **A large schema change pauses its workspace** while it is applied. Other workspaces and apps are not affected.
 
 ## 15. Questions and the owner's answers
@@ -269,7 +295,7 @@ All fourteen questions were answered on 18 December 2026; answers 2 and 9 were r
 | 7 | Do the eight Radars stay without scheduled scans | Yes | 18 |
 | 8 | Calculated columns | Must be supported; nothing existing needs to stay compatible. Design chosen on that basis: the database evaluates them, from a defined subset of JavaScript entered in the unchanged field editor | 6.5 |
 | 9 | Where the rebuild is developed | `main`; the current service is not public and may stop working | 3.1 |
-| 10 | Billing | Shared Stripe set-up; the page keeps its appearance | 4 |
+| 10 | Billing | Shared Stripe set-up. "The page keeps its appearance" was replaced on 18 December by the plans of section 7.1 (D27) | 7.1 |
 | 11 | Retention | 90 days for everything | 10.1, 11.3, 22 |
 | 12 | Build only the access model of 19 November 2026 | Yes | 9.1 |
 | 13 | Remove the code lab and app functions | Yes | 23 |
@@ -285,12 +311,31 @@ An outside review of this scope on 18 December 2026 returned 27 findings. Ninete
 |---|---|---|---|
 | 15 | Add a phase 0 that proves the central assumptions first | Yes. No staging copy. More than one round trip is acceptable only after trying to reach one | Technical scope 7.1, 20, 21 |
 | 16 | A database role per workspace from launch | Yes | 9.5 |
-| 17 | One rule for sends to people outside | A person's Send click with no further confirmation, or an assistant after confirming with the person, with no further click | 13.2, 15.3 |
+| 17 | One rule for sends to people outside | A person's Send click with no further confirmation, or an assistant, with no further click. Completed by D26: the assistant's send is trusted as the person's request | 13.2, 15.3 |
 | 18 | What restoring a merge promises after later edits | Full revert only while nothing was edited; afterwards the archived items come back and current data stays | 11.3 |
 | 19 | Which schema changes an app owner may approve | New tables and columns of the app's own tables only | 11.3 |
 | 20 | Access to a table with no rule | Edit | 9.1 |
 | 21 | Libraries for standard web apps | React, a chart library, an icon set, date utilities, at fixed versions | 12.3 |
 | 22 | Fuzzy duplicate detection | Later release; exact matching after normalisation first | 11.1 |
+
+### 15.2 Decisions after the review answers
+
+Given by the owner on 18 December 2026, after reading how answer 17 had been recorded.
+
+| # | Subject | Decision | Where it lands |
+|---|---|---|---|
+| 23 | Trust in an assistant's send, and the restrictions on sending | An assistant's send is trusted as the person's request. The restrictions on sending are lifted; sending is limited by plan only (D26) | Technical scope 9.1, 13.2, 15.3 |
+| 24 | Plans | Free, Startup at $195 a month, Business at $495 a month, Enterprise at a custom price, with the limits of section 7.1 (D27) | 5.4, 14.2 |
+
+Three points of detail are open. The scope is written with the working assumption in each case; a different answer changes a few lines, not the design.
+
+| # | Open point | Working assumption |
+|---|---|---|
+| a | The owner wrote both "sharing emails outside organization require upgrade to premium" and "free: max 10 external emails a day" | A free organization sends up to 10 a day; more requires an upgrade |
+| b | Whether emails sent through the customer's own Resend account count towards the plan limit | They count: the limit belongs to the plan, whichever sender is used |
+| c | The lines of today's Team card that the new plans do not mention: 100 GB storage, advanced connectors, onboarding and support | Not shown, and no storage limit by plan in the first release |
+
+Also assumed, as the plain reading of the owner's words: the limits of 50 and 200 emails are per day like the 10; prices are in US dollars (today's page charges in euro); the "Send to people outside the workspace" switch on the Access page is one of the lifted restrictions and is removed; team members include the owners.
 
 ## 16. Out of scope
 

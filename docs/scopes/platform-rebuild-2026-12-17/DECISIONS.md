@@ -51,6 +51,22 @@ An outside review of the scope returned 27 findings. Nineteen were settled from 
 
 Also settled in this round without a new owner answer, because an earlier decision already covers it: no in-place restore of an older app version (decision A12 of 19 November; TECHNICAL_SCOPE.md 12.1).
 
+## Owner decisions, 18 December 2026 (fourth round, on sending and plans)
+
+Given after the owner read how D20 had been recorded, with its limits and its stated risk.
+
+| # | Subject | Owner's words | Recorded decision |
+|---|---|---|---|
+| D26 | Trust in an assistant's send; restrictions on sending (replaces part of D20) | "no, if assistant approves, we trust it was based on user's request. lets lift these restrictions on sending emails. just limit sending based on subscription to avoid spam." | An assistant's send is taken as the person's request: no confirmation flag on the send tools, no click, and no statement that the conversation cannot be checked beyond one line in the risk table. Lifted: the per-person right to send outside (the `external_send` flag and its row on the Access page), the rule that the TrialAgents sender reaches only members and current exchange addresses, and the limits of 200 emails per workspace and 20 per recipient in 24 hours. Kept: a send from an app follows a click; the assistant's Data dial must be on edit; guests, link visitors and recipients do not send for the organization; the suppression and unsubscribe lists; the log. From D20 stays: a person's click on Send is the approval, and the rule covers every send to people outside. Applies to sends only; other approvals are unchanged (TECHNICAL_SCOPE.md 9.1 rule 6, 13.2 item 6, 15.3). |
+| D27 | Plans and limits (replaces "the Subscription page keeps its appearance" of D10, and backlog decision K1 of 19 November 2026) | "sharing emails outside organization require upgrade to premium / free: max 10 external emails a day, max 5 apps and 3 team members. / startup is 195 $ a month. max 50 external emails, 20 apps and 10 team members / business 495 $ a month. max 200 external emails, 100 apps and 99 team members / enterprise custom pricing" | Four plans per organization: Free (10 emails to people outside a day, 5 apps, 3 team members); Startup, $195 a month (50, 20, 10); Business, $495 a month (200, 100, 99); Enterprise, custom price and limits. Enforced in the database inside the request; at a limit the action is refused with `plan_limit` (TECHNICAL_SCOPE.md 5.4). The Subscription page shows the four plans (14.2 item 9). |
+
+Read by the scope's author, **for the owner to confirm or correct** (SCOPE.md section 15.2):
+
+1. "require upgrade to premium" next to "free: max 10": a free organization sends up to 10 a day; more requires an upgrade.
+2. Emails through the customer's own Resend account count towards the limit.
+3. The lines of today's Team card that the plans do not mention (100 GB storage, advanced connectors, onboarding and support) are not shown; no storage limit by plan in the first release.
+4. Plain readings: 50 and 200 are per day; a day is a calendar day in UTC; prices are in US dollars; team members include owners; the limit counts each outside recipient of each message.
+
 ## Builder entries
 
 None yet.
