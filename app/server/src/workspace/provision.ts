@@ -3,7 +3,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import type { Database } from '../db/database.js'
+import type { Database, Transaction } from '../db/database.js'
 
 export type Actor = { userId: string; principal: string; requestId?: string }
 
@@ -12,8 +12,9 @@ export type Actor = { userId: string; principal: string; requestId?: string }
 // so the first request of a process may call this (house convention) without touching
 // anything.
 let appliedDigest: string | undefined
-export async function applySchema(db: Database): Promise<void> {
-  const directory = fileURLToPath(new URL('../../schema/', import.meta.url))
+export async function applySchema(db: Database, schemaDirectory?: string): Promise<void> {
+  // A bundler moves this module; the host then says where the staged files are.
+  const directory = schemaDirectory ? schemaDirectory.replace(/\/?$/, '/') : fileURLToPath(new URL('../../schema/', import.meta.url))
   const text = fs.readdirSync(directory).filter(name => name.endsWith('.sql')).sort().map(name => fs.readFileSync(directory + name, 'utf8')).join('\n')
   const digest = crypto.createHash('sha256').update(text).digest('hex')
   if (appliedDigest === digest) return
@@ -31,29 +32,32 @@ export async function applySchema(db: Database): Promise<void> {
   appliedDigest = digest
 }
 
-export async function createOrganization(db: Database, input: { name: string; ownerUserId: string }): Promise<string> {
+export const createOrganization = (db: Database, input: { name: string; ownerUserId: string }): Promise<string> =>
+  db.transaction(tx => createOrganizationIn(tx, input))
+
+export async function createOrganizationIn(tx: Transaction, input: { name: string; ownerUserId: string }): Promise<string> {
   const id = crypto.randomUUID()
-  await db.transaction(async tx => {
-    await tx.unsafe('insert into platform.organizations(id, name) values ($1, $2)', [id, input.name])
-    await tx.unsafe("insert into platform.org_members(org_id, user_id, role) values ($1, $2, 'owner')", [id, input.ownerUserId])
-    await tx.unsafe("insert into platform.org_audit(org_id, user_id, principal, action, detail) values ($1, $2, 'person', 'organization.create', $3)",
-      [id, input.ownerUserId, JSON.stringify({ name: input.name })])
-  })
+  await tx.unsafe('insert into platform.organizations(id, name) values ($1, $2)', [id, input.name])
+  await tx.unsafe("insert into platform.org_members(org_id, user_id, role) values ($1, $2, 'owner')", [id, input.ownerUserId])
+  await tx.unsafe("insert into platform.org_audit(org_id, user_id, principal, action, detail) values ($1, $2, 'person', 'organization.create', $3)",
+    [id, input.ownerUserId, JSON.stringify({ name: input.name })])
   return id
 }
 
 // A workspace is a schema, a database role without login, the log, the table revisions
 // and project membership. The role gets rights on this schema only.
-export async function createWorkspace(db: Database, input: { orgId: string; name: string }, actor: Actor): Promise<string> {
+export const createWorkspace = (db: Database, input: { orgId: string; name: string }, actor: Actor): Promise<string> =>
+  db.transaction(tx => createWorkspaceIn(tx, input, actor))
+
+export async function createWorkspaceIn(tx: Transaction, input: { orgId: string; name: string }, actor: Actor): Promise<string> {
   const id = crypto.randomUUID()
   const hex = id.replaceAll('-', '')
   const schema = `ws_${hex}`
   const role = `wsr_${hex}`
-  await db.transaction(async tx => {
-    // Two workspaces created at once both change grants on the login role and fail with
-    // "tuple concurrently updated" (measured in phase 0): creation is serialised.
-    await tx.unsafe("select pg_advisory_xact_lock(hashtext('platform.create_workspace'))")
-    await tx.unsafe(`
+  // Two workspaces created at once both change grants on the login role and fail with
+  // "tuple concurrently updated" (measured in phase 0): creation is serialised.
+  await tx.unsafe("select pg_advisory_xact_lock(hashtext('platform.create_workspace'))")
+  await tx.unsafe(`
       create role ${role} nologin;
       grant ${role} to current_user with inherit false, set true;
       grant platform_workspace to ${role};
@@ -78,9 +82,8 @@ export async function createWorkspace(db: Database, input: { orgId: string; name
       grant delete on ${schema}._project_rows to ${role};
       create trigger audit_insert after insert on ${schema}._project_rows referencing new table as new_rows for each statement execute function platform.audit_project_rows();
       create trigger audit_delete after delete on ${schema}._project_rows referencing old table as old_rows for each statement execute function platform.audit_project_rows();`)
-    await tx.unsafe('insert into platform.workspaces(id, org_id, name, schema_name, db_role) values ($1, $2, $3, $4, $5)', [id, input.orgId, input.name, schema, role])
-    await tx.unsafe("insert into platform.org_audit(org_id, user_id, principal, request_id, action, detail) values ($1, $2, $3, $4, 'workspace.create', $5)",
+  await tx.unsafe('insert into platform.workspaces(id, org_id, name, schema_name, db_role) values ($1, $2, $3, $4, $5)', [id, input.orgId, input.name, schema, role])
+  await tx.unsafe("insert into platform.org_audit(org_id, user_id, principal, request_id, action, detail) values ($1, $2, $3, $4, 'workspace.create', $5)",
       [input.orgId, actor.userId, actor.principal, actor.requestId ?? null, JSON.stringify({ workspaceId: id, name: input.name })])
-  })
   return id
 }
