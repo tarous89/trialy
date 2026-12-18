@@ -9,7 +9,7 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 | Document | For whom | Content |
 |---|---|---|
 | [SCOPE.md](SCOPE.md) | Owner | What is built, what stays, what goes, risks, and the 14 questions with the owner's answers |
-| [DECISIONS.md](DECISIONS.md) | Owner and builder | The owner's answers D1 to D31; the builder adds deviations and resolved checks here |
+| [DECISIONS.md](DECISIONS.md) | Owner and builder | The owner's answers D1 to D34; the builder adds deviations and resolved checks here |
 | [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) | The builder (person or agent, possibly with no other context) | Architecture, data model, request protocol, access, audit, schema tools, app hosting, approvals, interface compatibility, connectors, email, exchange, assistants, budgets, phases with exit tests, items to verify |
 | [Appendix A](appendix-a-ui-operations.md) | Builder | Every server operation and endpoint the interface uses today; what is automation-only; the app frame protocol |
 | [Appendix B](appendix-b-exchange.md) | Builder | External exchange, sharing, email and documents as implemented |
@@ -19,9 +19,8 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 ## What is still needed from the owner
 
 1. Say who builds it. The technical scope is written so that a different agent can start from it.
-2. Confirm or correct two rules set after the second review: who can read a document, and how an email sent by an app is shown (SCOPE.md section 15.3).
 
-No design question is open. An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D31). A second external review of the merged scope is worked in as well (TECHNICAL_SCOPE.md section 28).
+No design question is open. An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D31). A second external review of the merged scope is worked in as well (TECHNICAL_SCOPE.md section 28), with the owner's answers to it (D32 to D34).
 
 ## How the appendices were made
 

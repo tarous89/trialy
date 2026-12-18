@@ -675,7 +675,7 @@ Nothing in sections 7 to 9 depends on a single process: each cache entry is vali
 
 ### 9.6 Documents
 
-Today's rules for documents are per-document and per-folder lists of allowed people and an assistant flag (`document_access`, `folder_access`; Appendix B §8.1). The lists belong to the legacy layer retired on 19 November, and their screens are unreachable (Appendix A: `AccessRules.tsx`, "dead"). The decisions of 19 November give no rule for documents, so this section sets one. It follows decision A2: data an owner restricted stays restricted wherever it is reached. **The owner has not yet confirmed it** (SCOPE.md section 15.3).
+Today's rules for documents are per-document and per-folder lists of allowed people and an assistant flag (`document_access`, `folder_access`; Appendix B §8.1). The lists belong to the legacy layer retired on 19 November, and their screens are unreachable (Appendix A: `AccessRules.tsx`, "dead"). The decisions of 19 November give no rule for documents, so this section sets one. It follows decision A2: data an owner restricted stays restricted wherever it is reached. The owner accepted it on 18 December 2026 (decision D32).
 
 1. **A document follows the places it is attached to.** `platform.document_places` holds one row for each record field (a column of kind `document`) that contains the document; the write path maintains it in the same statement as the record. A member may read a document when they may read at least one of its places, and may add a version, change its controls or archive it when they may edit one.
 2. **A document attached to nothing** (uploaded on the Documents page) is readable and editable by every member of the workspace, like a table with no rule (D23).
@@ -818,13 +818,13 @@ type Manifest = {
 
 Limits: 200 files and 2 MB of source per version; built document 3 MB; manifest 64 KB; 60 roles; 200 fields.
 
-Version states: `draft` (visible to its author and the app owners), `published` (what everyone else runs), `superseded`. A draft is code nobody has approved, so it can look but not act: it reads records and documents under the viewer's own rights, and every capability with an effect is refused by the server with `draft_preview`: `save`, `undo.run`, `email.send`, `connectors.call` whatever the operation's effect (a read still sends data out), every `exchange` write, `documents.upload` and `state.set`. The host shows the existing preview notice for a refused action. Publishing is a preview of kind `publish_app` approved by an app owner (decision A3). If the new manifest changes roles, connectors, email or exchange use, the installation dialog is shown again before it applies (decision A4).
+Version states: `draft` (visible to its author and the app owners), `published` (what everyone else runs), `superseded`. A draft is code nobody has approved, so it can look but not act: it reads records and documents under the viewer's own rights, and every capability with an effect is refused by the server with `draft_preview`: `save`, `undo.run`, `email.send`, `connectors.call` for an operation whose effect is `write` or `unknown`, every `exchange` write, `documents.upload` and `state.set`. A connector operation with effect `read` runs in a draft (owner decision D34), under the same checks as in a published version: the operation lists the person and the app, the draft's manifest declares it, and the limits of 15.2 apply. The host shows the existing preview notice for a refused action. Publishing is a preview of kind `publish_app` approved by an app owner (decision A3). If the new manifest changes roles, connectors, email or exchange use, the installation dialog is shown again before it applies (decision A4).
 
 No operation puts an older version back in place (decision A12 of 19 November: "No rollback or restore action for previous versions"; "a correction to a published app goes through a new reviewed revision"). Bringing an old version back means creating a new draft from its files (`read_app`, then `write_app`) and publishing it. That runs the same manifest check and, where roles changed, the same installation dialog as any revision, so roles are always checked against the bindings as they are now. Bindings therefore belong to the app, not to a version.
 
 > **Review F2.5 (18 Dec 2026).** The paragraph above is new. *Why:* bindings per version would only be needed for an in-place restore, which an earlier owner decision already excludes.
 >
-> **Second review S4.1 (18 Dec 2026).** A draft's limits are listed in full where only saves were named. *Why:* unapproved code that could send email or call a connector would make the approval at publication meaningless.
+> **Second review S4.1 (18 Dec 2026).** A draft's limits are listed in full where only saves were named. *Why:* unapproved code that could send email or change something outside would make the approval at publication meaningless. Read-only connector calls stay possible (D34), so that an app built on an outside service can be tried before it is published; what such a call can send out is bounded by the connector's own definition (15.2).
 
 ### 12.2 Runtimes
 
@@ -1063,9 +1063,9 @@ What a user action proves, and what it does not. It proves that the person inter
 - For an email from an app the host shows its own notice, outside the app frame, naming the recipients and the subject, with a Cancel action for 10 seconds (the notice with an action that the app host already shows for Undo, `FrontendCodeRuntime.tsx`). The outbox row is written at once with `not_before` 10 s ahead; Cancel removes it and gives the plan count back. The person clicks once and nothing is confirmed twice (D20), yet no email leaves unseen.
 - For a connector call with effect `write` or `unknown` the host shows the same kind of notice naming the connector and the operation. It cannot be cancelled: the call has run.
 - Both are in the connector activity and the log with the app version.
-- A stricter form exists and is not built: a send dialog drawn by the platform, whose Send button would be the only way for an app to send. It binds the click to the exact message, and it adds a step to every send from an app. It is listed for the owner in SCOPE.md section 15.3.
+- A stricter form exists and is not built: a send dialog drawn by the platform, whose Send button would be the only way for an app to send. It binds the click to the exact message, and it adds a step to every send from an app. The owner chose the notice with Cancel (decision D33).
 
-> **Second review S1.4 (18 Dec 2026).** The paragraph and the notices are new. *Why:* activation shows a recent click, not what the click was for. The owner has decided that a single click sends and that an assistant's send is trusted (D20, D26), so the fix here makes the action visible and cancellable and does not add a confirmation.
+> **Second review S1.4 (18 Dec 2026).** The paragraph and the notices are new. *Why:* activation shows a recent click, not what the click was for. The owner has decided that a single click sends and that an assistant's send is trusted (D20, D26), so the fix here makes the action visible and cancellable and does not add a confirmation (accepted as D33).
 
 What bounds the data an app can send out through a connector: the destination is fixed by the connector (origin, path template, HTTPS only, no redirects); the operation must list the app and the person, and the manifest must declare it; parameters are limited to those the owner declared, with kind, choices and size; an approval given through a preview is bound to the exact payload by its digest (13.1); and the connector activity records the size of the caller-supplied parameters of every call. A `read` operation that the owner allowed for an app runs without review, because sending data to that service is what the owner approved (SCOPE.md section 6, item 3). Sends to people follow section 13.2 item 6.
 
@@ -1375,8 +1375,8 @@ Risks:
 | Plans promise up to 100 GB of files for each Business organization, and files are stored in the shared PostgreSQL database (D29; the earlier decision that files stay in PostgreSQL) | Verify item 15 before launch; the daily size job (22) records stored bytes per organization and in total; moving `platform.blobs` to object storage changes one module (25) and becomes necessary once the total nears the database's disk |
 | A large schema change pauses its workspace | Only that workspace; changes above 5 s run on the worker; copy-and-swap is added if a measured pause exceeds 60 s |
 | Record values in the database log | Values travel in a message that is never logged (7.1, measured); a permanent log test; unique values checked before the write. Left over: the detail line of a constraint error that still occurs, which every way of writing to PostgreSQL shares; the provider's settings are read in phase 0 |
-| An app uses a click meant for something else to send an email or call a connector (activation proves a recent click only) | The host shows every outward action of an app in its own notice; an email can be cancelled for 10 s; drafts cannot act at all; plan limit; log. The stricter platform send dialog is the owner's choice (SCOPE.md 15.3) |
-| The document rule of 9.6 is the scope author's design | Listed for the owner's confirmation before phase 4, where documents are built |
+| An app uses a click meant for something else to send an email or call a connector (activation proves a recent click only) | The host shows every outward action of an app in its own notice; an email can be cancelled for 10 s (D33); a draft can only read, and call read-only connector operations (D34); plan limit; log. A connector call that changes something cannot be cancelled, only shown |
+| A draft may call read-only connector operations before anyone approved its code (D34) | The destination and the parameters are fixed by the connector the owner defined; the operation must list the app and the person; calls are in the connector activity |
 
 ## 25. Alternatives considered
 
@@ -1453,7 +1453,7 @@ After the review, on the same day, the owner changed the outcome of F2.2 and add
 
 ## 28. Second external review of 18 December 2026
 
-A second outside review read the merged scope, the decisions, the appendices and the database experiment. Its verdict: proceed with phase 0, and resolve the critical findings before phase 1. Each finding was compared with this document, with the code where it cites the code, and with the owner's decisions; two claims about the database were tested ([evidence/log-and-deadline.mjs](evidence/log-and-deadline.mjs)). All 24 findings and the general concern were found to be right at least in part. None reversed an owner decision. Two need the owner's confirmation because they set a product rule (SCOPE.md section 15.3).
+A second outside review read the merged scope, the decisions, the appendices and the database experiment. Its verdict: proceed with phase 0, and resolve the critical findings before phase 1. Each finding was compared with this document, with the code where it cites the code, and with the owner's decisions; two claims about the database were tested ([evidence/log-and-deadline.mjs](evidence/log-and-deadline.mjs)). All 24 findings and the general concern were found to be right at least in part. None reversed an owner decision. Two set a product rule and went to the owner, who accepted both and changed one further point (D32 to D34; SCOPE.md section 15.3).
 
 "S1.4" means finding 4 of the second review's first table (1 design flaws and risks, 2 gaps and contradictions, 3 over-engineered for the first release, 4 unclear for another builder). S5 is its closing concern.
 
@@ -1461,8 +1461,8 @@ A second outside review read the merged scope, the decisions, the appendices and
 |---|---|---|---|---|
 | S1.1 | Record values in database logs | Right, and measured: every refused or slow request logged its values. The proposed parameter form also logs them when slow | Values travel in a message of their own that is never logged; still one flight; permanent log test | 7.1 |
 | S1.2 | Recipients separated only by workspace | Right | Recipient-level row policies kept; two-vendor test | 9.5, 16.1 |
-| S1.3 | No rule for document access | Right | New rule: a document follows the places it is attached to; **owner to confirm** | 9.6 |
-| S1.4 | An app can use an unrelated click | Right about what a click proves; severity lower than stated, since an assistant may already send without any click (D26) | Host notice for every outward action of an app, with a 10-second Cancel for email; no added confirmation. The stricter dialog is **the owner's choice** | 15.2, 15.3 |
+| S1.3 | No rule for document access | Right | New rule: a document follows the places it is attached to (D32) | 9.6 |
+| S1.4 | An app can use an unrelated click | Right about what a click proves; severity lower than stated, since an assistant may already send without any click (D26) | Host notice for every outward action of an app, with a 10-second Cancel for email; no added confirmation (D33) | 15.2, 15.3 |
 | S1.5 | One request can hold a connection for minutes | Right, and measured | A deadline for the whole request, enforced in the database | 7.1 |
 | S1.6 | A replay can return data from an earlier right | Partly: a replay already passes today's access check; the stored result was the gap | Key scoped to its context; stored result holds ids only; rows re-read under current rights | 7.3 |
 | S1.7 | A late commit can be missed by other tabs | Right. Effect was a stale view for up to 120 s, not lost data | Table revisions raised inside the writing transaction | 12.5 |
@@ -1479,7 +1479,7 @@ A second outside review read the merged scope, the decisions, the appendices and
 | S3.1 | Calculation language larger than needed at first | Partly: the list is kept because the editor's help promises it | Built core first, the rest before release | 6.5 |
 | S3.2 | Up to 50 modifying expressions per save | Right | Grouped by table and kind by default; both measured in phase 0 | 8.2 |
 | S3.3 | Reading the log to find changed tables | Right | Replaced by table revisions | 12.5 |
-| S4.1 | What a draft may do | Right | A draft reads only; every capability with an effect is refused | 12.1 |
+| S4.1 | What a draft may do | Right | A draft reads, and may call read-only connector operations (D34); everything else with an effect is refused | 12.1 |
 | S4.2 | Native runtime fails in a host | Right | The app opens on the website from that host; stop and ask if both fail | 12.3 |
 | S4.3 | Workload of the performance test | Right | 20 workspaces, 100 sessions, a stated mix and error limit | 20 |
 | S4.4 | Which limits block | Right | Table of blocking limits and of those the owner may except | 20 |
