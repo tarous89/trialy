@@ -1,6 +1,6 @@
 # TrialAgents Platform rebuild — technical scope
 
-Status: draft for owner review, 17 December 2026. Nothing described here has been built.
+Status: scope of 17 December 2026 with the owner's answers of 18 December 2026 worked in ([DECISIONS.md](DECISIONS.md)). Nothing described here has been built.
 Audience: the engineer or agent who builds it, who may have no other context. Read [SCOPE.md](SCOPE.md) first for the product intent, then this document, then the appendices as each phase needs them.
 
 | Appendix | Content | Needed in phase |
@@ -18,7 +18,7 @@ The appendices describe the current implementation at commit `5a767e9` of this r
 2. **This document fixes the architecture and the contracts.** It does not fix names of internal functions or file-level structure beyond section 3. Where it says "verify", check the stated assumption in code before building on it.
 3. **Do not reuse the current server code** (`src/server`, `src/domain`, `src/workspace`, `src/foundation`, `src/app-services`, `src/connectors` as a whole, `migrations/`). Its foundations are what is being replaced. Exceptions, which are ported: the items listed in section 3.3.
 4. **Do reuse the interface source** (`src/web`, `src/shared`, `src/embed`, `src/frame-engine`, style sheets). Permitted edits to it are listed in section 14.2 and nowhere else.
-5. **Record deviations.** Keep `docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md`: one dated entry per deviation from this document, per resolved "verify" item and per answered open question.
+5. **Record deviations.** Keep `docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md`: one dated entry per deviation from this document, per resolved "verify" item and per owner answer. It already holds the owner's answers D1 to D14 of 18 December 2026.
 6. **No secrets in the repository**, in environment variables documented in files, or in setup scripts. Keys are named, never given.
 7. **Readable code.** Normal formatting, one concern per module, no module above roughly 400 lines. The current source packs whole functions on single lines and has files of 100 to 200 KB; do not carry that style over.
 8. **Each phase has an exit test** (section 21). A phase is not done until its test passes and its measurements are written into `docs/scopes/platform-rebuild-2026-12-17/MEASUREMENTS.md`.
@@ -82,7 +82,11 @@ Principles:
 
 ### 3.1 Branch
 
-The rebuild is developed in this repository on a long-lived branch (proposed name `rebuild`), not merged into `main` until cutover. Assumption to verify with the owner: `main` deploys the current service (`render.yaml`: `trialy-web`, `trialy-worker`). The current service keeps running untouched until cutover.
+The rebuild is developed on `main` of this repository, through pull requests (owner decision D9). There are no existing users or data to protect (owner, 18 December 2026), but `main` presumably still deploys the current service (`render.yaml`: `trialy-web`, `trialy-worker`; verify), and the rebuild edits the interface source that service is built from. Therefore:
+
+- Before the first pull request that edits `src/web`, `src/shared`, `src/embed` or the build, ask the owner to switch off automatic deploys of the two current services, or to confirm that the current service may stop working.
+- New code goes into the new directories of 3.2. The old server directories are deleted in the phase that replaces them, together with their tests, so that the test run on `main` never contains two servers for longer than one phase.
+- The existing CI job (about 40 minutes) is split: the old suite runs only while its code exists.
 
 ### 3.2 Layout
 
@@ -172,7 +176,7 @@ The Platform uses Intel's shared accounts (`public.users`, `sessions`; Appendix 
 Consequences to handle:
 
 - **CSRF.** The interface expects `GET /api/me` to return `{user, csrf, workspaces}` and sends `X-CSRF-Token` on writes (Appendix A §1). Intel's sibling apps check `Origin` instead. Implement both: the `me` operation returns a per-session token derived by HMAC from the session id, and the route checks `Origin` and the token.
-- **Email verification and two-step sign-in do not exist in Intel** (open question 2 in SCOPE.md). If the owner approves, add to the shared account system: a verified-email flag set by an emailed link, and optional TOTP two-step sign-in. This is a change to Intel shared code and to every app's sign-in; treat it as its own reviewed change. Until then, `AccountSecurity` and `MfaSettings` screens show the state "not available" through their existing empty states (verify that such a state exists; otherwise this is a listed interface edit).
+- **Verified email is added to the shared account system; two-step sign-in is not** (owner decision D2). Intel has neither today (`email_verified` exists as a column and is never set). Add: a verification link emailed at sign-up and on request, which sets `email_verified`; a "resend" action; and a re-verification when the address changes. Existing accounts stay unverified until they use the link. This is a change to Intel shared code that affects every app's sign-up; make it a separate, reviewed pull request in `intel_agent_app` and ask the owner before merging. The Platform requires a verified address for: accepting an organization invitation, accepting an app share, and opening an exchange without a code (section 17.1). Two-step sign-in is not offered: the `MfaSettings` screen and its entry in `AccountSecurity` are removed as a listed interface edit (section 14.2 item 4).
 - **Session lookup cost.** `authenticatedUser(request)` is one query. The adapter may cache the result in process for at most 30 seconds, keyed by the hash of the session token. A sign-out or password change therefore takes effect within 30 seconds on the Platform. Record the chosen value.
 - **OAuth introspection** (`introspectAccessToken`, then the user row) may be cached the same way for at most 60 seconds; access tokens live 15 minutes.
 - **Return addresses.** Add the Platform host and its paths (`/apps/...`, `/join`, `/join-app`, `/shared-app`, `/exchange`, `/collect`) to the allowed `?return=` targets in `app/auth/page.tsx`, and the product label to `app/lib/email.ts`.
@@ -310,23 +314,30 @@ Created automatically, never chosen by the user:
 - Search: `_search` is `lower(coalesce(c_a,'') || ' ' || coalesce(c_b,'') …)` over the columns in `platform.tables.searchable` (default: all `text` and `select` columns, at most 12), with a GIN trigram index (`pg_trgm`). A search term of three or more characters uses the index; shorter terms scan. Changing the searchable set rebuilds the generated column and is a schema change.
 - A column that an app or view sorts or filters by repeatedly gets a B-tree index on request (`plan_schema_change` kind `add_index`), at most 8 per table. The schema description reports missing indexes for slow queries (section 11.1).
 
-### 6.5 Derived columns
+### 6.5 Calculated columns
 
-No catalog app declares a derived column today (checked: no `computed`, `lookup` or `formula` in `templates/`); they are a Database-page feature. Keep them, with these rules:
+Owner decision D8: calculated columns must be supported; there is nothing existing to stay compatible with. No catalog app declares one (checked: no `computed`, `lookup` or `formula` in `templates/`); they are created on the Database page through the field editor, which is kept as it is ("Entered value", the four fixed formulas, "JavaScript calculation" with input field keys and a JavaScript body, "Linked field lookup").
+
+Design: **every calculated column is evaluated by the database.** No interpreter runs on the server.
 
 | Derivation | Implementation | Sort, filter, total |
 |---|---|---|
-| `formula` (sum, product, difference, ratio of numeric columns of the same row) | PostgreSQL generated stored column | yes |
-| `lookup` (a value or `first, sum, count, min, max, join` through a link) | SQL expression compiled into the query: a correlated subquery on the indexed link | yes, in SQL |
-| `computed` (JavaScript over declared inputs of the same row, all of them stored columns) | ordinary column written by the server on every insert or update of an input, in the same transaction; evaluation in QuickJS-WASM with today's limits (4 MiB heap, 40 ms, no I/O, no clock, no random) | yes |
-| `computed` with a `lookup` among its inputs | evaluated at read time for the returned rows only | no; the interface already shows calculated columns as not sortable (verify) |
+| `formula` (sum, product, difference, ratio of numeric columns of the same row) | PostgreSQL generated stored column | yes, indexable |
+| `lookup` (a value, or `first, sum, count, min, max, join`, through a link) | SQL expression compiled into the query: a correlated subquery on the indexed link | yes, in SQL |
+| `computed`, all inputs stored columns of the same row | the JavaScript body is compiled to an SQL expression and becomes a generated stored column | yes, indexable |
+| `computed` with a `lookup` or another calculated column among its inputs | the same compiled expression, inlined into the query (a generated column cannot refer to other tables or other generated columns) | yes, in SQL, without an index |
 
-- The QuickJS module is loaded lazily, only in a process that has to evaluate a computed column, and counts toward the memory gate.
-- Changing a `computed` definition marks the column "recalculating" in the catalog; the worker backfills in batches of 1,000 rows; reads during backfill return the old value with a status.
-- Dependency cycles and the removal of a column another derivation depends on are rejected when the schema change is planned.
-- Today's hard failure above 1,000 rows disappears.
+The JavaScript body is accepted in a defined subset and translated when the schema change is planned:
 
-Open question 8 in SCOPE.md asks whether to replace JavaScript formulas by a formula language; this section is the recommended answer.
+- Shape: optional `const name = <expression>;` lines, optional `if (<condition>) return <expression>;` lines, and a final `return <expression>;`.
+- Expressions: `input.<key>`; number, string, boolean and `null` literals; `+ - * / %`; unary `-` and `!`; `=== !== < <= > >=`; `&& || ??`; the conditional operator; parentheses; template literals; and a fixed list of calls: `Math.round, floor, ceil, abs, min, max, pow, sqrt`, `Number()`, `String()`, `toFixed`, `toUpperCase`, `toLowerCase`, `trim`, `length`, `includes`, `startsWith`, `endsWith`, `Date.parse` (so that date differences in days work as they do in today's examples).
+- Anything else (loops, function definitions, other globals, the current time, random numbers) is refused at plan time with a message that names the construct and lists what is allowed. Extend the subset when a real need appears; do not add an interpreter.
+- Semantics are SQL's and are documented in the editor's help text: a missing input makes the result empty; division by zero gives empty; `+` concatenates when an operand is text; the result is cast to the column's kind and a result that cannot be cast is a plan-time error where it can be known and empty otherwise.
+- Parse with a small JavaScript parser loaded only when a schema change is planned. Every identifier in the generated SQL comes from the catalog and every literal is emitted as a typed SQL literal by the compiler, never by string pasting of user text.
+
+Consequences: values are never stale and need no backfill job (adding or changing a generated column rewrites the table inside the schema change, section 11.3); imports do not run code per row; today's failure above 1,000 rows disappears; the server needs no QuickJS. Dependency cycles, and the removal of a column another calculation depends on, are rejected at plan time. The response keeps today's per-value status field (`row.derived[key]`), always "ok" or "empty".
+
+Field renderers of kind `code` (display code that receives `input.value`; `docs/FIELD_CAPABILITIES.md`) are display only: run them in the browser with the QuickJS engine the interface already ships for apps (verify where they run today).
 
 ### 6.6 Documents
 
@@ -334,7 +345,12 @@ Open question 8 in SCOPE.md asks whether to replace JavaScript formulas by a for
 - Upload: the interface sends base64 in JSON today (`preview_document_upload`). Through Intel's 24 MiB JSON limit that carries about 17 MB. To keep 25 MB, the upload helper streams to `POST /api/platform/upload` in 1 MB parts (Fundraise precedent, Appendix D10) and then calls the unchanged operation with a reference instead of base64. This is a transport edit (section 14.2).
 - Download and viewing stream from the database in chunks through `GET /api/platform/file/document/<versionId>`, after an access check, with `private, no-store`.
 - Text extraction runs in the worker (pdfjs, mammoth, jszip) and fills `platform.document_text` with a `tsvector` per page for `documents.search` and `documents.quote`.
-- Optical character recognition is not included (open question 4).
+- No optical character recognition runs on the server (owner decision D4). A file with no extractable text is stored with `extraction = 'no_text'`. The assistant is asked to do the recognition:
+  - `documents` (read text, search, quote) on such a version returns the error `text_unavailable` with this guidance in the message: the file is scanned or an image; read it yourself, recognise the text, and store it with `documents` action `store_text`, then repeat the request.
+  - `documents` action `get_original` returns the file to the assistant: an image as image content; a PDF as an embedded file where the host accepts one (verify per host), otherwise the message asks the person to attach the file in the conversation.
+  - `store_text({versionId, pages: [{page, text}]})` writes `platform.document_text` and sets `extraction = 'assistant'`. It needs write access to the document and Data level Edit, is logged with the assistant as principal, and is refused when text already exists from server extraction.
+  - Text stored this way is marked "recognised by ChatGPT" or "recognised by Claude" wherever the interface shows the extraction state (the state label already exists; verify), and `documents.quote` results on it carry `source: 'assistant'`, because an exact-quote check against text an assistant typed is weaker evidence.
+  - On the website a scanned file shows today's "no readable text" state.
 
 ## 7. Request protocol
 
@@ -415,7 +431,7 @@ save(changes: Change[1..50], {requestKey, app?})
 
 1. Validate in process with the ported `validation.ts` against the catalog (types, required, choices, limits, link targets of the right table). Link targets are verified by the foreign key, not by a prior read.
 2. Check write access against the snapshot (and, through an app, the binding column modes).
-3. Evaluate stored `computed` columns whose inputs are in the change.
+3. Calculated columns need no step here: the database evaluates them (section 6.5).
 4. Send one pipelined transaction: `begin_request`, the idempotency insert, then **one** statement for the whole save, built from data-modifying common table expressions, one per change:
    `with u1 as (update t set …, _version = _version + 1, _updated_at = now(), _updated_by = $u where id = $id and _version = $expected returning …), u2 as (…) select platform.require_rows((select count(*) from u1) + …, $n), …`.
 5. An update that matches no row means a version conflict or a missing row. `platform.require_rows` raises `PV003` when the number of affected rows differs from the number of changes, so a save applies completely or not at all. On `PV003` the server runs the slow path: read the current rows and, from the audit log, the fields changed since `expectedVersion`. If none of the fields in the change were touched, re-apply on the current version; otherwise return `409 stale_value` with the newer value per field, as today.
@@ -449,7 +465,7 @@ Rules, in evaluation order:
 
 Who may change what: as in Appendix C §D.2 (an owner sets any role; an editor grants Editor or Viewer; a viewer grants Viewer; only owners lower or remove; never your own role; people only, never an assistant). Access requests and member removal with ownership transfer are kept as implemented today.
 
-Access grid (`read_access_grid`, `save_access_grid`): the interface renders whatever row kinds the server returns. Return `project`, `tool`, `database`, `table`, `connection` and `external_send` rows. Do not return `column`, `app_section`, `workflow` or `automation` rows (open question 12 in SCOPE.md records this as a visible change).
+Access grid (`read_access_grid`, `save_access_grid`): the interface renders whatever row kinds the server returns. Return `project`, `tool`, `database`, `table`, `connection` and `external_send` rows. Do not return `column`, `app_section`, `workflow` or `automation` rows (owner decision D12; a visible change listed in SCOPE.md section 4.1).
 
 ### 9.2 Snapshot
 
@@ -512,7 +528,7 @@ indexes: (table_id, row_id, seq desc), (at desc), (app_id, at desc), (user_id, a
 ```
 
 - `platform.org_audit`: events above a workspace (membership, owners, assistant maximum, invitations, account linking, billing). Same columns without row fields.
-- Both are append-only: a trigger rejects `update` and `delete`. Deleting a workspace drops its schema and with it its log (retention: open question 11).
+- Both are append-only: a trigger rejects `update` and `delete`. A deleted workspace is kept, inaccessible, for 90 days and then its schema is dropped and with it its log (owner decision D11: 90 days for everything).
 - When `_audit` of a workspace exceeds a size threshold (start with 5 million rows) the worker converts it to monthly partitions. Not needed before then.
 
 ### 10.2 How rows get there
@@ -574,7 +590,7 @@ Every schema change is a preview (section 13) of kind `schema_change` holding a 
 2. **Approve**: a person with the right (organization owner; or app owner for the app's own tables) approves on the website, or in the panel with an approval token (section 13.2).
 3. **Apply**: one transaction — exclusive advisory lock on the workspace, `schema_version` re-checked, all steps executed (PostgreSQL DDL is transactional), catalog updated, `schema_version` incremented (and `access_version` where bindings changed), one audit row with the full plan and counts. Any failure rolls everything back.
 4. Plans estimated above 30 seconds, or above 200,000 affected rows, are not applied inside a web request. The worker applies them, still as one transaction, and the preview shows "applying".
-5. **Restore**: archived tables, columns and absorbed rows can be restored for the retention period (open question 11; default 90 days). Restoring a merged table re-points bindings back using the stored plan and `_merge_map`.
+5. **Restore**: archived tables, columns and absorbed rows can be restored for 90 days (owner decision D11). Restoring a merged table re-points bindings back using the stored plan and `_merge_map`.
 
 ### 11.4 Keeping apps connected
 
@@ -667,7 +683,7 @@ Keep the frame document, sanitiser, kit and engine as they are (`src/frame-engin
 |---|---|---|
 | 1 | First render on the server, reads recorded as a seed | The host sends the app code and an empty store. The app renders once with pending-shaped results, the frame requests its misses as one `queryMany` batch, and renders again. To avoid the double paint on later opens, the host stores, per app version, the list of reads of the first screen and requests them in parallel with the code. The first-screen verification step disappears with the seed. |
 | 2 | Every `records.save` replayed on the server | The frame sends the changes to the host; the host calls `save`; the store is patched from the returned rows, including created rows (today `create_record` is not patched locally); the app re-renders locally. |
-| 3 | App commands for assistants | Removed (open question 3). Assistants use `query_records` and `save_records` on the app's roles. The line `const appCommands=[…]` in existing sources is ignored. |
+| 3 | App commands for assistants | Removed (owner decision D3). Assistants use `query_records` and `save_records` on the app's roles. The line `const appCommands=[…]` in existing sources is ignored. |
 | 4 | `undo.list`, `undo.run` | Operations of section 8.3 through the host. |
 | 5 | `layout.propose` | Preview of kind `app_layout` through the host and the approval footer. |
 | 6 | Exchange writes | Operation router; the rule "direct save versus review" (Appendix C §A.2) moves from the app dispatcher into the exchange operation itself. |
@@ -743,7 +759,7 @@ Only these. Log each in `docs/scopes/platform-rebuild-2026-12-17/UI_CHANGES.md` 
 1. Transport: `src/web/foundation-client.ts`, the `api()` helper and start-up reads in `src/web/main.tsx` and `public/start.js`, URL builders, the bridge wiring in `src/embed/main.tsx`, the upload helper (section 6.6).
 2. Removal of automation elements: exactly the files of Appendix A §4a and the places of §4b. Rule: remove the element; do not leave an empty shell fed by an empty response.
 3. Removal of legacy mode: the branches behind `simpleApps === false` and `?legacy=1` (older record, document and activity tabs) and the four unimported files (Appendix A §3f). The rebuild always runs with `simpleApps` on. Before removing an operation marked "legacy" in Appendix A, verify that no screen reachable with `simpleApps` on calls it.
-4. Sign-in: links to `/auth/login`, `/auth/logout`, `/auth/security`, `/auth/mfa`, `/auth/connections` point to the Intel equivalents (section 5.2).
+4. Sign-in: links to `/auth/login`, `/auth/logout`, `/auth/security`, `/auth/connections` point to the Intel equivalents (section 5.2). The two-step sign-in screen (`src/web/MfaSettings.tsx`) and its entry are removed (owner decision D2). A "verify your email" notice uses the existing notice component.
 5. One addition: the "Shared with me" list (section 17.1), built from existing components and styles.
 6. The app frame host (`FrontendCodeRuntime.tsx`): the changes of section 12.4 and the native shell. No visual change.
 7. Wording that names automations in kept dialogs (archive, duplicate, remove member, assistant level descriptions; Appendix A §4b) is shortened by removing the automation clause only.
@@ -844,7 +860,7 @@ From Appendix B (verify each against the code before changing behaviour):
 4. Scheduled email batches skip the sending-budget check at send time.
 5. The `/report-abuse` link in emails has no handler.
 6. Dead edit branches in `/public-app/call` (public edit mode was removed by migration 096).
-7. Access to a shared document is not re-checked after sharing: once shared, a version stays readable by the recipient whatever happens to the document's own rules. SCOPE.md open question 14; default: keep, and say so in the sharing review.
+7. Access to a shared document is not re-checked after sharing: once shared, a version stays readable by the recipient whatever happens to the document's own rules. Owner decision D14: keep this behaviour, and say so in the sharing review.
 
 ### 16.4 Not automations
 
@@ -857,10 +873,10 @@ The scheduled parts of exchange are kept: pre-approved reminders, the pre-approv
 Requirement (owner): a recipient may sign up to TrialAgents to reach what was shared with them.
 
 - Access without an account is unchanged: link plus one-time code (Appendix B §3.2).
-- **Claim.** Intel does not verify email addresses at sign-up, so an account's address alone proves nothing. `platform.external_identities(user_id, email, verified_at, method)` records that a signed-in account proved control of an address, by one of: entering the emailed one-time code while signed in on an exchange link sent to that address; or opening a claim link emailed to that address. If the shared account system gains verified email (open question 2), a verified account address counts as well.
+- **Claim.** A signed-in account reaches what was sent to an address only after it has proved control of that address. With verified email added to the shared account (section 5.2, owner decision D2), the account's own verified address counts. For any other address, `platform.external_identities(user_id, email, verified_at, method)` records the proof: entering the emailed one-time code while signed in on an exchange link sent to that address, or opening a claim link emailed to it. An unverified account gets the code step, as a visitor without an account does.
 - **After the claim:** for every exchange or app share addressed to a claimed address, the signed-in session replaces the code step. Gates, levels, expiry, revocation and acknowledgement apply exactly as for a code session; the exchange module's per-request check stays.
 - **"Shared with me":** operation `list_shared_with_me` returns, across organizations, the exchanges and app shares addressed to the account's claimed addresses: organization, title, kind (room, request, update, app), state, end date, link. One new screen at `/shared`, built from existing list components; a signed-in account with no organization lands there.
-- An external account is never a row in `org_members` or `workspace_members`, is not billed, cannot create a workspace from this path (creating its own organization is the normal sign-up and is separate), and has principal `recipient` or `guest` with no assistant access in the first release (open question 5): an OAuth token of an account without an organization gets "no workspace" from `open_workspace`.
+- An external account is never a row in `org_members` or `workspace_members`, is not billed, cannot create a workspace from this path (creating its own organization is the normal sign-up and is separate), and has principal `recipient` or `guest` with no assistant access in the first release (owner decision D5): an OAuth token of an account without an organization gets "no workspace" from `open_workspace`.
 - Account emails use the product label of the Platform (`app/lib/email.ts`).
 
 ### 17.2 App sharing
@@ -877,19 +893,19 @@ Form and view links (`external_links`, `/collect`, `/external-data`; Appendix B 
 
 ## 18. Catalog apps
 
-- Carry over the 16 apps that are switched on (Appendix C §B.1) in their v2 form, as `compat-v2`. Their current seed versions are v1 and their v2 versions are drafts awaiting the owner's approval (SCOPE.md open question 6): do not seed an app the owner has not approved.
+- Carry over all 16 apps that are switched on (Appendix C §B.1) in their v2 form, as `compat-v2`. The owner approved all 16 for launch in that form on 18 December 2026 (decision D6); their v2 versions, drafts in the current service, are the seed versions of the rebuild.
 - Strip automations from each (Appendix C §B.2): `recipeDeclarations`, `functionDeclarations`, `automationRoles` in manifests; `functions.*` and `actions.*` calls; `platform:automations` links; screens and buttons that only serve those. Bump each app's version. Their own tests are carried over and adjusted.
 - Remove the line `const appCommands=[…]` handling (section 12.4 case 3).
 - Cross-app contracts actually used (Appendix C §B.4) are kept: `programs.plan_items`, `runway.month_closes`, `fundraise.tranches`, `dataroom.access_grants`, `dataroom.engagement`, `contracts.obligations`, `croselection.awards`, and the `core.v1` roles.
 - The catalog is seeded from files staged with the code into `platform.templates`; card images and screenshots are served from `GET /api/platform/file/template/…`.
-- Template summaries that promise research digests (the Radars; `src/shared/template-gallery.ts:14-21`) are reworded or the apps are withdrawn (open question 7).
+- The eight Radars stay, without scheduled scans and alerts (owner decision D7): each is a table app that a person, or the person's own assistant, fills in. Reword their catalog summaries (`src/shared/template-gallery.ts:14-21`) and any in-app text that promises weekly or monthly digests; this is a listed interface edit (section 14.2 item 2).
 - The 16 switched-off apps and everything v1 are not carried over.
 
 ## 19. Assistants: tools, panel, plugins
 
 ### 19.1 Endpoints
 
-House pattern (Appendix D4, D5): `https://mcp.trialagents.com/platform/claude` and `/platform/chatgpt`, forwarded by `intel_mcp` to Intel routes; OAuth through the shared issuer; stateless handler built per request with `@modelcontextprotocol/server`. The current addresses `platform.trialagents.com/mcp` and `/claude/mcp` are retired at cutover (SCOPE.md open question 1).
+House pattern (Appendix D4, D5): `https://mcp.trialagents.com/platform/claude` and `/platform/chatgpt`, forwarded by `intel_mcp` to Intel routes; OAuth through the shared issuer; stateless handler built per request with `@modelcontextprotocol/server`. The current addresses `platform.trialagents.com/mcp` and `/claude/mcp` are retired at cutover (owner decision D1).
 
 ### 19.2 Model-visible tools
 
@@ -909,7 +925,7 @@ Fewer than 20, with a `tools/list` response under 30 KB (today about 200 tools a
 | `templates` | Lists catalog apps; prepares an installation for approval |
 | `connectors` | Lists connectors and operations the person may use; prepares a new connector for approval on the website |
 | `call_connector` | Section 15.2 |
-| `documents` | Search, list, read text, check a quote |
+| `documents` | Search, list, read text, check a quote; for scanned files, fetch the original and store recognised text (section 6.6) |
 | `exchange` | Reads groups, recipients, submissions, messages |
 | `prepare_exchange` | Prepares exchange changes and emails for a person's approval on the website |
 | `send_email` | Section 15.3; always a preview |
@@ -957,11 +973,11 @@ External exchange, email and sign-in are part of the first release; the release 
 | Phase | Build | Exit test |
 |---|---|---|
 | 1. Data core | `schema.sql`; workspace schemas; catalog; compiler; write path; `begin_request`; access snapshot and triggers; audit triggers; round-trip counter; load script | Section 20 numbers for read, search, save, snapshot; access-table trigger test; audit completeness test (every row change has a log row); cross-workspace fuzz test |
-| 2. Shell and sign-in | Staging into Intel; adapter; router; `me`, organizations, invitations, members; Home, Apps list, Database, Access, Logs; previews; fixtures recorded from the current server | Fixture comparison for the operations of these screens; their Playwright and screenshot tests; Intel memory gate |
+| 2. Shell and sign-in | Staging into Intel; adapter; router; verified email in the shared account (separate pull request in `intel_agent_app`); `me`, organizations, invitations, members; Home, Apps list, Database, Access, Logs; previews; fixtures recorded from the current server | Fixture comparison for the operations of these screens; their Playwright and screenshot tests; Intel memory gate |
 | 3. App hosting | Three runtimes; frame shells; SDK; build; publish and drafts; installation with table connection; catalog apps stripped of automations | 16 catalog apps open, read and save with no server run; containment test in three browsers; a new native app built from files and published |
 | 4. Connectors, email, worker | Section 15; worker thread; outbox; Resend webhook; documents and extraction | An app calls an HTTPS test service through a connector with no connection held during the call; both email senders deliver to a test inbox; a 25 MB document uploads, extracts and is found by search |
 | 5. External exchange | Section 16 and 17 | Carried-over exchange tests pass; recipient pages pass their browser tests; an external account claims an address and opens a room without a code; "Shared with me" lists it; revocation takes effect on the next request |
-| 6. Assistants | Section 19; approval tokens | From a clean conversation in each host: build and publish an app in three tool calls or fewer plus one approval; ChatGPT runs a `read` connector call directly; a model-visible tool cannot confirm any preview (test) |
+| 6. Assistants | Section 19; approval tokens | From a clean conversation in each host: build and publish an app in three tool calls or fewer plus one approval; ChatGPT runs a `read` connector call directly; a model-visible tool cannot confirm any preview (test); for a scanned document the assistant receives `text_unavailable`, stores recognised text, and the document is then found by search |
 | 7. Schema tools | Section 11 | Merge two tables used by three apps: all three open with merged rows; restore undoes it; merge columns and merge rows likewise; a plan against a stale `schema_version` is refused |
 
 Cutover (owner action, after phase 7): bind `platform.trialagents.com` to the Intel service, deploy `intel_mcp`, publish plugins, switch the old service off. No data moves.
@@ -979,14 +995,14 @@ One worker thread, `scripts/platform-worker.mjs`, added to the `deferred` list o
 | Delivery events from the webhook → message state and suppression list | Section 15.3 |
 | Text extraction of uploaded and accepted documents | Section 6.6 |
 | `background` connector operations | Section 15.2 |
-| Backfill of stored computed columns; long schema changes | Sections 6.5, 11.3 |
-| Clean-up: expired previews, approval tokens, request keys, verification codes; archived tables and columns past retention | new (today nothing is purged; Appendix B §6.2 last row) |
+| Long schema changes | Section 11.3 |
+| Clean-up: expired previews, approval tokens, request keys, verification codes; archived tables, columns, absorbed rows and deleted workspaces after 90 days (owner decision D11) | new (today nothing is purged; Appendix B §6.2 last row) |
 
 Every job claims rows with `for update skip locked`, sets principal `system` with the person who authorised the action recorded where there is one, and is safe to run in two instances.
 
 ## 23. Removed
 
-Not rebuilt, and no data kept for them: automations (definitions, schedules, recipes, runners, monitors, alerts, app actions, notifications `app_notification_*`); the code lab and functions (`foundation_*`, the "Run" button of the app editor; SCOPE.md open question 13); the server interpreter and design check; own accounts, sessions, OAuth and MFA; guest temporary trackers; the v1 app format; legacy mode screens; record facts, observations, identity links and table mappings if they prove reachable only from legacy screens (verify, section 14.2 item 3); the separate worker service; the 33 client routes with no caller (Appendix A §2c); operations whose only callers are assistants' old tools.
+Not rebuilt, and no data kept for them: automations (definitions, schedules, recipes, runners, monitors, alerts, app actions, notifications `app_notification_*`); the code lab and functions (`foundation_*`, the "Run" button of the app editor; owner decision D13); the server interpreter and design check; own accounts, sessions, OAuth and MFA; guest temporary trackers; the v1 app format; legacy mode screens; record facts, observations, identity links and table mappings if they prove reachable only from legacy screens (verify, section 14.2 item 3); the separate worker service; the 33 client routes with no caller (Appendix A §2c); operations whose only callers are assistants' old tools.
 
 `prepare_app_action` (an app step that sends email or calls a connector) is reachable today only from the Automations page. Its purpose is covered by `connectors.call` and `email.send` from app code; it is not rebuilt.
 
@@ -994,12 +1010,12 @@ Not rebuilt, and no data kept for them: automations (definitions, schedules, rec
 
 Verify before relying on (each marked "verify" above is repeated here):
 
-1. `main` of this repository deploys the current service; branch arrangement (3.1).
+1. Whether `main` of this repository automatically deploys the current service, and that the owner has switched that off before the first interface edit (3.1).
 2. PostgreSQL version in production; right to create schemas and `pg_trgm`; the role is not superuser or `BYPASSRLS` (4, 9.5).
 3. Pipelined transaction semantics with Intel's client settings (7.1).
 4. Default table access for members when no rule exists (9.1).
-5. `money` wire format; which screens treat calculated columns as not sortable (6.3, 6.5).
-6. The interface has usable empty states for account security and MFA (5.2).
+5. `money` wire format (6.3); where field renderers of kind `code` run today (6.5).
+6. How each host accepts a PDF returned by a tool, for assistant text recognition; that the interface has a label for the extraction state (6.6).
 7. Reachability of each "legacy" operation with `simpleApps` on (14.2).
 8. Whether `run_component_frontend` is needed by name for the standard tracker (12.6).
 9. Today's email limits and which emails are sent inside the request (15.3).
@@ -1014,13 +1030,16 @@ Risks:
 |---|---|
 | The kept interface surface is large: 119 operations, about 40 change kinds, 90 endpoints | Fixtures recorded from the current server; existing browser tests; phase 2 starts with the fixture script |
 | Native app containment depends on browser behaviour | Containment test in three engines gates the runtime per engine; owner switch per workspace; publication approval and audit |
-| Memory in the shared service | Budgets on every cache; lazy QuickJS and esbuild; memory gate in CI; owner agreed to raise the plan for all apps if needed |
+| Memory in the shared service | Budgets on every cache; esbuild started on demand; no interpreter on the server; memory gate in CI; owner agreed to raise the plan for all apps if needed |
 | Five shared connections | One round trip per request; nothing external inside a transaction; statement and lock timeouts |
 | One database shared with other apps | Timeouts; load test run with the sibling schemas present; fallback: a separate database for the Platform (per-workspace schemas make this a dump and restore) |
 | Exchange port relied on row-level security and the workspace lock | Simple forced policy kept; each lock site reviewed; its tests carried over |
 | Many relations as workspaces grow | Boundary stated in 6.1; workspaces can move to another database |
 | DDL at run time from the web process | Only through the schema tools, in one transaction, under the exclusive workspace lock, with `lock_timeout` |
-| Two-step sign-in missing in the shared account | Open question 2; a change to Intel shared code, reviewed on its own |
+| No two-step sign-in (owner decision D2: verified email only for now) | Verified email is required for invitations, shares and code-free exchange access; high-risk approvals are website-only; revisit two-step sign-in after launch |
+| Adding verified email changes sign-up for every TrialAgents app | Separate reviewed pull request in `intel_agent_app`; existing accounts are not locked out, only asked to verify when a Platform action needs it |
+| Calculated columns accept a subset of JavaScript | Clear plan-time errors naming what is allowed; the subset is extended on demand; apps cover anything more elaborate |
+| Development on `main` while `main` may deploy the current service | Owner switches off its automatic deploys before the first interface edit (3.1) |
 
 ## 25. Alternatives considered
 
@@ -1033,6 +1052,7 @@ Risks:
 | App code in the browser | Server interpreter (today) | Two concurrent runs per process; memory in a shared 512 MiB service; latency on every click |
 | Native web code in a sandboxed frame | Only the interpreted format (today) | Assistants write ordinary web code far more reliably; this is the owner's second priority. The interpreted format stays available for those who want the stricter containment |
 | Bundling on the server at publish | Bundling in the browser | A 10 MB bundler download for every author session; the server build is one short-lived child process |
+| Calculated columns compiled to SQL from a JavaScript subset | Full JavaScript evaluated in an interpreter on every save (today) | Per-row interpreter runs on saves and imports, an interpreter in a 160 MiB process, stale values and backfills; with nothing existing to stay compatible with, database evaluation is faster and always consistent |
 | TypeScript emitted to ESM | Hand-written `.mjs` as in sibling apps | Shared TypeScript with the reused interface; type checking across the router contract |
 | PostgreSQL for files | Object storage | Owner decision for now; the blob table is content-addressed so that moving later changes one module |
 

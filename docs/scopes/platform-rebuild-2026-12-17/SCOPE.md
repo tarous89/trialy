@@ -1,6 +1,6 @@
 # TrialAgents Platform rebuild — product scope
 
-Status: draft for owner review, 17 December 2026. Nothing described here has been built.
+Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. No question is open; the answers are recorded in [DECISIONS.md](DECISIONS.md) and in section 15.
 Companion documents: [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) (the build specification) and appendices A to D (inventories of what exists today).
 
 This document says what the rebuilt product is, what stays, what goes and what the owner still has to decide. It avoids implementation detail; the technical scope carries that.
@@ -39,6 +39,18 @@ Set by the owner, in this order. Where two goals conflict, the earlier one wins.
 | 8 | Files stay in PostgreSQL for now. | Owner |
 | 9 | Older apps are dropped. The new build starts empty; the current catalog apps are carried over in their newest form. | Owner |
 | 10 | The scope lives in this repository and may be built by a different agent. | Owner |
+| 11 | ChatGPT and Claude connect through `mcp.trialagents.com/platform/...`; both plugins are republished. | Owner, 18 Dec 2026 |
+| 12 | Verified email is added to the shared TrialAgents account. Two-step sign-in is not offered for now. | Owner, 18 Dec 2026 |
+| 13 | Per-app assistant commands, the code lab and app functions are removed. | Owner, 18 Dec 2026 |
+| 14 | No text recognition on the server. An assistant that meets a scanned file is told to recognise the text itself and store it. | Owner, 18 Dec 2026 |
+| 15 | External accounts use the website only in the first release. | Owner, 18 Dec 2026 |
+| 16 | All 16 catalog apps launch in their newest form, including the eight Radars without scheduled scans. | Owner, 18 Dec 2026 |
+| 17 | Calculated columns are supported. Nothing existing has to stay compatible. | Owner, 18 Dec 2026 |
+| 18 | The rebuild is developed on `main`. | Owner, 18 Dec 2026 |
+| 19 | Billing uses the shared Stripe set-up. | Owner, 18 Dec 2026 |
+| 20 | Retention is 90 days for everything: restores of archived items and logs of a deleted workspace. | Owner, 18 Dec 2026 |
+| 21 | Only the access model of 19 November 2026 is built. | Owner, 18 Dec 2026 |
+| 22 | A document shared with an outside recipient stays readable until the share ends. | Owner, 18 Dec 2026 |
 
 ## 4. What stays the same
 
@@ -56,12 +68,12 @@ These cannot be avoided under the decisions above.
 
 1. The Automations page, its sidebar entry, the automation rows in the install dialog, the "Automations" filter in Logs and on Home, the "Include automations" checkbox when duplicating an app, and the two "background research" cards on the Connectors page are gone. Appendix A section 4b lists about 60 places in kept screens where an automation element is removed. The rule is to remove the element, not to leave it empty.
 2. Sign-in, sign-up, password reset and the consent page shown when connecting ChatGPT or Claude become the shared TrialAgents pages used by the other apps. One account then works across all TrialAgents apps.
-3. The account security page loses two-step sign-in unless it is added to the shared account system (open question 2).
+3. Two-step sign-in is no longer offered; its settings screen is removed. New: accounts verify their email address through an emailed link. This applies to the shared TrialAgents account, so to all apps.
 4. One new screen is added: "Shared with me", a list for external recipients who signed in (section 8).
-5. The ChatGPT and Claude plugins are republished with new connection addresses (open question 1).
+5. The ChatGPT and Claude plugins are republished with new connection addresses under `mcp.trialagents.com/platform/`. Existing connections have to be made again.
 6. Catalog apps lose their research, summary, digest and alert features (section 10).
-7. The code lab (a screen titled "Automations" for functions, runs and schedules) and the "Run" button for functions in the app editor are removed with automations (open question 13).
-8. The Access page no longer lists rows for single columns, tracker tabs or automations, because the rules behind them are not rebuilt (open question 12).
+7. The code lab (a screen titled "Automations" for functions, runs and schedules) and the "Run" button for functions in the app editor are removed with automations.
+8. The Access page no longer lists rows for single columns, tracker tabs or automations, because the rules behind them are not rebuilt.
 9. The older "legacy" tabs, reachable only with a special address, are not carried over.
 10. Temporary trackers for people who are not signed in (inside ChatGPT and Claude) are not carried over.
 
@@ -95,7 +107,7 @@ How it is met:
 - Apps are bound to tables and columns, not to copies. Two apps bound to the same table always see the same rows.
 - When an app is installed, each table it needs is either connected to an existing table of the same shape or created. The installer proposes connections first, so installing a second app does not silently create a second "Organizations" table.
 - Filtering, sorting, search, totals and looked-up columns are done by the database with indexes, so a table with 100,000 rows behaves like one with 100.
-- Calculated columns are stored when a row is saved, so they can be sorted and filtered like any other column.
+- Calculated columns are supported and are worked out by the database itself, so they are always current and can be sorted, filtered and totalled like any other column. The field editor stays as it is; the JavaScript it accepts for a calculation is limited to expressions the database can evaluate (arithmetic, comparisons, conditions, text and date functions), and anything else is refused with a clear message.
 
 Proof: load test with 100,000 rows per table inside the time targets of section 11; two apps bound to one table show each other's change without a reload of the data layer.
 
@@ -128,7 +140,7 @@ How it is met:
 - **Change**: rename a table or column; change a column's type; archive and restore; merge two columns; merge two tables; merge duplicate rows.
 - Every change follows the same path: the platform prepares a plan and an impact report (rows affected, apps affected, values that would not convert), a person approves, the change is applied in one step that either completes or leaves nothing behind, and it is logged.
 - Apps stay connected: an app refers to tables and columns by permanent identifiers, so a rename never breaks an app, and a merge re-points the apps of the absorbed table to the surviving one.
-- Nothing is destroyed at once: the absorbed table or column is archived and can be restored within a retention period.
+- Nothing is destroyed at once: the absorbed table or column is archived and can be restored for 90 days.
 - An assistant may prepare any of these plans; a person approves.
 
 Proof: merge two tables that three apps use and all three still open with the merged rows; restore undoes it.
@@ -160,9 +172,9 @@ External exchange is carried over whole: data rooms, document requests, updates 
 New in this scope: a recipient may create a TrialAgents account.
 
 - Without an account everything works as today: the emailed link plus a one-time code.
-- With an account: the first time, the recipient proves the address once through the emailed link or code; from then on signing in replaces the code. A "Shared with me" list shows every room and request shared with that address across organizations.
+- With an account: once the account's email address is verified, signing in replaces the code for everything sent to that address. Something sent to a different address is claimed once through the emailed link or code. A "Shared with me" list shows every room and request shared with that address across organizations.
 - An external account is never a member of the workspace. It sees only what was shared, at the level set by the sender, and it loses access when the share expires or is revoked.
-- Proposed limit for the first release: external accounts use the website only, not ChatGPT or Claude (open question 5).
+- In the first release external accounts use the website only, not ChatGPT or Claude.
 
 Sharing a single app stays as today: by email (the recipient signs in with that address and gets a role on that one app) or by a public read-only link. Such a recipient appears in "Shared with me" as well. Collection links (outside forms and live views) also stay.
 
@@ -172,15 +184,16 @@ Sharing a single app stays as today: by email (the recipient signs in with that 
 - What an assistant can do: open the workspace or an app; read the schema; query and save records; propose schema changes; read, write and preview app files; propose installing a template; call connectors; read documents; read exchange status and prepare an email; read logs; read access and propose a change.
 - What an assistant cannot do: approve its own proposals, enter credentials, change access, or send to outside recipients without a person's approval.
 - The panel shown inside ChatGPT and Claude is the same interface as the website.
-- Removed: the per-app "commands" (27 to 50 per catalog app) through which assistants operated an app. Assistants read and write the app's tables directly, under the same rights (open question 3).
+- Removed: the per-app "commands" (27 to 50 per catalog app) through which assistants operated an app. Assistants read and write the app's tables directly, under the same rights.
+- Scanned documents: the platform does not recognise text in images. When an assistant asks for the text of a scanned file, the answer tells it to read the file itself, recognise the text and store it with the document. Text stored this way is marked as recognised by that assistant.
 
 ## 10. Catalog apps at launch
 
 Sixteen apps are switched on today and are carried over: Runway, Contracts, CRO Selection, Data Room, the eight Radars (Deal, Funding, Literature, Market, Patent, Pipeline, Regulatory, Trial), Fundraise, Investor Updates, Partnerships and Programs.
 
-- They are carried in their newest form. For all sixteen that newest form is today a draft awaiting the owner's approval (the approved versions are the older format), so launch needs that approval (open question 6).
+- All sixteen are carried in their newest form. That form is a draft in the current service; the owner approved all sixteen for launch on 18 December 2026.
 - Fourteen of the sixteen declare research, summary, digest or alert features (35 recommended automations and 32 functions in total). These are removed. Appendix C §B.2 lists them per app.
-- The eight Radars are built around scheduled scans and alerts. Without them a Radar is a table that a person, or their own assistant, fills in. Whether Radars remain in the catalog is open question 7.
+- The eight Radars stay. They are built around scheduled scans and alerts; without them a Radar is a table that a person, or their own assistant, fills in. Their catalog descriptions are reworded so that they no longer promise digests.
 - The sixteen apps that are switched off today are not carried over.
 
 ## 11. Performance targets
@@ -201,7 +214,7 @@ Targets to be confirmed by measurement in the first phase; the build is not acce
 
 ## 12. Removed
 
-Automations in every form (pages, schedules, recipes, runners, monitors, functions, helpers, app notifications); the server-side app interpreter; the server-side design check with a full browser; the Platform's own sign-in, two-step sign-in and OAuth server; the separate worker service; temporary trackers for people who are not signed in; the code lab; the older tool names and the older app format; text recognition for scanned documents (open question 4); moving any existing workspace.
+Automations in every form (pages, schedules, recipes, runners, monitors, functions, helpers, app notifications); the server-side app interpreter; the server-side design check with a full browser; the Platform's own sign-in, two-step sign-in and OAuth server; the separate worker service; temporary trackers for people who are not signed in; the code lab; the older tool names and the older app format; text recognition on the server for scanned documents (assistants do it, section 9); moving any existing workspace.
 
 ## 13. Delivery phases
 
@@ -210,7 +223,7 @@ Each phase ends with something that can be shown and measured. External exchange
 | Phase | Content | Ends when |
 |---|---|---|
 | 1. Data core | Workspace tables, queries, saves, access snapshot, audit | Load test meets section 11 |
-| 2. Shell and sign-in | Hosting in Intel, shared account, Home, Apps, Database, Access, Logs on the new server | Existing browser tests pass for these screens |
+| 2. Shell and sign-in | Hosting in Intel, shared account with verified email, Home, Apps, Database, Access, Logs on the new server | Existing browser tests pass for these screens |
 | 3. App hosting | Both app kinds, the tracker apps, catalog apps without automations | 16 catalog apps open and save |
 | 4. Connectors, email, worker | Direct calls, both email senders, background delivery | An app calls OpenAI through a connector and sends an email |
 | 5. External exchange | Rooms, requests, updates, recipient pages, external accounts, "Shared with me" | Existing exchange tests pass; an external account opens a room |
@@ -225,30 +238,35 @@ No timeline is given: it depends on who builds it and is for the owner to set af
 2. **Standard web code in the browser is contained by the browser, not by an interpreter.** The frame has no network access and a test app tries every known escape in three browsers, but the protection is of a different kind from today's. The technical scope states the residual risk.
 3. **Shared service limits.** The Intel service has 512 MB of memory and five database connections for all apps. The design avoids long-held connections and bounds its caches; the service's memory test is the gate. The owner has agreed to raise limits for all apps if needed.
 4. **External exchange is large** (about 286 KB of code, 25 tables) and is ported, not redesigned. Seven known defects, listed in the technical scope section 16.3, are fixed during the port.
-5. **Radars without scans** may not be worth shipping (open question 7).
-6. **No two-step sign-in** in the shared account system today (open question 2).
+5. **Radars without scans** are tables to fill in. They ship by owner decision; their descriptions must not promise more.
+6. **No two-step sign-in** for now, by owner decision. Verified email is required wherever an address grants access, and changes to access, outside sends and connector credentials can only be approved on the website.
 7. **One database for all TrialAgents apps.** A heavy Platform query can slow the other apps. Statement timeouts and the connection budget limit this; a separate database for the Platform is the fallback.
 
-## 15. Open questions for the owner
+## 15. Questions and the owner's answers
 
-Each has a recommendation. Phase 1 can start now. Questions 2, 9 and 12 should be answered before phase 2; 3, 6, 7 and 13 before phase 3; the rest before the phase they concern.
+All fourteen questions were answered on 18 December 2026. None is open.
 
-| # | Question | Recommendation |
-|---|---|---|
-| 1 | Connection addresses for ChatGPT and Claude: move to the house pattern `mcp.trialagents.com/platform/...` and republish both plugins, or keep `platform.trialagents.com/mcp`? | Move. Existing connections must be re-made either way because accounts change. |
-| 2 | Two-step sign-in and verified email: the current Platform has two-step sign-in; the shared TrialAgents account has neither. | Add email verification and optional two-step sign-in to the shared account as part of phase 2. The Platform holds customers' business data and access control is one of its four functions. This benefits all apps. |
-| 3 | Drop per-app assistant "commands"? | Yes. They need the server interpreter. Assistants work on the tables directly. |
-| 4 | Drop text recognition for scanned documents? | Yes for the first release; it is memory-heavy. Scanned files are stored and shown but not searchable. |
-| 5 | May external accounts use ChatGPT and Claude? | Not in the first release: website only. |
-| 6 | Which catalog apps are approved for launch in their newest form? | All except the Radars, pending question 7. |
-| 7 | Do the eight Radars stay without scheduled scans? | Ship one generic "Radar" table app, or none, instead of eight near-identical apps. |
-| 8 | Calculated columns: keep JavaScript formulas (stored on save), or move to a small formula language the database evaluates? | Keep JavaScript and store on save: existing apps keep working. |
-| 9 | Where is the rebuild developed and deployed from? `main` of this repository presumably still deploys the current service. | A long-lived branch, merged only at cutover; the current service stays up until then. |
-| 10 | Billing: the Platform has a Subscription page; the other apps bill through the shared Stripe set-up. | Use the shared set-up; keep the page's appearance. |
-| 11 | Retention: how long archived tables, columns and merged rows can be restored, and how long logs are kept after a workspace is deleted. | 90 days for restores; logs deleted with the workspace after 30 days. |
-| 12 | Build only the access model decided on 19 November 2026 (owner, member, app roles, per-table access, assistant dials), without per-column rules and tracker-tab restrictions? The Access page then shows fewer kinds of rows. | Yes. The new build starts empty, so no older restriction needs protecting. |
-| 13 | Remove the code lab and app functions together with automations? They let a person run and schedule code on the server. | Yes. They depend on the server interpreter and on schedules, both of which are removed. |
-| 14 | A document shared with an outside recipient stays readable by them even if its own access rules change later (current behaviour). Keep? | Keep, and say so in the sharing review; ending the share is the way to withdraw it. |
+| # | Question | Answer | Where it lands |
+|---|---|---|---|
+| 1 | Connection addresses for ChatGPT and Claude | Move to `mcp.trialagents.com/platform/...`; republish both plugins | Technical scope 19.1 |
+| 2 | Two-step sign-in and verified email in the shared account | Add verified email only, for now | 5.2, 17.1 |
+| 3 | Drop per-app assistant commands | Yes | 12.4 |
+| 4 | Text recognition for scanned documents | Not on the server. Assistants do it: the error message tells the assistant to recognise the text and store it with the file | 6.6, 19.2 |
+| 5 | External accounts in ChatGPT and Claude | Website only in the first release | 17.1 |
+| 6 | Which catalog apps launch in their newest form | All 16 | 18 |
+| 7 | Do the eight Radars stay without scheduled scans | Yes | 18 |
+| 8 | Calculated columns | Must be supported; nothing existing needs to stay compatible. Design chosen on that basis: the database evaluates them, from a defined subset of JavaScript entered in the unchanged field editor | 6.5 |
+| 9 | Where the rebuild is developed | `main` | 3.1 |
+| 10 | Billing | Shared Stripe set-up; the page keeps its appearance | 4 |
+| 11 | Retention | 90 days for everything | 10.1, 11.3, 22 |
+| 12 | Build only the access model of 19 November 2026 | Yes | 9.1 |
+| 13 | Remove the code lab and app functions | Yes | 23 |
+| 14 | Shared documents stay readable by the recipient until the share ends | Yes; say so in the sharing review | 16.3 |
+
+Two points that follow from the answers and need the owner's attention before work starts:
+
+- **Question 9.** `main` presumably still deploys the current service, and the rebuild changes the interface source that service is built from. Before the first such change, the owner switches off automatic deploys of the current service or confirms it may stop working. The owner has said there are no existing users or data to keep.
+- **Question 8.** The answer left the design open. The chosen design limits the JavaScript of a calculated column to what the database can evaluate. If full JavaScript is wanted instead, say so before phase 1; the cost is an interpreter on the server and calculated values that are stored on save.
 
 ## 16. Out of scope
 
