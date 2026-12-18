@@ -1,11 +1,12 @@
 // Assistant/widget plumbing that has a website route: reviews an assistant prepared and that wait for the person
 // (footer and review page). Only the `workspace` source survives the rebuild; the other sources are asked once each.
-import {assistant,type Area} from './flows.js';
+import {allowAssistants,assistant,type Area} from './flows.js';
 
 export const assistantPlumbing:Area=async(h,sc)=>{
  const {owner,member,outsider,w,projects}=sc;
  await h.op('waiting reviews, none (owner)',owner,'list_waiting_reviews',{workspaceId:w});
  // What an assistant does through the MCP tool prepare_workspace_change: prepare, save nothing.
+ await allowAssistants(h,owner,w);
  const claude=assistant(owner,'claude');
  const prepare=(who:typeof claude,operation:any)=>h.as(who,a=>h.foundation.preview(a,w,operation)) as Promise<any>;
  const oncology=(await h.send(owner,'GET',`/api/workspaces/${w}/organization`)).body.nodes.find((n:any)=>n.id===projects.oncology);

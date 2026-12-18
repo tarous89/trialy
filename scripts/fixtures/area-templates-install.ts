@@ -37,7 +37,7 @@ export const templatesInstall:Area=async(h,sc)=>{
   const done=await h.op(`${label}: install`,owner,'confirm_data_access',sent);
   return {chosen,step,done,sent,appId:done.body.appId??done.body.id??done.body.component?.id as string};
  };
- const first=await install('add Runway',runway,'Runway',{projectId:projects.oncology,teamDefault:'viewer',access:[{subject:colleague.actor.userId,level:'edit'},{subject:'claude',level:'read'}]});
+ const first=await install('add Runway',runway,'Runway',{projectId:projects.oncology,teamDefault:'viewer'});
  await h.op('install the same request again (same request key)',owner,'confirm_data_access',first.sent);
  await h.op('install with a used request key and different choices',owner,'confirm_data_access',{...first.sent,access:[]});
  // Programs provides plan items that Runway can read: after this, Runway's integration dialog offers them.
@@ -98,6 +98,10 @@ export const templatesInstall:Area=async(h,sc)=>{
   await h.op('confirm an update',owner,'confirm_workspace_change',{workspaceId:w,previewId:prepared.body.preview.id,digest:prepared.body.preview.digest,confirmed:true});
   await h.op('no update after updating',owner,'read_app_update',{workspaceId:w,componentId:radar.appId});
  }
+
+ // Access chosen in the popup for one person and one assistant. Refused (review_tool_source) while the organization
+ // holds an app whose saved code reads data outside reviewed bindings, which the seeded scenario does.
+ await install('add an app with access for a person and an assistant',find('life.deal-radar'),'Deal radar for two',{access:[{subject:colleague.actor.userId,level:'edit'},{subject:'claude',level:'read'}]});
 
  // CreationCenter: a standard tracker, form or dashboard from the built-in simple template.
  const fresh=randomUUID(),setup=(more:object={})=>({workspaceId:w,name:'Site visits',description:'Synthetic monitoring visits',projectId:projects.operations,scope:'workspace',resourceKind:'tracker',pageSize:25,newTables:[{id:fresh,name:'Site visits',fields:[{key:'site',name:'Site',kind:'text',ai:true,required:true},{key:'visit_date',name:'Visit date',kind:'date',ai:true},{key:'status',name:'Status',kind:'select',options:['Planned','Done'],ai:true}]}],extendTables:[],tabs:[{name:'Visits',typeId:fresh,columns:[{field:'site'},{field:'visit_date'},{field:'status'}]}],showExample:true,omitSource:false,...more});

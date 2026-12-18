@@ -2,6 +2,7 @@
 // as the login role in conventional transactions: none of it is on the hot path.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Database, Transaction } from '../db/database.js'
 
@@ -12,9 +13,15 @@ export type Actor = { userId: string; principal: string; requestId?: string }
 // so the first request of a process may call this (house convention) without touching
 // anything.
 let appliedDigest: string | undefined
+// Worked out with path functions, not `new URL(literal, import.meta.url)`: a bundler reads
+// that form as an asset to resolve at build time, and the adapter passes its own directory.
+function defaultSchemaDirectory(): string {
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'schema') + '/'
+}
+
 export async function applySchema(db: Database, schemaDirectory?: string): Promise<void> {
   // A bundler moves this module; the host then says where the staged files are.
-  const directory = schemaDirectory ? schemaDirectory.replace(/\/?$/, '/') : fileURLToPath(new URL('../../schema/', import.meta.url))
+  const directory = schemaDirectory ? schemaDirectory.replace(/\/?$/, '/') : defaultSchemaDirectory()
   const text = fs.readdirSync(directory).filter(name => name.endsWith('.sql')).sort().map(name => fs.readFileSync(directory + name, 'utf8')).join('\n')
   const digest = crypto.createHash('sha256').update(text).digest('hex')
   if (appliedDigest === digest) return

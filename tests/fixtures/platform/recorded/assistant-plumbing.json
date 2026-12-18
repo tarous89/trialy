@@ -4,9 +4,9 @@
   "op": "list_waiting_reviews",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": []
@@ -16,40 +16,40 @@
   "op": "list_waiting_reviews",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": [
    {
     "source": "workspace",
-    "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
-    "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+    "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
+    "digest": "e72eb7c518c6f79fc212438e5f77bc495670fec22d20d6f69cb58178c0aa23e5",
     "kind": "create_node",
     "title": "Create a project: Assistant project",
     "assistant": "claude",
-    "expiresAt": "2026-12-19T19:24:41.109Z",
+    "expiresAt": "2026-12-19T20:26:57.948Z",
     "approveWhere": "here"
    },
    {
     "source": "workspace",
-    "reviewId": "c77ed1f6-0835-46ab-9b74-a528cdb7331f",
-    "digest": "77f4f318d4c2f80c2f7b874f161c32aca3c268370b87a455e021251fbcddf843",
+    "reviewId": "525516c0-a578-4bfe-aae8-7ad20eaab1e1",
+    "digest": "e48f3447bf074b6a3500bd6d315afc467db25270f03532062e6bbf64711b19b2",
     "kind": "rename_node",
     "title": "Rename a project: Oncology programme 2027",
     "assistant": "claude",
-    "expiresAt": "2026-12-19T19:24:41.127Z",
+    "expiresAt": "2026-12-19T20:26:57.966Z",
     "approveWhere": "here"
    },
    {
     "source": "workspace",
-    "reviewId": "0ee172ec-414f-4e44-9284-a3d7677b1573",
-    "digest": "702783ea5845c4e9faf4da9a55427e2f9cd4a1e62b99da25e3e96cb97d0e9df6",
+    "reviewId": "e9aa469b-6ba1-4229-82b5-fdd63b861656",
+    "digest": "bed92d44ea98b3dad8a79ed8f9c17a07a2506f01dac2ddda7c1135a769204a15",
     "kind": "create_node",
     "title": "Create a project: Another assistant project",
     "assistant": "claude",
-    "expiresAt": "2026-12-19T19:24:41.139Z",
+    "expiresAt": "2026-12-19T20:26:57.981Z",
     "approveWhere": "here"
    }
   ]
@@ -59,9 +59,9 @@
   "op": "list_waiting_reviews",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": []
@@ -71,9 +71,9 @@
   "op": "list_waiting_reviews",
   "actor": "outsider",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 404,
   "response": {
@@ -86,9 +86,9 @@
   "op": "list_waiting_reviews",
   "actor": "signed-out",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 401,
   "response": {
@@ -101,21 +101,21 @@
   "op": "read_waiting_review",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7"
   },
   "status": 200,
   "response": {
    "source": "workspace",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
-   "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
+   "digest": "e72eb7c518c6f79fc212438e5f77bc495670fec22d20d6f69cb58178c0aa23e5",
    "kind": "create_node",
    "title": "Create a project: Assistant project",
    "assistant": "claude",
-   "expiresAt": "2026-12-19T19:24:41.109Z",
+   "expiresAt": "2026-12-19T20:26:57.948Z",
    "approveWhere": "here",
    "details": {
     "reviewState": "ready",
@@ -135,28 +135,28 @@
   "op": "read_waiting_review",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/c77ed1f6-0835-46ab-9b74-a528cdb7331f",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/525516c0-a578-4bfe-aae8-7ad20eaab1e1",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "c77ed1f6-0835-46ab-9b74-a528cdb7331f"
+   "reviewId": "525516c0-a578-4bfe-aae8-7ad20eaab1e1"
   },
   "status": 200,
   "response": {
    "source": "workspace",
-   "reviewId": "c77ed1f6-0835-46ab-9b74-a528cdb7331f",
-   "digest": "77f4f318d4c2f80c2f7b874f161c32aca3c268370b87a455e021251fbcddf843",
+   "reviewId": "525516c0-a578-4bfe-aae8-7ad20eaab1e1",
+   "digest": "e48f3447bf074b6a3500bd6d315afc467db25270f03532062e6bbf64711b19b2",
    "kind": "rename_node",
    "title": "Rename a project: Oncology programme 2027",
    "assistant": "claude",
-   "expiresAt": "2026-12-19T19:24:41.127Z",
+   "expiresAt": "2026-12-19T20:26:57.966Z",
    "approveWhere": "here",
    "details": {
     "reviewState": "ready",
     "body": {
      "kind": "rename_node",
      "name": "Oncology programme 2027",
-     "nodeId": "af66b535-e282-4f3b-b94d-e4a235323422",
+     "nodeId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "expectedVersion": 0
     },
     "fieldChanges": []
@@ -168,11 +168,11 @@
   "op": "read_waiting_review",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7"
   },
   "status": 404,
   "response": {
@@ -185,11 +185,11 @@
   "op": "read_waiting_review",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/9512a095-618c-44a5-911e-59f02cb8fa05",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/20f18c8e-edde-46fb-bc52-c9a798e20531",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "reviewId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 404,
   "response": {
@@ -202,11 +202,11 @@
   "op": "read_waiting_review",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/email/b0b65daf-4c39-47d8-bba7-186829252353",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/email/bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "email",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7"
   },
   "status": 400,
   "response": {
@@ -219,11 +219,11 @@
   "op": "read_waiting_review",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/automation/b0b65daf-4c39-47d8-bba7-186829252353",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/automation/bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "automation",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7"
   },
   "status": 404,
   "response": {
@@ -236,11 +236,11 @@
   "op": "read_waiting_review",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/code/b0b65daf-4c39-47d8-bba7-186829252353",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/code/bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "code",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7"
   },
   "status": 404,
   "response": {
@@ -253,11 +253,11 @@
   "op": "read_waiting_review",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/run/b0b65daf-4c39-47d8-bba7-186829252353",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/run/bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "run",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7"
   },
   "status": 404,
   "response": {
@@ -270,11 +270,11 @@
   "op": "approve_waiting_review",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353/approve",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/bf78f62a-118a-4fe9-9277-5a4c2576f3c7/approve",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
    "digest": "0000000000000000000000000000000000000000000000000000000000000000",
    "confirmed": true
   },
@@ -289,12 +289,12 @@
   "op": "approve_waiting_review",
   "actor": "member",
   "method": "POST",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353/approve",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/bf78f62a-118a-4fe9-9277-5a4c2576f3c7/approve",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
-   "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
+   "digest": "e72eb7c518c6f79fc212438e5f77bc495670fec22d20d6f69cb58178c0aa23e5",
    "confirmed": true
   },
   "status": 404,
@@ -308,20 +308,20 @@
   "op": "approve_waiting_review",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353/approve",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/bf78f62a-118a-4fe9-9277-5a4c2576f3c7/approve",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
-   "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
+   "digest": "e72eb7c518c6f79fc212438e5f77bc495670fec22d20d6f69cb58178c0aa23e5",
    "confirmed": true
   },
   "status": 200,
   "response": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "workspaceFoundation": true,
    "status": "saved",
-   "id": "9350433d-d80f-4dbb-aa89-9f28ec292eed",
+   "id": "09ad9a6e-0a4b-43c2-8325-d5958a0003e2",
    "version": 0
   }
  },
@@ -330,12 +330,12 @@
   "op": "approve_waiting_review",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353/approve",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/bf78f62a-118a-4fe9-9277-5a4c2576f3c7/approve",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
-   "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+   "reviewId": "bf78f62a-118a-4fe9-9277-5a4c2576f3c7",
+   "digest": "e72eb7c518c6f79fc212438e5f77bc495670fec22d20d6f69cb58178c0aa23e5",
    "confirmed": true
   },
   "status": 404,
@@ -349,12 +349,12 @@
   "op": "approve_waiting_review",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/c77ed1f6-0835-46ab-9b74-a528cdb7331f/approve",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/525516c0-a578-4bfe-aae8-7ad20eaab1e1/approve",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "c77ed1f6-0835-46ab-9b74-a528cdb7331f",
-   "digest": "77f4f318d4c2f80c2f7b874f161c32aca3c268370b87a455e021251fbcddf843",
+   "reviewId": "525516c0-a578-4bfe-aae8-7ad20eaab1e1",
+   "digest": "e48f3447bf074b6a3500bd6d315afc467db25270f03532062e6bbf64711b19b2",
    "confirmed": true
   },
   "status": 409,
@@ -368,20 +368,20 @@
   "op": "approve_waiting_review",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/aa475cda-b533-4e4c-a6dd-d4bff92cbefa/approve",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/5e65b947-1f25-49fc-80e5-999227df5592/approve",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "aa475cda-b533-4e4c-a6dd-d4bff92cbefa",
-   "digest": "fb8cabaf1aa6ff80c11b423c429929f4e3c0b964b694a60751d2e4fa6362b91c",
+   "reviewId": "5e65b947-1f25-49fc-80e5-999227df5592",
+   "digest": "2ad5de568979e8ecb39815d5541966fc6deb143bfbea8dcbca06cc4d2d989e08",
    "confirmed": true
   },
   "status": 200,
   "response": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "workspaceFoundation": true,
    "status": "saved",
-   "id": "af66b535-e282-4f3b-b94d-e4a235323422",
+   "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "version": 1
   }
  },
@@ -390,17 +390,17 @@
   "op": "decline_waiting_review",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/0ee172ec-414f-4e44-9284-a3d7677b1573",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/e9aa469b-6ba1-4229-82b5-fdd63b861656",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "0ee172ec-414f-4e44-9284-a3d7677b1573"
+   "reviewId": "e9aa469b-6ba1-4229-82b5-fdd63b861656"
   },
   "status": 200,
   "response": {
    "status": "declined",
    "source": "workspace",
-   "reviewId": "0ee172ec-414f-4e44-9284-a3d7677b1573"
+   "reviewId": "e9aa469b-6ba1-4229-82b5-fdd63b861656"
   }
  },
  {
@@ -408,20 +408,20 @@
   "op": "list_waiting_reviews",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": [
    {
     "source": "workspace",
-    "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1",
-    "digest": "3091878ba4073b3ac5aac4b983cfe4862df62ab164169dc78f320e2eae9682e3",
+    "reviewId": "8512123a-edbb-4cf1-b884-ba600ca12379",
+    "digest": "9723370d55b69081be092a645442fd196293c3233877fdcb1a2917451451eaee",
     "kind": "create_node",
     "title": "Create a project: Project to decline",
     "assistant": "claude",
-    "expiresAt": "2026-12-19T19:24:41.604Z",
+    "expiresAt": "2026-12-19T20:26:58.503Z",
     "approveWhere": "here"
    }
   ]
@@ -431,17 +431,17 @@
   "op": "decline_waiting_review",
   "actor": "member",
   "method": "DELETE",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/3375a7e7-c9b5-4a42-ab6d-05746622f6a1",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/8512123a-edbb-4cf1-b884-ba600ca12379",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+   "reviewId": "8512123a-edbb-4cf1-b884-ba600ca12379"
   },
   "status": 200,
   "response": {
    "status": "declined",
    "source": "workspace",
-   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+   "reviewId": "8512123a-edbb-4cf1-b884-ba600ca12379"
   }
  },
  {
@@ -449,17 +449,17 @@
   "op": "decline_waiting_review",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/3375a7e7-c9b5-4a42-ab6d-05746622f6a1",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/8512123a-edbb-4cf1-b884-ba600ca12379",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+   "reviewId": "8512123a-edbb-4cf1-b884-ba600ca12379"
   },
   "status": 200,
   "response": {
    "status": "declined",
    "source": "workspace",
-   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+   "reviewId": "8512123a-edbb-4cf1-b884-ba600ca12379"
   }
  },
  {
@@ -467,17 +467,17 @@
   "op": "decline_waiting_review",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/3375a7e7-c9b5-4a42-ab6d-05746622f6a1",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/8512123a-edbb-4cf1-b884-ba600ca12379",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+   "reviewId": "8512123a-edbb-4cf1-b884-ba600ca12379"
   },
   "status": 200,
   "response": {
    "status": "declined",
    "source": "workspace",
-   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+   "reviewId": "8512123a-edbb-4cf1-b884-ba600ca12379"
   }
  },
  {
@@ -485,17 +485,17 @@
   "op": "decline_waiting_review",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/9512a095-618c-44a5-911e-59f02cb8fa05",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews/workspace/20f18c8e-edde-46fb-bc52-c9a798e20531",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "workspace",
-   "reviewId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "reviewId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": {
    "status": "declined",
    "source": "workspace",
-   "reviewId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "reviewId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   }
  },
  {
@@ -503,9 +503,9 @@
   "op": "list_waiting_reviews",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/waiting-reviews",
   "input": {
-   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": []
