@@ -7,7 +7,7 @@ import type { Database } from '../db/database.js'
 import { fail, notFound, PlatformError, STALE_CATALOG_STATES, STATE, stateOf } from '../db/errors.js'
 import { loadCatalog } from '../catalog/load.js'
 import type { Catalog } from '../catalog/types.js'
-import { forgetSnapshot, loadSnapshot, type AccessSnapshot, type Session } from '../access/snapshot.js'
+import { loadSnapshot, type AccessSnapshot, type Session } from '../access/snapshot.js'
 
 export type Context = { db: Database; session: Session; workspaceId: string; catalog: Catalog; access: AccessSnapshot }
 export type Work<T> = { statements: string[]; args: Record<string, unknown>; read: (results: unknown[], rev: number) => T }
@@ -16,12 +16,12 @@ export type Options = { write?: boolean; budgetMs?: number; requestKey?: { scope
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-export async function openContext(db: Database, session: Session, workspaceId: string, fresh = false): Promise<Context> {
+export async function openContext(db: Database, session: Session, workspaceId: string, fresh: { access?: boolean; catalog?: boolean } = {}): Promise<Context> {
   if (!UUID.test(workspaceId)) notFound('Workspace not found')
   try {
-    const access = await loadSnapshot(db, workspaceId, session, fresh)
+    const access = await loadSnapshot(db, workspaceId, session, fresh.access)
     if (!access) return notFound('Workspace not found')
-    const catalog = await loadCatalog(db, workspaceId, session, fresh)
+    const catalog = await loadCatalog(db, workspaceId, session, fresh.catalog)
     return { db, session, workspaceId, catalog, access }
   } catch (error) {
     if (stateOf(error) === STATE.noWorkspace) notFound('Workspace not found')
@@ -49,6 +49,13 @@ export async function runInWorkspace<T>(db: Database, session: Session, workspac
     try {
       return await send(context, options, build(context))
     } catch (error) {
+      // A refusal worked out from a cached snapshot never reached the database, so nothing
+      // has validated that snapshot: look again before telling someone they have no access.
+      if (error instanceof PlatformError && (error.status === 403 || error.status === 404) && !reloaded) {
+        reloaded = true
+        context = await openContext(db, session, workspaceId, { access: true, catalog: true })
+        continue
+      }
       const state = stateOf(error)
       if (state === STATE.schemaChange && waited < 3) { waited++; await pause(100 + Math.random() * 300); continue }
       if (state === STATE.schemaChange) fail(503, 'busy', 'The workspace is being updated. Try again in a moment.', { retryable: true })
@@ -57,14 +64,13 @@ export async function runInWorkspace<T>(db: Database, session: Session, workspac
       if (state === STATE.noWorkspace) notFound('Workspace not found')
       const stale = state === STATE.stale || (state !== undefined && STALE_CATALOG_STATES.has(state))
       if (!stale) throw error
-      if (reloaded) {
-        const [, accessNow] = /stale (\d+) (\d+)/.exec((error as Error).message) ?? []
-        if (state === STATE.stale && Number(accessNow) !== context.access.accessVersion) fail(409, 'access_changed', 'Your access changed. Reload and try again.')
-        fail(409, 'schema_changed', 'The tables changed. Reload and try again.')
-      }
+      // PV001 carries the current versions: only what is stale is loaded again.
+      const [, accessNow, schemaNow] = /stale (\d+) (\d+)/.exec((error as Error).message) ?? []
+      const accessStale = state === STATE.stale && Number(accessNow) !== context.access.accessVersion
+      const catalogStale = state !== STATE.stale || Number(schemaNow) !== context.catalog.schemaVersion
+      if (reloaded) fail(409, accessStale ? 'access_changed' : 'schema_changed', accessStale ? 'Your access changed. Reload and try again.' : 'The tables changed. Reload and try again.')
       reloaded = true
-      forgetSnapshot(workspaceId, session)
-      context = await openContext(db, session, workspaceId, true)
+      context = await openContext(db, session, workspaceId, { access: accessStale, catalog: catalogStale })
     }
   }
 }

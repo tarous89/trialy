@@ -7,6 +7,9 @@
 
 create schema if not exists platform;
 
+-- The digest of the version of this file that was applied last (see applySchema).
+create table if not exists platform.schema_applied(one boolean primary key default true check (one), digest text not null, at timestamptz not null default now());
+
 -- ---------------------------------------------------------------------------------------
 -- Global tables: no workspace column, no row policy, no grant to workspace roles (9.5).
 -- ---------------------------------------------------------------------------------------
@@ -563,18 +566,26 @@ begin
   if not exists (select 1 from pg_roles where rolname = 'platform_workspace') then
     create role platform_workspace nologin;
   end if;
-  grant usage on schema platform to platform_workspace;
+  if not has_schema_privilege('platform_workspace', 'platform', 'usage') then
+    grant usage on schema platform to platform_workspace;
+  end if;
+  -- Each step is taken only where it is missing: switching row security on locks the
+  -- table, and this file is applied while the service runs.
   for t in
-    select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    select c.oid, c.relname, c.relrowsecurity and c.relforcerowsecurity as secured from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'platform' and c.relkind = 'r'
       and exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'workspace_id' and not a.attisdropped)
   loop
-    execute format('alter table platform.%I enable row level security', t.relname);
-    execute format('alter table platform.%I force row level security', t.relname);
+    if not t.secured then
+      execute format('alter table platform.%I enable row level security', t.relname);
+      execute format('alter table platform.%I force row level security', t.relname);
+    end if;
     if not exists (select 1 from pg_policies where schemaname = 'platform' and tablename = t.relname and policyname = 'workspace') then
       execute format('create policy workspace on platform.%I using (workspace_id = any(platform.visible_workspaces())) with check (workspace_id = any(platform.visible_workspaces()))', t.relname);
     end if;
-    execute format('grant select, insert, update, delete on platform.%I to platform_workspace', t.relname);
+    if not has_table_privilege('platform_workspace', t.oid, 'select, insert, update, delete') then
+      execute format('grant select, insert, update, delete on platform.%I to platform_workspace', t.relname);
+    end if;
   end loop;
   -- A person's own membership rows, for begin_control_request only: it must find the
   -- workspaces of a person before it can set the list the policy above compares against.

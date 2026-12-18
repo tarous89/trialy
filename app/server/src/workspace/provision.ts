@@ -7,13 +7,26 @@ import type { Database } from '../db/database.js'
 
 export type Actor = { userId: string; principal: string; requestId?: string }
 
-// Applies schema.sql: idempotent and additive, serialised by an advisory lock.
+// Applies schema.sql: idempotent and additive, serialised by an advisory lock. A version
+// that is already applied costs one small read, so the first request of a process may
+// call this (house convention) without touching anything.
+let appliedDigest: string | undefined
 export async function applySchema(db: Database): Promise<void> {
   const text = fs.readFileSync(fileURLToPath(new URL('../../schema.sql', import.meta.url)), 'utf8')
-  await db.transaction(async tx => {
-    await tx.unsafe("select pg_advisory_xact_lock(hashtext('platform.schema.v1'))")
-    await tx.unsafe(text)
-  })
+  const digest = crypto.createHash('sha256').update(text).digest('hex')
+  if (appliedDigest === digest) return
+  const current = async (run: (text: string) => Promise<Record<string, unknown>[]>) =>
+    (await run("select to_regclass('platform.schema_applied') is not null as known"))[0].known
+      ? (await run('select digest from platform.schema_applied'))[0]?.digest : undefined
+  if (await current(t => db.run(t)) !== digest) {
+    await db.transaction(async tx => {
+      await tx.unsafe("select pg_advisory_xact_lock(hashtext('platform.schema.v1'))")
+      if (await current(t => tx.unsafe(t)) === digest) return
+      await tx.unsafe(text)
+      await tx.unsafe('insert into platform.schema_applied(digest) values ($1) on conflict (one) do update set digest = excluded.digest, at = now()', [digest])
+    })
+  }
+  appliedDigest = digest
 }
 
 export async function createOrganization(db: Database, input: { name: string; ownerUserId: string }): Promise<string> {
