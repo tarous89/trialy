@@ -20,7 +20,7 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 
 1. Say who builds it. The technical scope is written so that a different agent can start from it.
 
-No design question is open.
+2. Answer the eight questions of the external review of 18 December 2026 (TECHNICAL_SCOPE.md section 27). Its other findings are answered by review notes in the technical scope.
 
 ## How the appendices were made
 

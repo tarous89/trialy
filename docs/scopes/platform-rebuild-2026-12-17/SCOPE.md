@@ -1,6 +1,6 @@
 # TrialAgents Platform rebuild — product scope
 
-Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. No question is open; the answers are recorded in [DECISIONS.md](DECISIONS.md) and in section 15.
+Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 are answered; the answers are recorded in [DECISIONS.md](DECISIONS.md) and in section 15. Eight questions from the external review of 18 December 2026 are open (TECHNICAL_SCOPE.md section 27).
 Companion documents: [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) (the build specification) and appendices A to D (inventories of what exists today).
 
 This document says what the rebuilt product is, what stays, what goes and what the owner still has to decide. It avoids implementation detail; the technical scope carries that.
