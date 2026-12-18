@@ -1,0 +1,4367 @@
+[
+ {
+  "case": "me (owner of one organization, viewer in another)",
+  "op": "GET /api/me",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/me",
+  "input": null,
+  "status": 200,
+  "response": {
+   "user": {
+    "id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "name": "Olivia Owner",
+    "email": "owner@example.invalid",
+    "first_name": "Olivia",
+    "last_name": "Owner"
+   },
+   "csrf": "fixture-csrf",
+   "workspaces": [
+    {
+     "id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "name": "Helix Therapeutics",
+     "ai_enabled": true,
+     "role": "owner"
+    },
+    {
+     "id": "d9946637-3655-40a5-8f41-221c2fe28f74",
+     "name": "Outsider Labs",
+     "ai_enabled": true,
+     "role": "viewer"
+    }
+   ]
+  }
+ },
+ {
+  "case": "me (member)",
+  "op": "GET /api/me",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/me",
+  "input": null,
+  "status": 200,
+  "response": {
+   "user": {
+    "id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "name": "Marco Member",
+    "email": "member@example.invalid",
+    "first_name": "Marco",
+    "last_name": "Member"
+   },
+   "csrf": "fixture-csrf",
+   "workspaces": [
+    {
+     "id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "name": "Helix Therapeutics",
+     "ai_enabled": true,
+     "role": "viewer"
+    }
+   ]
+  }
+ },
+ {
+  "case": "me (person without an organization)",
+  "op": "GET /api/me",
+  "actor": "invitee",
+  "method": "GET",
+  "path": "/api/me",
+  "input": null,
+  "status": 200,
+  "response": {
+   "user": {
+    "id": "2bf7bb38-3496-464f-a950-764aaa88757e",
+    "name": "Ivan Invitee",
+    "email": "invitee@example.invalid",
+    "first_name": "Ivan",
+    "last_name": "Invitee"
+   },
+   "csrf": "fixture-csrf",
+   "workspaces": []
+  }
+ },
+ {
+  "case": "me, signed out",
+  "op": "GET /api/me",
+  "actor": "signed-out",
+  "method": "GET",
+  "path": "/api/me",
+  "input": null,
+  "status": 401,
+  "response": {
+   "error": "unauthenticated",
+   "message": "Sign in to TrialAgents"
+  }
+ },
+ {
+  "case": "a write without the CSRF token",
+  "op": "POST /api/account/profile",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/account/profile",
+  "input": {
+   "firstName": "Olivia",
+   "lastName": "Owner"
+  },
+  "headers": {
+   "X-CSRF-Token": ""
+  },
+  "status": 403,
+  "response": {
+   "error": "csrf",
+   "message": "Refresh and retry"
+  }
+ },
+ {
+  "case": "a write with a wrong CSRF token",
+  "op": "POST /api/account/profile",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/account/profile",
+  "input": {
+   "firstName": "Olivia",
+   "lastName": "Owner"
+  },
+  "headers": {
+   "X-CSRF-Token": "stale-token"
+  },
+  "status": 403,
+  "response": {
+   "error": "csrf",
+   "message": "Refresh and retry"
+  }
+ },
+ {
+  "case": "configuration (no session needed)",
+  "op": "GET /api/config",
+  "actor": "signed-out",
+  "method": "GET",
+  "path": "/api/config",
+  "input": null,
+  "status": 200,
+  "response": {
+   "frameUrl": "/frontend/frame?v=ed8ed76731415e7c",
+   "simpleApps": true,
+   "brand": "TrialAgents",
+   "demo": false
+  }
+ },
+ {
+  "case": "configuration (signed in)",
+  "op": "GET /api/config",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/config",
+  "input": null,
+  "status": 200,
+  "response": {
+   "frameUrl": "/frontend/frame?v=ed8ed76731415e7c",
+   "simpleApps": true,
+   "brand": "TrialAgents",
+   "demo": false
+  }
+ },
+ {
+  "case": "first-use bootstrap, person without an organization",
+  "op": "POST /api/account/initialize",
+  "actor": "invitee",
+  "method": "POST",
+  "path": "/api/account/initialize",
+  "input": {},
+  "status": 200,
+  "response": {
+   "workspaces": [
+    {
+     "id": "ea84556b-f49a-4632-aa72-37da1fed8934",
+     "name": "My account",
+     "ai_enabled": true,
+     "role": "owner"
+    }
+   ]
+  }
+ },
+ {
+  "case": "first-use bootstrap, person who has organizations",
+  "op": "POST /api/account/initialize",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/account/initialize",
+  "input": {},
+  "status": 200,
+  "response": {
+   "workspaces": [
+    {
+     "id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "name": "Helix Therapeutics",
+     "ai_enabled": true,
+     "role": "owner"
+    },
+    {
+     "id": "d9946637-3655-40a5-8f41-221c2fe28f74",
+     "name": "Outsider Labs",
+     "ai_enabled": true,
+     "role": "viewer"
+    }
+   ]
+  }
+ },
+ {
+  "case": "first-use bootstrap, signed out",
+  "op": "POST /api/account/initialize",
+  "actor": "signed-out",
+  "method": "POST",
+  "path": "/api/account/initialize",
+  "input": {},
+  "status": 401,
+  "response": {
+   "error": "unauthenticated",
+   "message": "Sign in to TrialAgents"
+  }
+ },
+ {
+  "case": "timing samples",
+  "op": "POST /api/telemetry/ux",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/telemetry/ux",
+  "input": {
+   "samples": [
+    {
+     "metric": "open",
+     "ms": 840,
+     "host": "web",
+     "width": "desktop"
+    },
+    {
+     "metric": "home",
+     "ms": 120,
+     "host": "web",
+     "width": "phone",
+     "mode": "browser"
+    }
+   ]
+  },
+  "status": 200,
+  "response": {
+   "recorded": 2
+  }
+ },
+ {
+  "case": "timing samples, invalid",
+  "op": "POST /api/telemetry/ux",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/telemetry/ux",
+  "input": {
+   "samples": [
+    {
+     "metric": "scroll",
+     "ms": -1,
+     "host": "web",
+     "width": "desktop",
+     "page": "/apps"
+    }
+   ]
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "samples.0.metric: Invalid option: expected one of \"open\"|\"interaction\"|\"save\"|\"home\"|\"archive\"|\"templates\"; samples.0.ms: Too small: expected number to be >=0; samples.0: Unrecognized key: \"page\""
+  }
+ },
+ {
+  "case": "old template list",
+  "op": "GET /api/templates",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/templates",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "rfp-oversight",
+    "name": "RFP → CRO oversight",
+    "description": "Compare CROs and proposals, record selection, and carry commitments into study oversight.",
+    "version": 2,
+    "tables": [
+     {
+      "name": "CROs",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Company",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "services",
+        "name": "Services",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "experience",
+        "name": "Relevant experience",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "contact",
+        "name": "Contact",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "RFPs",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "scope",
+        "name": "Study scope",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "requirements",
+        "name": "Requirements",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Proposals",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "cro",
+        "name": "CRO reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "rfp",
+        "name": "RFP reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "source",
+        "name": "Source version",
+        "kind": "document",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "budget",
+        "name": "Budget",
+        "kind": "money",
+        "required": false,
+        "ai": false
+       },
+       {
+        "key": "assumptions",
+        "name": "Assumptions",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "exclusions",
+        "name": "Exclusions",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "score",
+        "name": "Score",
+        "kind": "number",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Studies",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "selected_cro",
+        "name": "Selected CRO reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "selected_proposal",
+        "name": "Selected proposal reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "budget",
+        "name": "Budget",
+        "kind": "money",
+        "required": false,
+        "ai": false
+       }
+      ]
+     },
+     {
+      "name": "Commitments",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "study",
+        "name": "Study reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "cro",
+        "name": "CRO reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "deliverable",
+        "name": "Deliverable",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Risks and decisions",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "study",
+        "name": "Study reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "rationale",
+        "name": "Rationale",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "mitigation",
+        "name": "Mitigation",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Proposal evaluations",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "proposal",
+        "name": "Proposal reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "criterion",
+        "name": "Criterion",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "score",
+        "name": "Score",
+        "kind": "number",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "weight",
+        "name": "Weight",
+        "kind": "number",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "weighted_score",
+        "name": "Weighted score",
+        "kind": "number",
+        "required": false,
+        "ai": true,
+        "formula": {
+         "operator": "product",
+         "fields": [
+          "score",
+          "weight"
+         ]
+        }
+       },
+       {
+        "key": "source",
+        "name": "Evidence source version",
+        "kind": "document",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "rationale",
+        "name": "Rationale",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Contracts",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "study",
+        "name": "Study reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "cro",
+        "name": "CRO reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "budget",
+        "name": "Budget",
+        "kind": "money",
+        "required": false,
+        "ai": false
+       },
+       {
+        "key": "source",
+        "name": "Signed source version",
+        "kind": "document",
+        "required": false,
+        "ai": false
+       }
+      ]
+     },
+     {
+      "name": "Change orders",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "contract",
+        "name": "Contract reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "budget",
+        "name": "Budget",
+        "kind": "money",
+        "required": false,
+        "ai": false
+       },
+       {
+        "key": "impact",
+        "name": "Impact",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "documents",
+    "name": "Document control",
+    "description": "Reviews, missing documents, requests and expiry dates.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Document register",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "document",
+        "name": "Document version",
+        "kind": "document",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "reviewer",
+        "name": "Reviewer",
+        "kind": "person",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sites-pis",
+    "name": "Sites and investigators",
+    "description": "Site feasibility and investigator engagement.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Sites",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "country",
+        "name": "Country",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "capabilities",
+        "name": "Capabilities",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Investigators",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "site",
+        "name": "Site reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "email",
+        "name": "Professional email",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sop-training",
+    "name": "SOPs and training",
+    "description": "SOP registers and version-specific training acknowledgements.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "SOPs",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "document_version",
+        "name": "Document version",
+        "kind": "document",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Training",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "sop_version",
+        "name": "SOP version",
+        "kind": "document",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "trainee",
+        "name": "Trainee",
+        "kind": "person",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "acknowledgement",
+        "name": "Acknowledgement",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "kol-advisory",
+    "name": "Experts and advisory boards",
+    "description": "Expert profiles and advisory activity.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Experts",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "expertise",
+        "name": "Expertise",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "email",
+        "name": "Professional email",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Advisory boards",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "purpose",
+        "name": "Purpose",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "publications",
+    "name": "Congresses and publications",
+    "description": "Submissions, authorship and congress planning.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Publications",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "journal",
+        "name": "Journal",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "authors",
+        "name": "Authors",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Congresses",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "location",
+        "name": "Location",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "team-projects",
+    "name": "Team projects",
+    "description": "Tasks, owners, dates and project activity.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Projects",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Tasks",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "project",
+        "name": "Project reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "vendor-contracts",
+    "name": "Vendors and contracts",
+    "description": "Vendor obligations, renewals and change orders.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Vendors",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "services",
+        "name": "Services",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Contracts",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "budget",
+        "name": "Budget",
+        "kind": "money",
+        "required": false,
+        "ai": false
+       },
+       {
+        "key": "vendor",
+        "name": "Vendor reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Change orders",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "budget",
+        "name": "Budget",
+        "kind": "money",
+        "required": false,
+        "ai": false
+       },
+       {
+        "key": "contract",
+        "name": "Contract reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "budget-resources",
+    "name": "Budgets and resources",
+    "description": "Planned budgets and resource assignments.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Budgets",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "budget",
+        "name": "Budget",
+        "kind": "money",
+        "required": false,
+        "ai": false
+       },
+       {
+        "key": "currency",
+        "name": "Currency",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     },
+     {
+      "name": "Resources",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "allocation",
+        "name": "Allocation",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "communications",
+    "name": "Communications and follow-ups",
+    "description": "Communication register and follow-up tracking; sending requires a configured adapter.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Communications",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "recipient",
+        "name": "Recipient",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "message",
+        "name": "Message",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "thread",
+        "name": "Thread reference",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "management-reports",
+    "name": "Management reports",
+    "description": "Report register, reporting periods and review.",
+    "version": 1,
+    "tables": [
+     {
+      "name": "Reports",
+      "fields": [
+       {
+        "key": "name",
+        "name": "Name",
+        "kind": "text",
+        "required": true,
+        "ai": true
+       },
+       {
+        "key": "status",
+        "name": "Status",
+        "kind": "select",
+        "options": [
+         "Planned",
+         "In progress",
+         "In review",
+         "Done"
+        ],
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "due_date",
+        "name": "Due date",
+        "kind": "date",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "owner",
+        "name": "Owner",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "period",
+        "name": "Reporting period",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       },
+       {
+        "key": "summary",
+        "name": "Summary",
+        "kind": "text",
+        "required": false,
+        "ai": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "save the profile name",
+  "op": "POST /api/account/profile",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/account/profile",
+  "input": {
+   "firstName": "Marco",
+   "lastName": "Member-Rossi"
+  },
+  "status": 200,
+  "response": {
+   "id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+   "name": "Marco Member-Rossi",
+   "email": "member@example.invalid",
+   "first_name": "Marco",
+   "last_name": "Member-Rossi"
+  }
+ },
+ {
+  "case": "save the profile name, empty",
+  "op": "POST /api/account/profile",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/account/profile",
+  "input": {
+   "firstName": " ",
+   "lastName": ""
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "firstName: Too small: expected string to have >=1 characters; lastName: Too small: expected string to have >=1 characters"
+  }
+ },
+ {
+  "case": "save the profile name, unknown key",
+  "op": "POST /api/account/profile",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/account/profile",
+  "input": {
+   "firstName": "Marco",
+   "lastName": "Member",
+   "email": "other@example.invalid"
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": ": Unrecognized key: \"email\""
+  }
+ },
+ {
+  "case": "subscription (organization owner, no payment provider configured)",
+  "op": "GET /api/account/subscription",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/account/subscription",
+  "input": null,
+  "status": 200,
+  "response": {
+   "plan": "personal",
+   "status": null,
+   "price": {
+    "amount": 0,
+    "currency": "eur",
+    "interval": "month",
+    "intervalCount": 1
+   },
+   "upcomingPayment": null,
+   "checkoutAvailable": false
+  }
+ },
+ {
+  "case": "subscription (member, not an owner anywhere)",
+  "op": "GET /api/account/subscription",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/account/subscription",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Only organization owners can manage billing"
+  }
+ },
+ {
+  "case": "subscription, signed out",
+  "op": "GET /api/account/subscription",
+  "actor": "signed-out",
+  "method": "GET",
+  "path": "/api/account/subscription",
+  "input": null,
+  "status": 401,
+  "response": {
+   "error": "unauthenticated",
+   "message": "Sign in to TrialAgents"
+  }
+ },
+ {
+  "case": "subscription checkout (no payment provider configured)",
+  "op": "POST /api/account/subscription/:action",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/account/subscription/checkout",
+  "input": {},
+  "status": 503,
+  "response": {
+   "error": "subscription_unavailable",
+   "message": "Subscriptions are temporarily unavailable. Please contact support."
+  }
+ },
+ {
+  "case": "subscription portal (no subscription)",
+  "op": "POST /api/account/subscription/:action",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/account/subscription/portal",
+  "input": {},
+  "status": 409,
+  "response": {
+   "error": "no_subscription",
+   "message": "No subscription to manage."
+  }
+ },
+ {
+  "case": "subscription, unknown action",
+  "op": "POST /api/account/subscription/:action",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/account/subscription/cancel",
+  "input": {},
+  "status": 404,
+  "response": {
+   "contentType": "text/html; charset=utf-8",
+   "length": 171,
+   "cacheControl": "no-store"
+  }
+ },
+ {
+  "case": "subscription checkout (member)",
+  "op": "POST /api/account/subscription/:action",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/account/subscription/checkout",
+  "input": {},
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Only organization owners can manage billing"
+  }
+ },
+ {
+  "case": "support message",
+  "op": "POST /api/support",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/support",
+  "input": {
+   "subject": "Synthetic question",
+   "message": "This is a synthetic support message."
+  },
+  "status": 201,
+  "response": {
+   "id": "8cfad882-aae0-43da-84d8-f686e77321db"
+  }
+ },
+ {
+  "case": "support message, empty",
+  "op": "POST /api/support",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/support",
+  "input": {
+   "subject": "",
+   "message": ""
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "subject: Too small: expected string to have >=1 characters; message: Too small: expected string to have >=1 characters"
+  }
+ },
+ {
+  "case": "create a workspace",
+  "op": "POST /api/workspaces",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces",
+  "input": {
+   "name": "Carla Consulting"
+  },
+  "status": 201,
+  "response": {
+   "id": "04bf73c1-8f4f-4003-a4b7-2d749a2a749c",
+   "name": "Carla Consulting"
+  }
+ },
+ {
+  "case": "create a workspace, name missing",
+  "op": "POST /api/workspaces",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces",
+  "input": {
+   "name": ""
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": ": Too small: expected string to have >=1 characters"
+  }
+ },
+ {
+  "case": "create a workspace, no body",
+  "op": "POST /api/workspaces",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces",
+  "input": null,
+  "status": 500,
+  "response": {
+   "error": "unavailable",
+   "message": "This action was not confirmed. Refresh its status before retrying."
+  }
+ },
+ {
+  "case": "me, after creating a workspace",
+  "op": "GET /api/me",
+  "actor": "colleague",
+  "method": "GET",
+  "path": "/api/me",
+  "input": null,
+  "status": 200,
+  "response": {
+   "user": {
+    "id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "name": "Carla Colleague",
+    "email": "colleague@example.invalid",
+    "first_name": "Carla",
+    "last_name": "Colleague"
+   },
+   "csrf": "fixture-csrf",
+   "workspaces": [
+    {
+     "id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "name": "Helix Therapeutics",
+     "ai_enabled": true,
+     "role": "viewer"
+    },
+    {
+     "id": "04bf73c1-8f4f-4003-a4b7-2d749a2a749c",
+     "name": "Carla Consulting",
+     "ai_enabled": true,
+     "role": "owner"
+    }
+   ]
+  }
+ },
+ {
+  "case": "members (owner)",
+  "op": "GET /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "role": "owner",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": true,
+    "organization_owner": true,
+    "kind": "member",
+    "name": "Olivia Owner",
+    "email": "owner@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "role": "editor",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Carla Colleague",
+    "email": "colleague@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "role": "editor",
+    "hidden_fields": [],
+    "allowed_types": [
+     "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "4963da90-b192-46b1-ba21-c1e2acde7008"
+    ],
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Marco Member-Rossi",
+    "email": "member@example.invalid"
+   }
+  ]
+ },
+ {
+  "case": "members (member)",
+  "op": "GET /api/workspaces/:w/members",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Human owner required"
+  }
+ },
+ {
+  "case": "members, no access to the organization",
+  "op": "GET /api/workspaces/:w/members",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": null,
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "members of an organization where the owner is a viewer",
+  "op": "GET /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/d9946637-3655-40a5-8f41-221c2fe28f74/members",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Human owner required"
+  }
+ },
+ {
+  "case": "set a member: viewer of two tables, no assistant",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "viewer",
+   "allowedTypes": [
+    "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+    "4963da90-b192-46b1-ba21-c1e2acde7008"
+   ],
+   "ai": false
+  },
+  "status": 200,
+  "response": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "viewer"
+  }
+ },
+ {
+  "case": "set a member: editor of everything",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "editor",
+   "allowedTypes": null,
+   "ai": true
+  },
+  "status": 200,
+  "response": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "editor"
+  }
+ },
+ {
+  "case": "set a member: hidden fields (retired)",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "editor",
+   "allowedTypes": null,
+   "ai": true,
+   "hiddenFields": [
+    "8c966567-4e4b-491f-8e5c-d4ffb0dbee63.notes"
+   ]
+  },
+  "status": 409,
+  "response": {
+   "error": "column_permissions_retired",
+   "message": "Per-column permissions are no longer offered. Put information for a different audience in its own table."
+  }
+ },
+ {
+  "case": "add a person who has an account",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "2bf7bb38-3496-464f-a950-764aaa88757e",
+   "role": "viewer",
+   "allowedTypes": null,
+   "ai": true
+  },
+  "status": 200,
+  "response": {
+   "userId": "2bf7bb38-3496-464f-a950-764aaa88757e",
+   "role": "viewer"
+  }
+ },
+ {
+  "case": "set a member, unknown person",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+   "role": "editor",
+   "allowedTypes": null,
+   "ai": true
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Ask this colleague to sign in first and share their user ID"
+  }
+ },
+ {
+  "case": "set a member, unknown role",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "owner",
+   "allowedTypes": null,
+   "ai": true
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "role: Invalid option: expected one of \"editor\"|\"viewer\"|\"inspector\""
+  }
+ },
+ {
+  "case": "set a member, table of another organization",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "editor",
+   "allowedTypes": [
+    "d6326728-c253-4242-a22c-74d81fb2f83f"
+   ],
+   "ai": true
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_type",
+   "message": "A table is not in this workspace"
+  }
+ },
+ {
+  "case": "set a member (member, not allowed)",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "editor",
+   "allowedTypes": null,
+   "ai": true
+  },
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Human owner required"
+  }
+ },
+ {
+  "case": "set the owner as a member",
+  "op": "POST /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": {
+   "userId": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+   "role": "viewer",
+   "allowedTypes": null,
+   "ai": true
+  },
+  "status": 400,
+  "response": {
+   "error": "self_share",
+   "message": "Your owner role is managed at organisation level"
+  }
+ },
+ {
+  "case": "make a member an owner",
+  "op": "POST /api/workspaces/:w/members/:userId/organization-role",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/f8057d35-820a-4c71-829c-11d42ec291a3/organization-role",
+  "input": {
+   "role": "owner"
+  },
+  "status": 200,
+  "response": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "owner",
+   "changed": true
+  }
+ },
+ {
+  "case": "members, with two owners",
+  "op": "GET /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "role": "owner",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": true,
+    "organization_owner": true,
+    "kind": "member",
+    "name": "Carla Colleague",
+    "email": "colleague@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "role": "owner",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": true,
+    "organization_owner": true,
+    "kind": "member",
+    "name": "Olivia Owner",
+    "email": "owner@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "2bf7bb38-3496-464f-a950-764aaa88757e",
+    "role": "viewer",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Ivan Invitee",
+    "email": "invitee@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "role": "editor",
+    "hidden_fields": [],
+    "allowed_types": [
+     "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "4963da90-b192-46b1-ba21-c1e2acde7008"
+    ],
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Marco Member-Rossi",
+    "email": "member@example.invalid"
+   }
+  ]
+ },
+ {
+  "case": "make an owner a member again",
+  "op": "POST /api/workspaces/:w/members/:userId/organization-role",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/f8057d35-820a-4c71-829c-11d42ec291a3/organization-role",
+  "input": {
+   "role": "member"
+  },
+  "status": 200,
+  "response": {
+   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "role": "member",
+   "changed": true
+  }
+ },
+ {
+  "case": "the last owner cannot step down",
+  "op": "POST /api/workspaces/:w/members/:userId/organization-role",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/9b4778f2-437e-42e9-ac12-16e7904a7dd6/organization-role",
+  "input": {
+   "role": "member"
+  },
+  "status": 409,
+  "response": {
+   "error": "last_owner",
+   "message": "An organization needs at least one owner"
+  }
+ },
+ {
+  "case": "organization role (member, not allowed)",
+  "op": "POST /api/workspaces/:w/members/:userId/organization-role",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7/organization-role",
+  "input": {
+   "role": "owner"
+  },
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Only organization owners can change owners"
+  }
+ },
+ {
+  "case": "organization role, person outside the organization",
+  "op": "POST /api/workspaces/:w/members/:userId/organization-role",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/21ffae17-bcd9-4707-b031-21363d9398fb/organization-role",
+  "input": {
+   "role": "owner"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "This person is not in your organization"
+  }
+ },
+ {
+  "case": "organization role, unknown role",
+  "op": "POST /api/workspaces/:w/members/:userId/organization-role",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/f8057d35-820a-4c71-829c-11d42ec291a3/organization-role",
+  "input": {
+   "role": "admin"
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "role: Invalid option: expected one of \"owner\"|\"member\""
+  }
+ },
+ {
+  "case": "invitations, none",
+  "op": "GET /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": null,
+  "status": 200,
+  "response": []
+ },
+ {
+  "case": "what an invitation can grant",
+  "op": "GET /api/workspaces/:w/invitations/resources",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/resources",
+  "input": null,
+  "status": 200,
+  "response": {
+   "workspaceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+   "name": "Helix Therapeutics",
+   "version": 10,
+   "canManage": true,
+   "subject": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+   "people": [
+    {
+     "id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+     "name": "Olivia Owner",
+     "email": "owner@example.invalid",
+     "role": "owner",
+     "database_browse": true,
+     "direct_data": true,
+     "ai_enabled": true,
+     "claude_enabled": true
+    },
+    {
+     "id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+     "name": "Carla Colleague",
+     "email": "colleague@example.invalid",
+     "role": "editor",
+     "database_browse": true,
+     "direct_data": true,
+     "ai_enabled": true,
+     "claude_enabled": true
+    },
+    {
+     "id": "2bf7bb38-3496-464f-a950-764aaa88757e",
+     "name": "Ivan Invitee",
+     "email": "invitee@example.invalid",
+     "role": "viewer",
+     "database_browse": true,
+     "direct_data": true,
+     "ai_enabled": true,
+     "claude_enabled": true
+    },
+    {
+     "id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+     "name": "Marco Member-Rossi",
+     "email": "member@example.invalid",
+     "role": "editor",
+     "database_browse": true,
+     "direct_data": true,
+     "ai_enabled": true,
+     "claude_enabled": true
+    }
+   ],
+   "restrictions": [],
+   "legacy": [],
+   "connections": [
+    {
+     "id": "chatgpt",
+     "name": "ChatGPT",
+     "enabled": true,
+     "description": "Inherits each connected person’s access. Restrictions below can only reduce it."
+    },
+    {
+     "id": "claude",
+     "name": "Claude",
+     "enabled": true,
+     "description": "Inherits each connected person’s access. Restrictions below can only reduce it."
+    }
+   ],
+   "rows": [
+    {
+     "key": "tool:4632ac2a-b5d8-4a1b-a03a-b04b317929a4:",
+     "kind": "tool",
+     "resourceId": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+     "name": "Company directory",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "3c7eaad3-75ae-4361-8931-f783103a2779",
+     "sources": []
+    },
+    {
+     "key": "tool:313b1991-8ba0-4362-b4c6-de56f7ff3f11:",
+     "kind": "tool",
+     "resourceId": "313b1991-8ba0-4362-b4c6-de56f7ff3f11",
+     "name": "Dose calculator",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "e249e9a1-2eda-4b90-a9ee-38dd806d1f7f",
+     "sources": []
+    },
+    {
+     "key": "tool:db651abb-ba7f-43b3-9b99-6dbabb8fa9f1:",
+     "kind": "tool",
+     "resourceId": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+     "name": "Study tracker",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "3c7eaad3-75ae-4361-8931-f783103a2779",
+     "sources": []
+    },
+    {
+     "key": "project:3c7eaad3-75ae-4361-8931-f783103a2779:",
+     "kind": "project",
+     "resourceId": "3c7eaad3-75ae-4361-8931-f783103a2779",
+     "name": "Oncology programme",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": null,
+     "sources": []
+    },
+    {
+     "key": "project:e249e9a1-2eda-4b90-a9ee-38dd806d1f7f:",
+     "kind": "project",
+     "resourceId": "e249e9a1-2eda-4b90-a9ee-38dd806d1f7f",
+     "name": "Operations",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": null,
+     "sources": []
+    },
+    {
+     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:name",
+     "kind": "column",
+     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Name",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "name",
+     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+       "name": "Company directory",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:stage",
+     "kind": "column",
+     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Stage",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "stage",
+     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+       "name": "Company directory",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:funding",
+     "kind": "column",
+     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Funding",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "funding",
+     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+       "name": "Company directory",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:headcount",
+     "kind": "column",
+     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Headcount",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "headcount",
+     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:founded",
+     "kind": "column",
+     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Founded",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "founded",
+     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:active",
+     "kind": "column",
+     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Active",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "active",
+     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:website",
+     "kind": "column",
+     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Website",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "website",
+     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "table:b6a0b362-60bd-443d-828a-def2f4b4cf60:",
+     "kind": "table",
+     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Companies",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "sources": []
+    },
+    {
+     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:name",
+     "kind": "column",
+     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "name": "Name",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "name",
+     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:email",
+     "kind": "column",
+     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "name": "Email",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "email",
+     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:company",
+     "kind": "column",
+     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "name": "Company",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "company",
+     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:account_owner",
+     "kind": "column",
+     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "name": "Account owner",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "account_owner",
+     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:notes",
+     "kind": "column",
+     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "name": "Notes",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "notes",
+     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "table:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:",
+     "kind": "table",
+     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "name": "Contacts",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "sources": []
+    },
+    {
+     "key": "column:bad47bb0-c97c-415a-804a-235cdade2233:employee",
+     "kind": "column",
+     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "name": "Employee",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "employee",
+     "parentId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:bad47bb0-c97c-415a-804a-235cdade2233:salary",
+     "kind": "column",
+     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "name": "Salary",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "salary",
+     "parentId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:bad47bb0-c97c-415a-804a-235cdade2233:review_date",
+     "kind": "column",
+     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "name": "Review date",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "review_date",
+     "parentId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "table:bad47bb0-c97c-415a-804a-235cdade2233:",
+     "kind": "table",
+     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "name": "Salaries",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "sources": []
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:title",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Title",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "title",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:phase",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Phase",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "phase",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:status",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Status",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "status",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:sponsor",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Sponsor",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "sponsor",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:sites",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Sites",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "sites",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:lead",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Study lead",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "lead",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:start_date",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Start date",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "start_date",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:budget",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Budget",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "budget",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:enrolment",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Enrolment",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "enrolment",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:blinded",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Blinded",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "blinded",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "name": "Study tracker",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:protocol",
+     "kind": "column",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Protocol",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "protocol",
+     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "table:4963da90-b192-46b1-ba21-c1e2acde7008:",
+     "kind": "table",
+     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Studies",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "sources": []
+    },
+    {
+     "key": "database:5478d6b5-0af2-4226-a941-5bcf9b0f290e:",
+     "kind": "database",
+     "resourceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "name": "Database",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "sources": []
+    },
+    {
+     "key": "external_send:5478d6b5-0af2-4226-a941-5bcf9b0f290e:",
+     "kind": "external_send",
+     "resourceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "name": "Send to people outside the workspace",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "hint": "Owners can always invite people outside the workspace.",
+     "sources": []
+    },
+    {
+     "key": "connection:5478d6b5-0af2-4226-a941-5bcf9b0f290e:",
+     "kind": "connection",
+     "resourceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "name": "ChatGPT",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "sources": []
+    },
+    {
+     "key": "connection:5478d6b5-0af2-4226-a941-5bcf9b0f290e:claude",
+     "kind": "connection",
+     "resourceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "name": "Claude",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "field": "claude",
+     "sources": []
+    }
+   ],
+   "tools": [
+    {
+     "id": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+     "name": "Company directory",
+     "bindings": [
+      {
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ],
+       "typeId": "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+      }
+     ]
+    },
+    {
+     "id": "313b1991-8ba0-4362-b4c6-de56f7ff3f11",
+     "name": "Dose calculator",
+     "bindings": []
+    },
+    {
+     "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+     "name": "Study tracker",
+     "bindings": [
+      {
+       "fields": [
+        "title",
+        "phase",
+        "status",
+        "sponsor",
+        "sites",
+        "lead",
+        "start_date",
+        "budget",
+        "enrolment",
+        "blinded"
+       ],
+       "typeId": "4963da90-b192-46b1-ba21-c1e2acde7008"
+      },
+      {
+       "fields": [
+        "name",
+        "stage",
+        "funding",
+        "headcount"
+       ],
+       "typeId": "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+      }
+     ]
+    }
+   ],
+   "message": null
+  }
+ },
+ {
+  "case": "what an invitation can grant (member, not allowed)",
+  "op": "GET /api/workspaces/:w/invitations/resources",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/resources",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Human owner required"
+  }
+ },
+ {
+  "case": "create an invitation",
+  "op": "POST /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": {
+   "label": "Synthetic reviewer",
+   "role": "viewer",
+   "accessRules": [],
+   "days": 7,
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "b6229a7b-a192-4e8a-a51e-05e75bf9e170",
+   "path": "/join#TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+  }
+ },
+ {
+  "case": "create an invitation with access rules",
+  "op": "POST /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": {
+   "label": "Synthetic editor",
+   "role": "editor",
+   "accessRules": [
+    {
+     "kind": "table",
+     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "read": "deny",
+     "write": "deny"
+    },
+    {
+     "kind": "tool",
+     "resourceId": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+     "read": "inherit",
+     "write": "deny"
+    }
+   ],
+   "days": 7,
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "b8cc4165-ca8e-4548-8e00-f17d69350148",
+   "path": "/join#ONm0Umtv9xa_A2Xebljtk1jv97bVK65--zDE0IYp6cc"
+  }
+ },
+ {
+  "case": "create an invitation limited to some tables",
+  "op": "POST /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": {
+   "label": "To be revoked",
+   "role": "viewer",
+   "accessRules": [],
+   "days": 30,
+   "confirmed": true,
+   "allowedTypes": [
+    "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+   ]
+  },
+  "status": 200,
+  "response": {
+   "id": "61868c1f-c95a-4dc8-93ad-7049d66e064a",
+   "path": "/join#4xZbzJht_nZxwVIVM0Es9ZbuXIM-lSoFbTEXVrpVJdo"
+  }
+ },
+ {
+  "case": "create an invitation, without confirmation",
+  "op": "POST /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": {
+   "label": "Synthetic reviewer",
+   "role": "viewer",
+   "accessRules": [],
+   "days": 7,
+   "confirmed": false
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "confirmed: Invalid input: expected true"
+  }
+ },
+ {
+  "case": "create an invitation, too long",
+  "op": "POST /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": {
+   "label": "Synthetic reviewer",
+   "role": "viewer",
+   "accessRules": [],
+   "days": 90,
+   "confirmed": true
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "days: Too big: expected number to be <=30"
+  }
+ },
+ {
+  "case": "create an invitation, column rule (retired)",
+  "op": "POST /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": {
+   "label": "Synthetic reviewer",
+   "role": "viewer",
+   "accessRules": [
+    {
+     "kind": "column",
+     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "field": "notes",
+     "read": "deny",
+     "write": "deny"
+    }
+   ],
+   "days": 7,
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "column_permissions_retired",
+   "message": "Per-column permissions are no longer offered. Put information for a different audience in its own table."
+  }
+ },
+ {
+  "case": "create an invitation, resource of another organization",
+  "op": "POST /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": {
+   "label": "Synthetic reviewer",
+   "role": "viewer",
+   "accessRules": [
+    {
+     "kind": "table",
+     "resourceId": "d6326728-c253-4242-a22c-74d81fb2f83f",
+     "read": "deny",
+     "write": "deny"
+    }
+   ],
+   "days": 7,
+   "confirmed": true
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_resource",
+   "message": "Choose a current project, app, table or column"
+  }
+ },
+ {
+  "case": "create an invitation (member, not allowed)",
+  "op": "POST /api/workspaces/:w/invitations",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": {
+   "label": "Synthetic reviewer",
+   "role": "viewer",
+   "accessRules": [],
+   "days": 7,
+   "confirmed": true
+  },
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Human owner required"
+  }
+ },
+ {
+  "case": "invitations, three pending",
+  "op": "GET /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "61868c1f-c95a-4dc8-93ad-7049d66e064a",
+    "label": "To be revoked",
+    "role": "viewer",
+    "allowed_types": [
+     "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+    ],
+    "expires_at": "2027-01-17T20:13:26.582Z",
+    "revoked_at": null,
+    "accepted_by": null,
+    "accepted_at": null
+   },
+   {
+    "id": "b8cc4165-ca8e-4548-8e00-f17d69350148",
+    "label": "Synthetic editor",
+    "role": "editor",
+    "allowed_types": null,
+    "expires_at": "2026-12-25T20:13:26.550Z",
+    "revoked_at": null,
+    "accepted_by": null,
+    "accepted_at": null
+   },
+   {
+    "id": "b6229a7b-a192-4e8a-a51e-05e75bf9e170",
+    "label": "Synthetic reviewer",
+    "role": "viewer",
+    "allowed_types": null,
+    "expires_at": "2026-12-25T20:13:26.512Z",
+    "revoked_at": null,
+    "accepted_by": null,
+    "accepted_at": null
+   }
+  ]
+ },
+ {
+  "case": "invitations (member, not allowed)",
+  "op": "GET /api/workspaces/:w/invitations",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Human owner required"
+  }
+ },
+ {
+  "case": "revoke an invitation",
+  "op": "POST /api/workspaces/:w/invitations/:id/revoke",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/61868c1f-c95a-4dc8-93ad-7049d66e064a/revoke",
+  "input": {},
+  "status": 200,
+  "response": {
+   "ok": true
+  }
+ },
+ {
+  "case": "revoke an invitation a second time",
+  "op": "POST /api/workspaces/:w/invitations/:id/revoke",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/61868c1f-c95a-4dc8-93ad-7049d66e064a/revoke",
+  "input": {},
+  "status": 200,
+  "response": {
+   "ok": true
+  }
+ },
+ {
+  "case": "revoke an invitation, unknown",
+  "op": "POST /api/workspaces/:w/invitations/:id/revoke",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/5478d6b5-0af2-4226-a941-5bcf9b0f290e/revoke",
+  "input": {},
+  "status": 409,
+  "response": {
+   "error": "unavailable",
+   "message": "Invitation is unavailable or already accepted; manage colleague access instead"
+  }
+ },
+ {
+  "case": "read an invitation from its link",
+  "op": "GET /api/invitation",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/invitation",
+  "input": null,
+  "headers": {
+   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+  },
+  "status": 200,
+  "response": {
+   "workspace": "Helix Therapeutics",
+   "role": "viewer",
+   "tables": [
+    {
+     "id": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "name": "Companies"
+    },
+    {
+     "id": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "name": "Contacts"
+    },
+    {
+     "id": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "name": "Studies"
+    },
+    {
+     "id": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "name": "Salaries"
+    }
+   ],
+   "accepted": false
+  }
+ },
+ {
+  "case": "read an invitation, unknown token",
+  "op": "GET /api/invitation",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/invitation",
+  "input": null,
+  "headers": {
+   "X-Trialy-Invitation": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "status": 404,
+  "response": {
+   "error": "unavailable",
+   "message": "This invitation is unavailable"
+  }
+ },
+ {
+  "case": "read an invitation, malformed token",
+  "op": "GET /api/invitation",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/invitation",
+  "input": null,
+  "headers": {
+   "X-Trialy-Invitation": "short"
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": ": Invalid string: must match pattern /^[A-Za-z0-9_-]{43}$/"
+  }
+ },
+ {
+  "case": "accept an invitation, without confirmation",
+  "op": "POST /api/invitation",
+  "actor": "outsider",
+  "method": "POST",
+  "path": "/api/invitation",
+  "input": {},
+  "headers": {
+   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "confirmed: Invalid input: expected true"
+  }
+ },
+ {
+  "case": "accept an invitation (someone who already has access)",
+  "op": "POST /api/invitation",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/invitation",
+  "input": {
+   "confirmed": true
+  },
+  "headers": {
+   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+  },
+  "status": 409,
+  "response": {
+   "error": "existing_access",
+   "message": "You already have access; ask the owner to edit it instead"
+  }
+ },
+ {
+  "case": "accept an invitation",
+  "op": "POST /api/invitation",
+  "actor": "outsider",
+  "method": "POST",
+  "path": "/api/invitation",
+  "input": {
+   "confirmed": true
+  },
+  "headers": {
+   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+   "accepted": true
+  }
+ },
+ {
+  "case": "accept an invitation a second time",
+  "op": "POST /api/invitation",
+  "actor": "outsider",
+  "method": "POST",
+  "path": "/api/invitation",
+  "input": {
+   "confirmed": true
+  },
+  "headers": {
+   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+   "accepted": true
+  }
+ },
+ {
+  "case": "accept an invitation that someone else accepted",
+  "op": "POST /api/invitation",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/invitation",
+  "input": {
+   "confirmed": true
+  },
+  "headers": {
+   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+  },
+  "status": 404,
+  "response": {
+   "error": "unavailable",
+   "message": "This invitation is unavailable"
+  }
+ },
+ {
+  "case": "revoke an accepted invitation",
+  "op": "POST /api/workspaces/:w/invitations/:id/revoke",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/b6229a7b-a192-4e8a-a51e-05e75bf9e170/revoke",
+  "input": {},
+  "status": 409,
+  "response": {
+   "error": "unavailable",
+   "message": "Invitation is unavailable or already accepted; manage colleague access instead"
+  }
+ },
+ {
+  "case": "invitations, after the answers",
+  "op": "GET /api/workspaces/:w/invitations",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "61868c1f-c95a-4dc8-93ad-7049d66e064a",
+    "label": "To be revoked",
+    "role": "viewer",
+    "allowed_types": [
+     "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+    ],
+    "expires_at": "2027-01-17T20:13:26.582Z",
+    "revoked_at": "2026-12-18T20:13:26.676Z",
+    "accepted_by": null,
+    "accepted_at": null
+   },
+   {
+    "id": "b8cc4165-ca8e-4548-8e00-f17d69350148",
+    "label": "Synthetic editor",
+    "role": "editor",
+    "allowed_types": null,
+    "expires_at": "2026-12-25T20:13:26.550Z",
+    "revoked_at": null,
+    "accepted_by": null,
+    "accepted_at": null
+   },
+   {
+    "id": "b6229a7b-a192-4e8a-a51e-05e75bf9e170",
+    "label": "Synthetic reviewer",
+    "role": "viewer",
+    "allowed_types": null,
+    "expires_at": "2026-12-25T20:13:26.512Z",
+    "revoked_at": null,
+    "accepted_by": "21ffae17-bcd9-4707-b031-21363d9398fb",
+    "accepted_at": "2026-12-18T20:13:26.710Z"
+   }
+  ]
+ },
+ {
+  "case": "members, after an invitation was accepted",
+  "op": "GET /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "role": "owner",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": true,
+    "organization_owner": true,
+    "kind": "member",
+    "name": "Olivia Owner",
+    "email": "owner@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "role": "editor",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Carla Colleague",
+    "email": "colleague@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "2bf7bb38-3496-464f-a950-764aaa88757e",
+    "role": "viewer",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Ivan Invitee",
+    "email": "invitee@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "role": "editor",
+    "hidden_fields": [],
+    "allowed_types": [
+     "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "4963da90-b192-46b1-ba21-c1e2acde7008"
+    ],
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Marco Member-Rossi",
+    "email": "member@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "21ffae17-bcd9-4707-b031-21363d9398fb",
+    "role": "viewer",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Nadia Nonmember",
+    "email": "outsider@example.invalid"
+   }
+  ]
+ },
+ {
+  "case": "removal preview: a guest who joined by invitation",
+  "op": "GET /api/workspaces/:w/members/:userId/removal",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/21ffae17-bcd9-4707-b031-21363d9398fb/removal",
+  "input": null,
+  "status": 200,
+  "response": {
+   "userId": "21ffae17-bcd9-4707-b031-21363d9398fb",
+   "name": "Nadia Nonmember",
+   "apps": 0,
+   "workspaces": 1,
+   "automations": 0,
+   "automationKinds": {
+    "actions": 0,
+    "records": 0,
+    "research": 0,
+    "schedules": 0
+   }
+  }
+ },
+ {
+  "case": "removal preview: a member",
+  "op": "GET /api/workspaces/:w/members/:userId/removal",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e/removal",
+  "input": null,
+  "status": 200,
+  "response": {
+   "userId": "2bf7bb38-3496-464f-a950-764aaa88757e",
+   "name": "Ivan Invitee",
+   "apps": 0,
+   "workspaces": 1,
+   "automations": 0,
+   "automationKinds": {
+    "actions": 0,
+    "records": 0,
+    "research": 0,
+    "schedules": 0
+   }
+  }
+ },
+ {
+  "case": "removal preview (member, not allowed)",
+  "op": "GET /api/workspaces/:w/members/:userId/removal",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e/removal",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Only an organization owner can remove team members"
+  }
+ },
+ {
+  "case": "removal preview, person outside the organization",
+  "op": "GET /api/workspaces/:w/members/:userId/removal",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/5478d6b5-0af2-4226-a941-5bcf9b0f290e/removal",
+  "input": null,
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "This person is not in your organization"
+  }
+ },
+ {
+  "case": "removal preview, oneself",
+  "op": "GET /api/workspaces/:w/members/:userId/removal",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/9b4778f2-437e-42e9-ac12-16e7904a7dd6/removal",
+  "input": null,
+  "status": 400,
+  "response": {
+   "error": "self_removal",
+   "message": "You cannot remove yourself. Ask another owner to do it."
+  }
+ },
+ {
+  "case": "remove a person (member, not allowed)",
+  "op": "DELETE /api/workspaces/:w/members/:userId",
+  "actor": "member",
+  "method": "DELETE",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Only an organization owner can remove team members"
+  }
+ },
+ {
+  "case": "remove a person",
+  "op": "DELETE /api/workspaces/:w/members/:userId",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e",
+  "input": null,
+  "status": 200,
+  "response": {
+   "userId": "2bf7bb38-3496-464f-a950-764aaa88757e",
+   "name": "Ivan Invitee",
+   "apps": 0,
+   "workspaces": 1,
+   "automations": 0,
+   "automationKinds": {
+    "actions": 0,
+    "records": 0,
+    "research": 0,
+    "schedules": 0
+   }
+  }
+ },
+ {
+  "case": "remove a person a second time",
+  "op": "DELETE /api/workspaces/:w/members/:userId",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e",
+  "input": null,
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "This person is not in your organization"
+  }
+ },
+ {
+  "case": "remove the guest",
+  "op": "DELETE /api/workspaces/:w/members/:userId",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/21ffae17-bcd9-4707-b031-21363d9398fb",
+  "input": null,
+  "status": 200,
+  "response": {
+   "userId": "21ffae17-bcd9-4707-b031-21363d9398fb",
+   "name": "Nadia Nonmember",
+   "apps": 0,
+   "workspaces": 1,
+   "automations": 0,
+   "automationKinds": {
+    "actions": 0,
+    "records": 0,
+    "research": 0,
+    "schedules": 0
+   }
+  }
+ },
+ {
+  "case": "remove oneself",
+  "op": "DELETE /api/workspaces/:w/members/:userId",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+  "input": null,
+  "status": 400,
+  "response": {
+   "error": "self_removal",
+   "message": "You cannot remove yourself. Ask another owner to do it."
+  }
+ },
+ {
+  "case": "members, after the removals",
+  "op": "GET /api/workspaces/:w/members",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "role": "owner",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": true,
+    "organization_owner": true,
+    "kind": "member",
+    "name": "Olivia Owner",
+    "email": "owner@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "role": "editor",
+    "hidden_fields": [],
+    "allowed_types": null,
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Carla Colleague",
+    "email": "colleague@example.invalid"
+   },
+   {
+    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+    "user_id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "role": "editor",
+    "hidden_fields": [],
+    "allowed_types": [
+     "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "4963da90-b192-46b1-ba21-c1e2acde7008"
+    ],
+    "ai_enabled": true,
+    "database_browse": true,
+    "direct_data": true,
+    "claude_enabled": true,
+    "external_send": false,
+    "organization_owner": false,
+    "kind": "member",
+    "name": "Marco Member-Rossi",
+    "email": "member@example.invalid"
+   }
+  ]
+ }
+]

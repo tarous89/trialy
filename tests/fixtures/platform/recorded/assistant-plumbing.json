@@ -1,0 +1,513 @@
+[
+ {
+  "case": "waiting reviews, none (owner)",
+  "op": "list_waiting_reviews",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 200,
+  "response": []
+ },
+ {
+  "case": "waiting reviews (owner)",
+  "op": "list_waiting_reviews",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 200,
+  "response": [
+   {
+    "source": "workspace",
+    "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
+    "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+    "kind": "create_node",
+    "title": "Create a project: Assistant project",
+    "assistant": "claude",
+    "expiresAt": "2026-12-19T19:24:41.109Z",
+    "approveWhere": "here"
+   },
+   {
+    "source": "workspace",
+    "reviewId": "c77ed1f6-0835-46ab-9b74-a528cdb7331f",
+    "digest": "77f4f318d4c2f80c2f7b874f161c32aca3c268370b87a455e021251fbcddf843",
+    "kind": "rename_node",
+    "title": "Rename a project: Oncology programme 2027",
+    "assistant": "claude",
+    "expiresAt": "2026-12-19T19:24:41.127Z",
+    "approveWhere": "here"
+   },
+   {
+    "source": "workspace",
+    "reviewId": "0ee172ec-414f-4e44-9284-a3d7677b1573",
+    "digest": "702783ea5845c4e9faf4da9a55427e2f9cd4a1e62b99da25e3e96cb97d0e9df6",
+    "kind": "create_node",
+    "title": "Create a project: Another assistant project",
+    "assistant": "claude",
+    "expiresAt": "2026-12-19T19:24:41.139Z",
+    "approveWhere": "here"
+   }
+  ]
+ },
+ {
+  "case": "waiting reviews (member, none of theirs)",
+  "op": "list_waiting_reviews",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 200,
+  "response": []
+ },
+ {
+  "case": "waiting reviews, no access to the organization",
+  "op": "list_waiting_reviews",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "waiting reviews, signed out",
+  "op": "list_waiting_reviews",
+  "actor": "signed-out",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 401,
+  "response": {
+   "error": "unauthenticated",
+   "message": "Sign in to TrialAgents"
+  }
+ },
+ {
+  "case": "one waiting review: create a project",
+  "op": "read_waiting_review",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+  },
+  "status": 200,
+  "response": {
+   "source": "workspace",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
+   "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+   "kind": "create_node",
+   "title": "Create a project: Assistant project",
+   "assistant": "claude",
+   "expiresAt": "2026-12-19T19:24:41.109Z",
+   "approveWhere": "here",
+   "details": {
+    "reviewState": "ready",
+    "body": {
+     "kind": "create_node",
+     "name": "Assistant project",
+     "nodeKind": "project",
+     "parentId": null,
+     "description": "Prepared by an assistant"
+    },
+    "fieldChanges": []
+   }
+  }
+ },
+ {
+  "case": "one waiting review: rename a project",
+  "op": "read_waiting_review",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/c77ed1f6-0835-46ab-9b74-a528cdb7331f",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "c77ed1f6-0835-46ab-9b74-a528cdb7331f"
+  },
+  "status": 200,
+  "response": {
+   "source": "workspace",
+   "reviewId": "c77ed1f6-0835-46ab-9b74-a528cdb7331f",
+   "digest": "77f4f318d4c2f80c2f7b874f161c32aca3c268370b87a455e021251fbcddf843",
+   "kind": "rename_node",
+   "title": "Rename a project: Oncology programme 2027",
+   "assistant": "claude",
+   "expiresAt": "2026-12-19T19:24:41.127Z",
+   "approveWhere": "here",
+   "details": {
+    "reviewState": "ready",
+    "body": {
+     "kind": "rename_node",
+     "name": "Oncology programme 2027",
+     "nodeId": "af66b535-e282-4f3b-b94d-e4a235323422",
+     "expectedVersion": 0
+    },
+    "fieldChanges": []
+   }
+  }
+ },
+ {
+  "case": "one waiting review, read by someone else",
+  "op": "read_waiting_review",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "This review is no longer waiting: it was saved, declined, expired or changed. Ask your assistant to prepare it again."
+  }
+ },
+ {
+  "case": "one waiting review, unknown",
+  "op": "read_waiting_review",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/9512a095-618c-44a5-911e-59f02cb8fa05",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "This review is no longer waiting: it was saved, declined, expired or changed. Ask your assistant to prepare it again."
+  }
+ },
+ {
+  "case": "one waiting review, unknown source",
+  "op": "read_waiting_review",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/email/b0b65daf-4c39-47d8-bba7-186829252353",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "email",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": ": Invalid option: expected one of \"automation\"|\"workspace\"|\"code\"|\"run\""
+  }
+ },
+ {
+  "case": "one waiting review, source automation (removed with automations)",
+  "op": "read_waiting_review",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/automation/b0b65daf-4c39-47d8-bba7-186829252353",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "automation",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "This review is no longer waiting: it was saved, declined, expired or changed. Ask your assistant to prepare it again."
+  }
+ },
+ {
+  "case": "one waiting review, source code (removed with automations)",
+  "op": "read_waiting_review",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/code/b0b65daf-4c39-47d8-bba7-186829252353",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "code",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "This review is no longer waiting: it was saved, declined, expired or changed. Ask your assistant to prepare it again."
+  }
+ },
+ {
+  "case": "one waiting review, source run (removed with automations)",
+  "op": "read_waiting_review",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/run/b0b65daf-4c39-47d8-bba7-186829252353",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "run",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "This review is no longer waiting: it was saved, declined, expired or changed. Ask your assistant to prepare it again."
+  }
+ },
+ {
+  "case": "approve, wrong digest",
+  "op": "approve_waiting_review",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353/approve",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
+   "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "preview_expired",
+   "message": "Preview unavailable"
+  }
+ },
+ {
+  "case": "approve, by someone else",
+  "op": "approve_waiting_review",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353/approve",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
+   "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+   "confirmed": true
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Review unavailable"
+  }
+ },
+ {
+  "case": "approve: create a project",
+  "op": "approve_waiting_review",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353/approve",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
+   "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "9350433d-d80f-4dbb-aa89-9f28ec292eed",
+   "version": 0
+  }
+ },
+ {
+  "case": "approve a second time",
+  "op": "approve_waiting_review",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/b0b65daf-4c39-47d8-bba7-186829252353/approve",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "b0b65daf-4c39-47d8-bba7-186829252353",
+   "digest": "f786693625a5633ecfd1a1993377aa2cf774ae77a24ac9ad238134b19caa957b",
+   "confirmed": true
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Review unavailable"
+  }
+ },
+ {
+  "case": "approve a review that the first approval made stale",
+  "op": "approve_waiting_review",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/c77ed1f6-0835-46ab-9b74-a528cdb7331f/approve",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "c77ed1f6-0835-46ab-9b74-a528cdb7331f",
+   "digest": "77f4f318d4c2f80c2f7b874f161c32aca3c268370b87a455e021251fbcddf843",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "access_changed",
+   "message": "Project access or organization changed; prepare a new preview"
+  }
+ },
+ {
+  "case": "approve: rename a project",
+  "op": "approve_waiting_review",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/aa475cda-b533-4e4c-a6dd-d4bff92cbefa/approve",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "aa475cda-b533-4e4c-a6dd-d4bff92cbefa",
+   "digest": "fb8cabaf1aa6ff80c11b423c429929f4e3c0b964b694a60751d2e4fa6362b91c",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "af66b535-e282-4f3b-b94d-e4a235323422",
+   "version": 1
+  }
+ },
+ {
+  "case": "decline a stale review",
+  "op": "decline_waiting_review",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/0ee172ec-414f-4e44-9284-a3d7677b1573",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "0ee172ec-414f-4e44-9284-a3d7677b1573"
+  },
+  "status": 200,
+  "response": {
+   "status": "declined",
+   "source": "workspace",
+   "reviewId": "0ee172ec-414f-4e44-9284-a3d7677b1573"
+  }
+ },
+ {
+  "case": "waiting reviews, one left",
+  "op": "list_waiting_reviews",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 200,
+  "response": [
+   {
+    "source": "workspace",
+    "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1",
+    "digest": "3091878ba4073b3ac5aac4b983cfe4862df62ab164169dc78f320e2eae9682e3",
+    "kind": "create_node",
+    "title": "Create a project: Project to decline",
+    "assistant": "claude",
+    "expiresAt": "2026-12-19T19:24:41.604Z",
+    "approveWhere": "here"
+   }
+  ]
+ },
+ {
+  "case": "decline, by someone else",
+  "op": "decline_waiting_review",
+  "actor": "member",
+  "method": "DELETE",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/3375a7e7-c9b5-4a42-ab6d-05746622f6a1",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+  },
+  "status": 200,
+  "response": {
+   "status": "declined",
+   "source": "workspace",
+   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+  }
+ },
+ {
+  "case": "decline",
+  "op": "decline_waiting_review",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/3375a7e7-c9b5-4a42-ab6d-05746622f6a1",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+  },
+  "status": 200,
+  "response": {
+   "status": "declined",
+   "source": "workspace",
+   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+  }
+ },
+ {
+  "case": "decline a second time",
+  "op": "decline_waiting_review",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/3375a7e7-c9b5-4a42-ab6d-05746622f6a1",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+  },
+  "status": 200,
+  "response": {
+   "status": "declined",
+   "source": "workspace",
+   "reviewId": "3375a7e7-c9b5-4a42-ab6d-05746622f6a1"
+  }
+ },
+ {
+  "case": "decline, unknown",
+  "op": "decline_waiting_review",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews/workspace/9512a095-618c-44a5-911e-59f02cb8fa05",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05",
+   "source": "workspace",
+   "reviewId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 200,
+  "response": {
+   "status": "declined",
+   "source": "workspace",
+   "reviewId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  }
+ },
+ {
+  "case": "waiting reviews, after the answers",
+  "op": "list_waiting_reviews",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9512a095-618c-44a5-911e-59f02cb8fa05/waiting-reviews",
+  "input": {
+   "workspaceId": "9512a095-618c-44a5-911e-59f02cb8fa05"
+  },
+  "status": 200,
+  "response": []
+ }
+]

@@ -1,0 +1,3186 @@
+[
+ {
+  "case": "create a record: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "data": {
+     "name": "Preview Company",
+     "stage": "Seed",
+     "funding": 125000,
+     "headcount": 3,
+     "founded": "2026-02-01",
+     "active": true
+    }
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "14cbae24-3fe8-4bf5-8840-7953cf22fd43",
+   "digest": "e41aa876b8a5b0725cb3d85a25086245d05c0fc8a367be5068fcb4352a24973a",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:16.912Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_record",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "data": {
+     "name": "Preview Company",
+     "stage": "Seed",
+     "funding": 125000,
+     "headcount": 3,
+     "founded": "2026-02-01",
+     "active": true
+    },
+    "fieldChanges": [
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "name",
+      "label": "Name",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Preview Company"
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "stage",
+      "label": "Stage",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Seed"
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "funding",
+      "label": "Funding",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": 125000
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "headcount",
+      "label": "Headcount",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": 3
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "founded",
+      "label": "Founded",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "2026-02-01"
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "active",
+      "label": "Active",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": true
+     }
+    ]
+   },
+   "review": "{\"kind\":\"create_record\",\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"data\":{\"name\":\"Preview Company\",\"stage\":\"Seed\",\"funding\":125000,\"headcount\":3,\"founded\":\"2026-02-01\",\"active\":true},\"fieldChanges\":[{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"name\",\"label\":\"Name\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Preview Company\"},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"stage\",\"label\":\"Stage\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Seed\"},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"funding\",\"label\":\"Funding\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":125000},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"headcount\",\"label\":\"Headcount\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":3},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"founded\",\"label\":\"Founded\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"2026-02-01\"},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"active\",\"label\":\"Active\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":true}]}"
+  }
+ },
+ {
+  "case": "create a record: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/14cbae24-3fe8-4bf5-8840-7953cf22fd43/commit",
+  "input": {
+   "previewId": "14cbae24-3fe8-4bf5-8840-7953cf22fd43",
+   "digest": "e41aa876b8a5b0725cb3d85a25086245d05c0fc8a367be5068fcb4352a24973a",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "14cbae24-3fe8-4bf5-8840-7953cf22fd43",
+   "objects": [
+    {
+     "id": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+     "kind": "record",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:16.943Z"
+  }
+ },
+ {
+  "case": "create a record with relationships, a person and a document: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "data": {
+     "title": "SYN-200 preview study",
+     "phase": "Phase 1",
+     "status": "Planned",
+     "sponsor": "2b891485-fb78-4b88-a518-5b1476a34fc1",
+     "sites": [
+      "0360c0db-0515-47a3-abd6-0a5b0c6b41e1",
+      "77331689-045a-40b6-8340-756a095788f2"
+     ],
+     "lead": "969afa3e-6b83-43db-a383-a6dec091f4b3",
+     "start_date": "2027-05-01",
+     "budget": 900000,
+     "enrolment": 40,
+     "blinded": true,
+     "protocol": "3adeca3a-93d3-4b7f-93ae-2de308931366"
+    }
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "23928e1c-8e88-444b-ba23-7ec9e4e0bb78",
+   "digest": "ea585b833720228c6e3e5dcff0664df9862a92819ec771b8ff9e19c513e9944f",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.019Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_record",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "data": {
+     "title": "SYN-200 preview study",
+     "phase": "Phase 1",
+     "status": "Planned",
+     "sponsor": "2b891485-fb78-4b88-a518-5b1476a34fc1",
+     "sites": [
+      "0360c0db-0515-47a3-abd6-0a5b0c6b41e1",
+      "77331689-045a-40b6-8340-756a095788f2"
+     ],
+     "lead": "969afa3e-6b83-43db-a383-a6dec091f4b3",
+     "start_date": "2027-05-01",
+     "budget": 900000,
+     "enrolment": 40,
+     "blinded": true,
+     "protocol": "3adeca3a-93d3-4b7f-93ae-2de308931366"
+    },
+    "fieldChanges": [
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "title",
+      "label": "Title",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "SYN-200 preview study"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "phase",
+      "label": "Phase",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Phase 1"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "status",
+      "label": "Status",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Planned"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "sponsor",
+      "label": "Sponsor",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "2b891485-fb78-4b88-a518-5b1476a34fc1"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "sites",
+      "label": "Sites",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": [
+       "0360c0db-0515-47a3-abd6-0a5b0c6b41e1",
+       "77331689-045a-40b6-8340-756a095788f2"
+      ]
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "lead",
+      "label": "Study lead",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "969afa3e-6b83-43db-a383-a6dec091f4b3"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "start_date",
+      "label": "Start date",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "2027-05-01"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "budget",
+      "label": "Budget",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": 900000
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "enrolment",
+      "label": "Enrolment",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": 40
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "blinded",
+      "label": "Blinded",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": true
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "protocol",
+      "label": "Protocol",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "3adeca3a-93d3-4b7f-93ae-2de308931366"
+     }
+    ]
+   },
+   "review": "{\"kind\":\"create_record\",\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"data\":{\"title\":\"SYN-200 preview study\",\"phase\":\"Phase 1\",\"status\":\"Planned\",\"sponsor\":\"2b891485-fb78-4b88-a518-5b1476a34fc1\",\"sites\":[\"0360c0db-0515-47a3-abd6-0a5b0c6b41e1\",\"77331689-045a-40b6-8340-756a095788f2\"],\"lead\":\"969afa3e-6b83-43db-a383-a6dec091f4b3\",\"start_date\":\"2027-05-01\",\"budget\":900000,\"enrolment\":40,\"blinded\":true,\"protocol\":\"3adeca3a-93d3-4b7f-93ae-2de308931366\"},\"fieldChanges\":[{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"title\",\"label\":\"Title\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"SYN-200 preview study\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"phase\",\"label\":\"Phase\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Phase 1\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"status\",\"label\":\"Status\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Planned\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"sponsor\",\"label\":\"Sponsor\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"2b891485-fb78-4b88-a518-5b1476a34fc1\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"sites\",\"label\":\"Sites\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":[\"0360c0db-0515-47a3-abd6-0a5b0c6b41e1\",\"77331689-045a-40b6-8340-756a095788f2\"]},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"lead\",\"label\":\"Study lead\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"969afa3e-6b83-43db-a383-a6dec091f4b3\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"start_date\",\"label\":\"Start date\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"2027-05-01\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"budget\",\"label\":\"Budget\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":900000},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"enrolment\",\"label\":\"Enrolment\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":40},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"blinded\",\"label\":\"Blinded\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":true},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"protocol\",\"label\":\"Protocol\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"3adeca3a-93d3-4b7f-93ae-2de308931366\"}]}"
+  }
+ },
+ {
+  "case": "create a record with relationships, a person and a document: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/23928e1c-8e88-444b-ba23-7ec9e4e0bb78/commit",
+  "input": {
+   "previewId": "23928e1c-8e88-444b-ba23-7ec9e4e0bb78",
+   "digest": "ea585b833720228c6e3e5dcff0664df9862a92819ec771b8ff9e19c513e9944f",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "23928e1c-8e88-444b-ba23-7ec9e4e0bb78",
+   "objects": [
+    {
+     "id": "18d89567-447e-4b29-8853-3b040ac15ed6",
+     "kind": "record",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:17.102Z"
+  }
+ },
+ {
+  "case": "create a record (member): prepare",
+  "op": "prepare_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "data": {
+     "title": "SYN-201 study added by the member",
+     "phase": "Phase 2",
+     "status": "Planned",
+     "sponsor": "095aa1c0-7587-4438-ba05-d7bce70045aa"
+    }
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "b5fe9fd0-e85b-4bc9-ae9e-649aa54360bd",
+   "digest": "628f6ff82f839ccb870ed12c5ea97d15df0f816ef2570968fce67d754dfb9618",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.147Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_record",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "data": {
+     "title": "SYN-201 study added by the member",
+     "phase": "Phase 2",
+     "status": "Planned",
+     "sponsor": "095aa1c0-7587-4438-ba05-d7bce70045aa"
+    },
+    "fieldChanges": [
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "title",
+      "label": "Title",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "SYN-201 study added by the member"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "phase",
+      "label": "Phase",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Phase 2"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "status",
+      "label": "Status",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Planned"
+     },
+     {
+      "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "recordId": null,
+      "field": "sponsor",
+      "label": "Sponsor",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "095aa1c0-7587-4438-ba05-d7bce70045aa"
+     }
+    ]
+   },
+   "review": "{\"kind\":\"create_record\",\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"data\":{\"title\":\"SYN-201 study added by the member\",\"phase\":\"Phase 2\",\"status\":\"Planned\",\"sponsor\":\"095aa1c0-7587-4438-ba05-d7bce70045aa\"},\"fieldChanges\":[{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"title\",\"label\":\"Title\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"SYN-201 study added by the member\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"phase\",\"label\":\"Phase\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Phase 2\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"status\",\"label\":\"Status\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Planned\"},{\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"recordId\":null,\"field\":\"sponsor\",\"label\":\"Sponsor\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"095aa1c0-7587-4438-ba05-d7bce70045aa\"}]}"
+  }
+ },
+ {
+  "case": "create a record (member): commit",
+  "op": "commit_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/previews/b5fe9fd0-e85b-4bc9-ae9e-649aa54360bd/commit",
+  "input": {
+   "previewId": "b5fe9fd0-e85b-4bc9-ae9e-649aa54360bd",
+   "digest": "628f6ff82f839ccb870ed12c5ea97d15df0f816ef2570968fce67d754dfb9618",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "b5fe9fd0-e85b-4bc9-ae9e-649aa54360bd",
+   "objects": [
+    {
+     "id": "468ab796-9c13-4feb-ac45-a871da790307",
+     "kind": "record",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:17.189Z"
+  }
+ },
+ {
+  "case": "create a record, validation errors",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "data": {
+     "stage": "Series Z",
+     "funding": "much",
+     "headcount": -4,
+     "founded": "yesterday",
+     "website": "not a url"
+    }
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "required_field",
+   "message": "Name is required",
+   "details": {
+    "issues": [
+     {
+      "field": "name",
+      "row": null,
+      "code": "required_field",
+      "message": "Name is required"
+     },
+     {
+      "field": "stage",
+      "code": "invalid_value",
+      "message": "Stage has an invalid option",
+      "row": null
+     },
+     {
+      "field": "funding",
+      "code": "invalid_value",
+      "message": "Funding must be a number",
+      "row": null
+     },
+     {
+      "field": "headcount",
+      "code": "out_of_range",
+      "message": "Headcount must be at least 0",
+      "row": null
+     },
+     {
+      "field": "founded",
+      "code": "invalid_value",
+      "message": "Founded must be a date",
+      "row": null
+     },
+     {
+      "field": "website",
+      "code": "invalid_format",
+      "message": "Website must be a web address starting with http:// or https://",
+      "row": null
+     }
+    ],
+    "issueCount": 6
+   }
+  }
+ },
+ {
+  "case": "create a record, duplicate of a unique value",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "data": {
+     "name": "Synthetic Company 01"
+    }
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "duplicate_value",
+   "message": "Name must be unique",
+   "details": {
+    "issues": [
+     {
+      "field": "name",
+      "row": null,
+      "code": "duplicate_value",
+      "message": "Name must be unique"
+     }
+    ],
+    "issueCount": 1
+   }
+  }
+ },
+ {
+  "case": "create a record, unknown field",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "data": {
+     "name": "Unknown Field Co",
+     "colour": "blue"
+    }
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "field_read_only",
+   "message": "Editing is restricted for one or more fields"
+  }
+ },
+ {
+  "case": "create a record, table hidden from the member",
+  "op": "prepare_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "749bc856-75e6-49bd-8b01-d8da44d47542",
+    "data": {
+     "employee": "Employee 9"
+    }
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Table not found"
+  }
+ },
+ {
+  "case": "create a record, unknown table",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+    "data": {
+     "name": "x"
+    }
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Table not found"
+  }
+ },
+ {
+  "case": "create a record, no access to the organization",
+  "op": "prepare_change",
+  "actor": "outsider",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "data": {
+     "name": "x"
+    }
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "unknown change kind",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "rename_everything"
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "kind: Invalid discriminator value. Expected 'database_changes' | 'set_field_context' | 'restore_archived_schema' | 'request_review' | 'accept_submission' | 'create_type' | 'update_type' | 'create_record' | 'update_record' | 'migrate_type' | 'bulk_records' | 'create_view' | 'update_view' | 'set_workspace_policy' | 'document_controls' | 'create_automation' | 'adopt_template' | 'upgrade_template' | 'install_template'"
+  }
+ },
+ {
+  "case": "update a record: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "update_record",
+    "recordId": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+    "expectedVersion": 0,
+    "data": {
+     "headcount": 5,
+     "stage": "Series A"
+    },
+    "reason": "Synthetic correction"
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "32493488-a24f-41ef-b978-07646cf03129",
+   "digest": "59757fe7ef18e365aaf6a80551fcf7e49ca891acb732ed872f87f3f595aca8f1",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.320Z",
+   "status": "preview",
+   "summary": {
+    "kind": "update_record",
+    "recordId": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+    "expectedVersion": 0,
+    "data": {
+     "name": "Preview Company",
+     "stage": "Series A",
+     "funding": 125000,
+     "headcount": 5,
+     "founded": "2026-02-01",
+     "active": true
+    },
+    "reason": "Synthetic correction",
+    "fieldChanges": [
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+      "field": "stage",
+      "label": "Stage",
+      "derived": false,
+      "beforePresent": true,
+      "before": "Seed",
+      "afterPresent": true,
+      "after": "Series A"
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+      "field": "headcount",
+      "label": "Headcount",
+      "derived": false,
+      "beforePresent": true,
+      "before": 3,
+      "afterPresent": true,
+      "after": 5
+     }
+    ]
+   },
+   "review": "{\"kind\":\"update_record\",\"recordId\":\"2d01b553-feb5-4d01-9e74-b91824d663c4\",\"expectedVersion\":0,\"data\":{\"name\":\"Preview Company\",\"stage\":\"Series A\",\"funding\":125000,\"headcount\":5,\"founded\":\"2026-02-01\",\"active\":true},\"reason\":\"Synthetic correction\",\"fieldChanges\":[{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":\"2d01b553-feb5-4d01-9e74-b91824d663c4\",\"field\":\"stage\",\"label\":\"Stage\",\"derived\":false,\"beforePresent\":true,\"before\":\"Seed\",\"afterPresent\":true,\"after\":\"Series A\"},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":\"2d01b553-feb5-4d01-9e74-b91824d663c4\",\"field\":\"headcount\",\"label\":\"Headcount\",\"derived\":false,\"beforePresent\":true,\"before\":3,\"afterPresent\":true,\"after\":5}]}"
+  }
+ },
+ {
+  "case": "update a record: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/32493488-a24f-41ef-b978-07646cf03129/commit",
+  "input": {
+   "previewId": "32493488-a24f-41ef-b978-07646cf03129",
+   "digest": "59757fe7ef18e365aaf6a80551fcf7e49ca891acb732ed872f87f3f595aca8f1",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "32493488-a24f-41ef-b978-07646cf03129",
+   "objects": [
+    {
+     "id": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+     "kind": "record",
+     "version": 1
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:17.347Z"
+  }
+ },
+ {
+  "case": "update a record, stale version",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "update_record",
+    "recordId": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+    "expectedVersion": 0,
+    "data": {
+     "headcount": 6
+    }
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "The record changed. Refresh and preview again."
+  }
+ },
+ {
+  "case": "update a record, unknown record",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "update_record",
+    "recordId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+    "expectedVersion": 0,
+    "data": {
+     "headcount": 6
+    }
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Record not found"
+  }
+ },
+ {
+  "case": "bulk import of records: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "bulk_records",
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "data": {
+       "name": "Imported Company A",
+       "stage": "Seed"
+      }
+     },
+     {
+      "kind": "create_record",
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "data": {
+       "name": "Imported Company B",
+       "stage": "Public",
+       "funding": 2500000
+      }
+     },
+     {
+      "kind": "update_record",
+      "recordId": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+      "expectedVersion": 1,
+      "data": {
+       "active": false
+      }
+     }
+    ]
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "aed87f7e-39cd-4219-90a5-3dfba7713eaf",
+   "digest": "66b444bc51dc4e7dbada53c615865ca6978b3139686b780c7518c4ce36cb7906",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.447Z",
+   "status": "preview",
+   "summary": {
+    "kind": "bulk_records",
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "data": {
+       "name": "Imported Company A",
+       "stage": "Seed"
+      }
+     },
+     {
+      "kind": "create_record",
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "data": {
+       "name": "Imported Company B",
+       "stage": "Public",
+       "funding": 2500000
+      }
+     },
+     {
+      "kind": "update_record",
+      "recordId": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+      "expectedVersion": 1,
+      "data": {
+       "active": false
+      }
+     }
+    ],
+    "fieldChanges": [
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "name",
+      "label": "Name",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Imported Company A"
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "stage",
+      "label": "Stage",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Seed"
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "name",
+      "label": "Name",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Imported Company B"
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "stage",
+      "label": "Stage",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Public"
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": null,
+      "field": "funding",
+      "label": "Funding",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": 2500000
+     },
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+      "field": "active",
+      "label": "Active",
+      "derived": false,
+      "beforePresent": true,
+      "before": true,
+      "afterPresent": true,
+      "after": false
+     }
+    ]
+   },
+   "review": "{\"kind\":\"bulk_records\",\"changes\":[{\"kind\":\"create_record\",\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"data\":{\"name\":\"Imported Company A\",\"stage\":\"Seed\"}},{\"kind\":\"create_record\",\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"data\":{\"name\":\"Imported Company B\",\"stage\":\"Public\",\"funding\":2500000}},{\"kind\":\"update_record\",\"recordId\":\"2d01b553-feb5-4d01-9e74-b91824d663c4\",\"expectedVersion\":1,\"data\":{\"active\":false}}],\"fieldChanges\":[{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"name\",\"label\":\"Name\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Imported Company A\"},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"stage\",\"label\":\"Stage\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Seed\"},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"name\",\"label\":\"Name\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Imported Company B\"},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"stage\",\"label\":\"Stage\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Public\"},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":null,\"field\":\"funding\",\"label\":\"Funding\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":2500000},{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":\"2d01b553-feb5-4d01-9e74-b91824d663c4\",\"field\":\"active\",\"label\":\"Active\",\"derived\":false,\"beforePresent\":true,\"before\":true,\"afterPresent\":true,\"after\":false}]}"
+  }
+ },
+ {
+  "case": "bulk import of records: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/aed87f7e-39cd-4219-90a5-3dfba7713eaf/commit",
+  "input": {
+   "previewId": "aed87f7e-39cd-4219-90a5-3dfba7713eaf",
+   "digest": "66b444bc51dc4e7dbada53c615865ca6978b3139686b780c7518c4ce36cb7906",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "aed87f7e-39cd-4219-90a5-3dfba7713eaf",
+   "objects": [
+    {
+     "id": "296c917c-a794-4797-a83b-b3841f19bfb4",
+     "kind": "record",
+     "version": 0
+    },
+    {
+     "id": "61386907-69ee-4eef-8f66-4ab87a8646d1",
+     "kind": "record",
+     "version": 0
+    },
+    {
+     "id": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+     "kind": "record",
+     "version": 2
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:17.533Z"
+  }
+ },
+ {
+  "case": "bulk import, one invalid row",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "bulk_records",
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "data": {
+       "name": "Imported Company C"
+      }
+     },
+     {
+      "kind": "create_record",
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "data": {
+       "stage": "Seed"
+      }
+     }
+    ]
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "required_field",
+   "message": "Row 2: Name is required",
+   "details": {
+    "issues": [
+     {
+      "field": "name",
+      "row": 2,
+      "code": "required_field",
+      "message": "Name is required"
+     }
+    ],
+    "issueCount": 1
+   }
+  }
+ },
+ {
+  "case": "bulk import, empty",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "bulk_records",
+    "changes": []
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "changes: Too small: expected array to have >=1 items"
+  }
+ },
+ {
+  "case": "database changes: edit one row and delete another: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "database_changes",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "updates": [
+     {
+      "kind": "update_record",
+      "recordId": "095aa1c0-7587-4438-ba05-d7bce70045aa",
+      "expectedVersion": 0,
+      "data": {
+       "headcount": 99
+      }
+     }
+    ],
+    "deletions": [
+     {
+      "recordId": "777a141a-9b82-43b9-a5ca-02f555999124",
+      "expectedVersion": 0
+     }
+    ]
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "a363038d-83d8-4542-8de0-ede4a543f8c8",
+   "digest": "634b2b39d2e8289138955f98193ebf55982aca5bd9b6281bf4f2742b7259d27c",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.678Z",
+   "status": "preview",
+   "summary": {
+    "kind": "database_changes",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "updates": [
+     {
+      "kind": "update_record",
+      "recordId": "095aa1c0-7587-4438-ba05-d7bce70045aa",
+      "expectedVersion": 0,
+      "data": {
+       "headcount": 99
+      }
+     }
+    ],
+    "deletions": [
+     {
+      "recordId": "777a141a-9b82-43b9-a5ca-02f555999124",
+      "expectedVersion": 0
+     }
+    ],
+    "fieldChanges": [
+     {
+      "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+      "recordId": "095aa1c0-7587-4438-ba05-d7bce70045aa",
+      "field": "headcount",
+      "label": "Headcount",
+      "derived": false,
+      "beforePresent": true,
+      "before": 17,
+      "afterPresent": true,
+      "after": 99
+     }
+    ]
+   },
+   "review": "{\"kind\":\"database_changes\",\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"updates\":[{\"kind\":\"update_record\",\"recordId\":\"095aa1c0-7587-4438-ba05-d7bce70045aa\",\"expectedVersion\":0,\"data\":{\"headcount\":99}}],\"deletions\":[{\"recordId\":\"777a141a-9b82-43b9-a5ca-02f555999124\",\"expectedVersion\":0}],\"fieldChanges\":[{\"typeId\":\"92f58caf-243c-42ab-9719-c6a0a9148a54\",\"recordId\":\"095aa1c0-7587-4438-ba05-d7bce70045aa\",\"field\":\"headcount\",\"label\":\"Headcount\",\"derived\":false,\"beforePresent\":true,\"before\":17,\"afterPresent\":true,\"after\":99}]}"
+  }
+ },
+ {
+  "case": "database changes: edit one row and delete another: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/a363038d-83d8-4542-8de0-ede4a543f8c8/commit",
+  "input": {
+   "previewId": "a363038d-83d8-4542-8de0-ede4a543f8c8",
+   "digest": "634b2b39d2e8289138955f98193ebf55982aca5bd9b6281bf4f2742b7259d27c",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "a363038d-83d8-4542-8de0-ede4a543f8c8",
+   "objects": [
+    {
+     "id": "095aa1c0-7587-4438-ba05-d7bce70045aa",
+     "kind": "record",
+     "version": 1
+    },
+    {
+     "id": "777a141a-9b82-43b9-a5ca-02f555999124",
+     "kind": "record",
+     "version": 1,
+     "state": "archived"
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:17.737Z"
+  }
+ },
+ {
+  "case": "database changes: delete a record that other records link to",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "database_changes",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "updates": [],
+    "deletions": [
+     {
+      "recordId": "0360c0db-0515-47a3-abd6-0a5b0c6b41e1",
+      "expectedVersion": 0
+     }
+    ]
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "record_dependencies",
+   "message": "This record has linked work. Resolve the links before deleting"
+  }
+ },
+ {
+  "case": "database changes (member, table they may not edit)",
+  "op": "prepare_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "database_changes",
+    "typeId": "401039a7-20dd-49d9-9145-09460ae14be4",
+    "updates": [
+     {
+      "kind": "update_record",
+      "recordId": "6b1dc35a-7546-409b-99a4-bd603aa28291",
+      "expectedVersion": 0,
+      "data": {
+       "notes": "x"
+      }
+     }
+    ],
+    "deletions": []
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "e7734c6a-307a-46e9-9efe-bd076c5abe98",
+   "digest": "7e9da70da17b0a7d39dacb4f01759e0857238e6642ca6b6bdbf4b0489e8ce66c",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.805Z",
+   "status": "preview",
+   "summary": {
+    "kind": "database_changes",
+    "typeId": "401039a7-20dd-49d9-9145-09460ae14be4",
+    "updates": [
+     {
+      "kind": "update_record",
+      "recordId": "6b1dc35a-7546-409b-99a4-bd603aa28291",
+      "expectedVersion": 0,
+      "data": {
+       "notes": "x"
+      }
+     }
+    ],
+    "deletions": [],
+    "fieldChanges": [
+     {
+      "typeId": "401039a7-20dd-49d9-9145-09460ae14be4",
+      "recordId": "6b1dc35a-7546-409b-99a4-bd603aa28291",
+      "field": "notes",
+      "label": "Notes",
+      "derived": false,
+      "beforePresent": true,
+      "before": "",
+      "afterPresent": true,
+      "after": "x"
+     }
+    ]
+   },
+   "review": "{\"kind\":\"database_changes\",\"typeId\":\"401039a7-20dd-49d9-9145-09460ae14be4\",\"updates\":[{\"kind\":\"update_record\",\"recordId\":\"6b1dc35a-7546-409b-99a4-bd603aa28291\",\"expectedVersion\":0,\"data\":{\"notes\":\"x\"}}],\"deletions\":[],\"fieldChanges\":[{\"typeId\":\"401039a7-20dd-49d9-9145-09460ae14be4\",\"recordId\":\"6b1dc35a-7546-409b-99a4-bd603aa28291\",\"field\":\"notes\",\"label\":\"Notes\",\"derived\":false,\"beforePresent\":true,\"before\":\"\",\"afterPresent\":true,\"after\":\"x\"}]}"
+  }
+ },
+ {
+  "case": "database changes, stale row version",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "database_changes",
+    "typeId": "92f58caf-243c-42ab-9719-c6a0a9148a54",
+    "updates": [
+     {
+      "kind": "update_record",
+      "recordId": "095aa1c0-7587-4438-ba05-d7bce70045aa",
+      "expectedVersion": 0,
+      "data": {
+       "headcount": 1
+      }
+     }
+    ],
+    "deletions": []
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "A record changed. Discard or review your edits before saving again"
+  }
+ },
+ {
+  "case": "create a table: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_type",
+    "name": "Milestones",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "ai": true,
+      "required": true
+     },
+     {
+      "key": "due",
+      "name": "Due",
+      "kind": "date",
+      "ai": true
+     },
+     {
+      "key": "study",
+      "name": "Study",
+      "kind": "relationship",
+      "ai": true,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "multiple": false
+     },
+     {
+      "key": "cost",
+      "name": "Cost",
+      "kind": "money",
+      "ai": true
+     },
+     {
+      "key": "done",
+      "name": "Done",
+      "kind": "boolean",
+      "ai": true
+     }
+    ]
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "cbd427f2-3f9a-4997-990c-ca1915de9d5f",
+   "digest": "f9e76ce24928e8f2d84cfb648c413150abf5e7287c59ca239c1a37b7f294e9ee",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.859Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_type",
+    "name": "Milestones",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "required": true,
+      "ai": true
+     },
+     {
+      "key": "due",
+      "name": "Due",
+      "kind": "date",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "study",
+      "name": "Study",
+      "kind": "relationship",
+      "required": false,
+      "ai": true,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "multiple": false
+     },
+     {
+      "key": "cost",
+      "name": "Cost",
+      "kind": "money",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "done",
+      "name": "Done",
+      "kind": "boolean",
+      "required": false,
+      "ai": true
+     }
+    ]
+   },
+   "review": "{\"kind\":\"create_type\",\"name\":\"Milestones\",\"fields\":[{\"key\":\"name\",\"name\":\"Name\",\"kind\":\"text\",\"required\":true,\"ai\":true},{\"key\":\"due\",\"name\":\"Due\",\"kind\":\"date\",\"required\":false,\"ai\":true},{\"key\":\"study\",\"name\":\"Study\",\"kind\":\"relationship\",\"required\":false,\"ai\":true,\"targetTypeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"multiple\":false},{\"key\":\"cost\",\"name\":\"Cost\",\"kind\":\"money\",\"required\":false,\"ai\":true},{\"key\":\"done\",\"name\":\"Done\",\"kind\":\"boolean\",\"required\":false,\"ai\":true}]}"
+  }
+ },
+ {
+  "case": "create a table: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/cbd427f2-3f9a-4997-990c-ca1915de9d5f/commit",
+  "input": {
+   "previewId": "cbd427f2-3f9a-4997-990c-ca1915de9d5f",
+   "digest": "f9e76ce24928e8f2d84cfb648c413150abf5e7287c59ca239c1a37b7f294e9ee",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "cbd427f2-3f9a-4997-990c-ca1915de9d5f",
+   "objects": [
+    {
+     "id": "4607949d-f166-4e32-aa58-fe71ac76113a",
+     "kind": "type",
+     "version": 0,
+     "name": "Milestones"
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:17.879Z"
+  }
+ },
+ {
+  "case": "create a table, name already used: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_type",
+    "name": "Milestones",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "ai": true
+     }
+    ]
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "faf30bfa-c583-4d6e-9b34-db0e09929838",
+   "digest": "ee9fc7ccf0fd32edf6e4396fb49b1fc122643a8ab935831b6748e4156880bdaa",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.895Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_type",
+    "name": "Milestones",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "required": false,
+      "ai": true
+     }
+    ]
+   },
+   "review": "{\"kind\":\"create_type\",\"name\":\"Milestones\",\"fields\":[{\"key\":\"name\",\"name\":\"Name\",\"kind\":\"text\",\"required\":false,\"ai\":true}]}"
+  }
+ },
+ {
+  "case": "create a table, name already used: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/faf30bfa-c583-4d6e-9b34-db0e09929838/commit",
+  "input": {
+   "previewId": "faf30bfa-c583-4d6e-9b34-db0e09929838",
+   "digest": "ee9fc7ccf0fd32edf6e4396fb49b1fc122643a8ab935831b6748e4156880bdaa",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "conflict",
+   "message": "This already exists. Refresh and choose a different name."
+  }
+ },
+ {
+  "case": "create a table, invalid fields",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_type",
+    "name": "Broken",
+    "fields": [
+     {
+      "key": "Name",
+      "name": "Name",
+      "kind": "text",
+      "ai": true
+     },
+     {
+      "key": "pick",
+      "name": "Pick",
+      "kind": "select",
+      "ai": true
+     },
+     {
+      "key": "link",
+      "name": "Link",
+      "kind": "relationship",
+      "ai": true
+     }
+    ]
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "fields.0.key: Invalid string: must match pattern /^[a-z][a-z0-9_]{0,63}$/"
+  }
+ },
+ {
+  "case": "create a table (member): prepare",
+  "op": "prepare_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_type",
+    "name": "Member table",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "ai": true
+     }
+    ]
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "10544533-bf22-4984-861d-b0b42f1ddae1",
+   "digest": "c274fea588e85cd80aacf1f5cae5e92ca8410e0444728e4ac6f458b9474fd38e",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.926Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_type",
+    "name": "Member table",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "required": false,
+      "ai": true
+     }
+    ]
+   },
+   "review": "{\"kind\":\"create_type\",\"name\":\"Member table\",\"fields\":[{\"key\":\"name\",\"name\":\"Name\",\"kind\":\"text\",\"required\":false,\"ai\":true}]}"
+  }
+ },
+ {
+  "case": "create a table (member): commit",
+  "op": "commit_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/previews/10544533-bf22-4984-861d-b0b42f1ddae1/commit",
+  "input": {
+   "previewId": "10544533-bf22-4984-861d-b0b42f1ddae1",
+   "digest": "c274fea588e85cd80aacf1f5cae5e92ca8410e0444728e4ac6f458b9474fd38e",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "10544533-bf22-4984-861d-b0b42f1ddae1",
+   "objects": [
+    {
+     "id": "55d38003-c1ca-4770-873c-cfe31172b44a",
+     "kind": "type",
+     "version": 0,
+     "name": "Member table"
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:17.941Z"
+  }
+ },
+ {
+  "case": "update a table: add a field: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "update_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 0,
+    "name": "Milestones",
+    "fields": [
+     {
+      "ai": true,
+      "key": "name",
+      "kind": "text",
+      "name": "Name",
+      "required": true
+     },
+     {
+      "ai": true,
+      "key": "due",
+      "kind": "date",
+      "name": "Due",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "study",
+      "kind": "relationship",
+      "name": "Study",
+      "multiple": false,
+      "required": false,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c"
+     },
+     {
+      "ai": true,
+      "key": "cost",
+      "kind": "money",
+      "name": "Cost",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "done",
+      "kind": "boolean",
+      "name": "Done",
+      "required": false
+     },
+     {
+      "key": "owner",
+      "name": "Owner",
+      "kind": "person",
+      "ai": true,
+      "multiple": false
+     },
+     {
+      "key": "risk",
+      "name": "Risk",
+      "kind": "select",
+      "ai": true,
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ]
+     }
+    ]
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "0016398e-e6c8-421f-a709-7fa564cd4dc0",
+   "digest": "02be2dc799da0eb505e1408f9d9ccbc2b05684e5912c3fddd585f9c8ff59c05c",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:17.977Z",
+   "status": "preview",
+   "summary": {
+    "kind": "update_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 0,
+    "name": "Milestones",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "required": true,
+      "ai": true
+     },
+     {
+      "key": "due",
+      "name": "Due",
+      "kind": "date",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "study",
+      "name": "Study",
+      "kind": "relationship",
+      "required": false,
+      "ai": true,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "multiple": false
+     },
+     {
+      "key": "cost",
+      "name": "Cost",
+      "kind": "money",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "done",
+      "name": "Done",
+      "kind": "boolean",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "owner",
+      "name": "Owner",
+      "kind": "person",
+      "required": false,
+      "ai": true,
+      "multiple": false
+     },
+     {
+      "key": "risk",
+      "name": "Risk",
+      "kind": "select",
+      "required": false,
+      "ai": true,
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ]
+     }
+    ],
+    "calculationPreview": []
+   },
+   "review": "{\"kind\":\"update_type\",\"typeId\":\"4607949d-f166-4e32-aa58-fe71ac76113a\",\"expectedVersion\":0,\"name\":\"Milestones\",\"fields\":[{\"key\":\"name\",\"name\":\"Name\",\"kind\":\"text\",\"required\":true,\"ai\":true},{\"key\":\"due\",\"name\":\"Due\",\"kind\":\"date\",\"required\":false,\"ai\":true},{\"key\":\"study\",\"name\":\"Study\",\"kind\":\"relationship\",\"required\":false,\"ai\":true,\"targetTypeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"multiple\":false},{\"key\":\"cost\",\"name\":\"Cost\",\"kind\":\"money\",\"required\":false,\"ai\":true},{\"key\":\"done\",\"name\":\"Done\",\"kind\":\"boolean\",\"required\":false,\"ai\":true},{\"key\":\"owner\",\"name\":\"Owner\",\"kind\":\"person\",\"required\":false,\"ai\":true,\"multiple\":false},{\"key\":\"risk\",\"name\":\"Risk\",\"kind\":\"select\",\"required\":false,\"ai\":true,\"options\":[\"Low\",\"Medium\",\"High\"]}],\"calculationPreview\":[]}"
+  }
+ },
+ {
+  "case": "update a table: add a field: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/0016398e-e6c8-421f-a709-7fa564cd4dc0/commit",
+  "input": {
+   "previewId": "0016398e-e6c8-421f-a709-7fa564cd4dc0",
+   "digest": "02be2dc799da0eb505e1408f9d9ccbc2b05684e5912c3fddd585f9c8ff59c05c",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "0016398e-e6c8-421f-a709-7fa564cd4dc0",
+   "objects": [
+    {
+     "id": "4607949d-f166-4e32-aa58-fe71ac76113a",
+     "kind": "type",
+     "version": 1
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:18.006Z"
+  }
+ },
+ {
+  "case": "update a table, stale version",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "update_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 0,
+    "name": "Milestones",
+    "fields": [
+     {
+      "ai": true,
+      "key": "name",
+      "kind": "text",
+      "name": "Name",
+      "required": true
+     },
+     {
+      "ai": true,
+      "key": "due",
+      "kind": "date",
+      "name": "Due",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "study",
+      "kind": "relationship",
+      "name": "Study",
+      "multiple": false,
+      "required": false,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c"
+     },
+     {
+      "ai": true,
+      "key": "cost",
+      "kind": "money",
+      "name": "Cost",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "done",
+      "kind": "boolean",
+      "name": "Done",
+      "required": false
+     }
+    ]
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Table changed; preview again"
+  }
+ },
+ {
+  "case": "update a table: remove a field and rename the table: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "update_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 1,
+    "name": "Study milestones",
+    "fields": [
+     {
+      "ai": true,
+      "key": "name",
+      "kind": "text",
+      "name": "Name",
+      "required": true
+     },
+     {
+      "ai": true,
+      "key": "due",
+      "kind": "date",
+      "name": "Due",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "study",
+      "kind": "relationship",
+      "name": "Study",
+      "multiple": false,
+      "required": false,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c"
+     },
+     {
+      "ai": true,
+      "key": "done",
+      "kind": "boolean",
+      "name": "Done",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "owner",
+      "kind": "person",
+      "name": "Owner",
+      "multiple": false,
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "risk",
+      "kind": "select",
+      "name": "Risk",
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ],
+      "required": false
+     }
+    ]
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "05442c58-2d13-4cbc-bd76-179bb1a020bd",
+   "digest": "ea493afc594c3b658c59a5ec0c3064b84710273eb7a9d9263afa4552a858424f",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.061Z",
+   "status": "preview",
+   "summary": {
+    "kind": "update_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 1,
+    "name": "Study milestones",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "required": true,
+      "ai": true
+     },
+     {
+      "key": "due",
+      "name": "Due",
+      "kind": "date",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "study",
+      "name": "Study",
+      "kind": "relationship",
+      "required": false,
+      "ai": true,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "multiple": false
+     },
+     {
+      "key": "done",
+      "name": "Done",
+      "kind": "boolean",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "owner",
+      "name": "Owner",
+      "kind": "person",
+      "required": false,
+      "ai": true,
+      "multiple": false
+     },
+     {
+      "key": "risk",
+      "name": "Risk",
+      "kind": "select",
+      "required": false,
+      "ai": true,
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ]
+     }
+    ],
+    "calculationPreview": []
+   },
+   "review": "{\"kind\":\"update_type\",\"typeId\":\"4607949d-f166-4e32-aa58-fe71ac76113a\",\"expectedVersion\":1,\"name\":\"Study milestones\",\"fields\":[{\"key\":\"name\",\"name\":\"Name\",\"kind\":\"text\",\"required\":true,\"ai\":true},{\"key\":\"due\",\"name\":\"Due\",\"kind\":\"date\",\"required\":false,\"ai\":true},{\"key\":\"study\",\"name\":\"Study\",\"kind\":\"relationship\",\"required\":false,\"ai\":true,\"targetTypeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"multiple\":false},{\"key\":\"done\",\"name\":\"Done\",\"kind\":\"boolean\",\"required\":false,\"ai\":true},{\"key\":\"owner\",\"name\":\"Owner\",\"kind\":\"person\",\"required\":false,\"ai\":true,\"multiple\":false},{\"key\":\"risk\",\"name\":\"Risk\",\"kind\":\"select\",\"required\":false,\"ai\":true,\"options\":[\"Low\",\"Medium\",\"High\"]}],\"calculationPreview\":[]}"
+  }
+ },
+ {
+  "case": "update a table: remove a field and rename the table: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/05442c58-2d13-4cbc-bd76-179bb1a020bd/commit",
+  "input": {
+   "previewId": "05442c58-2d13-4cbc-bd76-179bb1a020bd",
+   "digest": "ea493afc594c3b658c59a5ec0c3064b84710273eb7a9d9263afa4552a858424f",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "05442c58-2d13-4cbc-bd76-179bb1a020bd",
+   "objects": [
+    {
+     "id": "4607949d-f166-4e32-aa58-fe71ac76113a",
+     "kind": "type",
+     "version": 2
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:18.091Z"
+  }
+ },
+ {
+  "case": "seed a row for the migration: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "data": {
+     "name": "First patient in",
+     "due": "2027-03-01",
+     "done": false
+    }
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "27358d34-a6d3-4750-825f-4ce7a1b39f5a",
+   "digest": "7c20a7b98c8dd29967ab52c3bab9bfda8c810cf6c831c10d4bbedff6146e25b6",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.116Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_record",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "data": {
+     "name": "First patient in",
+     "due": "2027-03-01",
+     "done": false
+    },
+    "fieldChanges": [
+     {
+      "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+      "recordId": null,
+      "field": "name",
+      "label": "Name",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "First patient in"
+     },
+     {
+      "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+      "recordId": null,
+      "field": "due",
+      "label": "Due",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "2027-03-01"
+     },
+     {
+      "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+      "recordId": null,
+      "field": "done",
+      "label": "Done",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": false
+     }
+    ]
+   },
+   "review": "{\"kind\":\"create_record\",\"typeId\":\"4607949d-f166-4e32-aa58-fe71ac76113a\",\"data\":{\"name\":\"First patient in\",\"due\":\"2027-03-01\",\"done\":false},\"fieldChanges\":[{\"typeId\":\"4607949d-f166-4e32-aa58-fe71ac76113a\",\"recordId\":null,\"field\":\"name\",\"label\":\"Name\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"First patient in\"},{\"typeId\":\"4607949d-f166-4e32-aa58-fe71ac76113a\",\"recordId\":null,\"field\":\"due\",\"label\":\"Due\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"2027-03-01\"},{\"typeId\":\"4607949d-f166-4e32-aa58-fe71ac76113a\",\"recordId\":null,\"field\":\"done\",\"label\":\"Done\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":false}]}"
+  }
+ },
+ {
+  "case": "seed a row for the migration: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/27358d34-a6d3-4750-825f-4ce7a1b39f5a/commit",
+  "input": {
+   "previewId": "27358d34-a6d3-4750-825f-4ce7a1b39f5a",
+   "digest": "7c20a7b98c8dd29967ab52c3bab9bfda8c810cf6c831c10d4bbedff6146e25b6",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "27358d34-a6d3-4750-825f-4ce7a1b39f5a",
+   "objects": [
+    {
+     "id": "03448fd0-ea67-472d-9c57-27f793150aef",
+     "kind": "record",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:18.138Z"
+  }
+ },
+ {
+  "case": "migrate a table: change a field kind with a conversion: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "migrate_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 2,
+    "name": "Study milestones",
+    "fields": [
+     {
+      "ai": true,
+      "key": "name",
+      "kind": "text",
+      "name": "Name",
+      "required": true
+     },
+     {
+      "ai": true,
+      "key": "due",
+      "kind": "date",
+      "name": "Due",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "study",
+      "kind": "relationship",
+      "name": "Study",
+      "multiple": false,
+      "required": false,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c"
+     },
+     {
+      "key": "done_text",
+      "name": "Done (text)",
+      "kind": "text",
+      "ai": true
+     },
+     {
+      "ai": true,
+      "key": "owner",
+      "kind": "person",
+      "name": "Owner",
+      "multiple": false,
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "risk",
+      "kind": "select",
+      "name": "Risk",
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ],
+      "required": false
+     }
+    ],
+    "mappings": {
+     "done_text": {
+      "from": "done",
+      "conversion": "text"
+     }
+    },
+    "reason": "Synthetic migration"
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "be958c2f-ac39-4174-9d0d-e93cc865da14",
+   "digest": "1afabc101a8cad2a345044c49299d86bdcdab0d527c017d1bafb6d12979ae227",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.189Z",
+   "status": "preview",
+   "summary": {
+    "kind": "migrate_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 2,
+    "name": "Study milestones",
+    "fields": [
+     {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "required": true,
+      "ai": true
+     },
+     {
+      "key": "due",
+      "name": "Due",
+      "kind": "date",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "study",
+      "name": "Study",
+      "kind": "relationship",
+      "required": false,
+      "ai": true,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+      "multiple": false
+     },
+     {
+      "key": "done_text",
+      "name": "Done (text)",
+      "kind": "text",
+      "required": false,
+      "ai": true
+     },
+     {
+      "key": "owner",
+      "name": "Owner",
+      "kind": "person",
+      "required": false,
+      "ai": true,
+      "multiple": false
+     },
+     {
+      "key": "risk",
+      "name": "Risk",
+      "kind": "select",
+      "required": false,
+      "ai": true,
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ]
+     }
+    ],
+    "mappings": {
+     "done_text": {
+      "from": "done",
+      "conversion": "text"
+     }
+    },
+    "reason": "Synthetic migration",
+    "beforeFields": [
+     {
+      "ai": true,
+      "key": "name",
+      "kind": "text",
+      "name": "Name",
+      "required": true
+     },
+     {
+      "ai": true,
+      "key": "due",
+      "kind": "date",
+      "name": "Due",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "study",
+      "kind": "relationship",
+      "name": "Study",
+      "multiple": false,
+      "required": false,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c"
+     },
+     {
+      "ai": true,
+      "key": "done",
+      "kind": "boolean",
+      "name": "Done",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "owner",
+      "kind": "person",
+      "name": "Owner",
+      "multiple": false,
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "risk",
+      "kind": "select",
+      "name": "Risk",
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ],
+      "required": false
+     }
+    ],
+    "records": [
+     {
+      "id": "03448fd0-ea67-472d-9c57-27f793150aef",
+      "version": 0,
+      "before": {
+       "due": "2027-03-01",
+       "done": false,
+       "name": "First patient in"
+      },
+      "data": {
+       "name": "First patient in",
+       "due": "2027-03-01",
+       "study": null,
+       "done_text": "false",
+       "owner": null,
+       "risk": null
+      },
+      "state": "draft"
+     }
+    ]
+   },
+   "review": "{\"kind\":\"migrate_type\",\"typeId\":\"4607949d-f166-4e32-aa58-fe71ac76113a\",\"expectedVersion\":2,\"name\":\"Study milestones\",\"fields\":[{\"key\":\"name\",\"name\":\"Name\",\"kind\":\"text\",\"required\":true,\"ai\":true},{\"key\":\"due\",\"name\":\"Due\",\"kind\":\"date\",\"required\":false,\"ai\":true},{\"key\":\"study\",\"name\":\"Study\",\"kind\":\"relationship\",\"required\":false,\"ai\":true,\"targetTypeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"multiple\":false},{\"key\":\"done_text\",\"name\":\"Done (text)\",\"kind\":\"text\",\"required\":false,\"ai\":true},{\"key\":\"owner\",\"name\":\"Owner\",\"kind\":\"person\",\"required\":false,\"ai\":true,\"multiple\":false},{\"key\":\"risk\",\"name\":\"Risk\",\"kind\":\"select\",\"required\":false,\"ai\":true,\"options\":[\"Low\",\"Medium\",\"High\"]}],\"mappings\":{\"done_text\":{\"from\":\"done\",\"conversion\":\"text\"}},\"reason\":\"Synthetic migration\",\"beforeFields\":[{\"ai\":true,\"key\":\"name\",\"kind\":\"text\",\"name\":\"Name\",\"required\":true},{\"ai\":true,\"key\":\"due\",\"kind\":\"date\",\"name\":\"Due\",\"required\":false},{\"ai\":true,\"key\":\"study\",\"kind\":\"relationship\",\"name\":\"Study\",\"multiple\":false,\"required\":false,\"targetTypeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\"},{\"ai\":true,\"key\":\"done\",\"kind\":\"boolean\",\"name\":\"Done\",\"required\":false},{\"ai\":true,\"key\":\"owner\",\"kind\":\"person\",\"name\":\"Owner\",\"multiple\":false,\"required\":false},{\"ai\":true,\"key\":\"risk\",\"kind\":\"select\",\"name\":\"Risk\",\"options\":[\"Low\",\"Medium\",\"High\"],\"required\":false}],\"records\":[{\"id\":\"03448fd0-ea67-472d-9c57-27f793150aef\",\"version\":0,\"before\":{\"due\":\"2027-03-01\",\"done\":false,\"name\":\"First patient in\"},\"data\":{\"name\":\"First patient in\",\"due\":\"2027-03-01\",\"study\":null,\"done_text\":\"false\",\"owner\":null,\"risk\":null},\"state\":\"draft\"}]}"
+  }
+ },
+ {
+  "case": "migrate a table: change a field kind with a conversion: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/be958c2f-ac39-4174-9d0d-e93cc865da14/commit",
+  "input": {
+   "previewId": "be958c2f-ac39-4174-9d0d-e93cc865da14",
+   "digest": "1afabc101a8cad2a345044c49299d86bdcdab0d527c017d1bafb6d12979ae227",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "be958c2f-ac39-4174-9d0d-e93cc865da14",
+   "objects": [
+    {
+     "id": "4607949d-f166-4e32-aa58-fe71ac76113a",
+     "kind": "type",
+     "version": 3
+    },
+    {
+     "id": "03448fd0-ea67-472d-9c57-27f793150aef",
+     "kind": "record",
+     "version": 1
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:18.236Z"
+  }
+ },
+ {
+  "case": "migrate a table, unknown source field",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "migrate_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 3,
+    "name": "Study milestones",
+    "fields": [
+     {
+      "ai": true,
+      "key": "name",
+      "kind": "text",
+      "name": "Name",
+      "required": true
+     },
+     {
+      "ai": true,
+      "key": "due",
+      "kind": "date",
+      "name": "Due",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "study",
+      "kind": "relationship",
+      "name": "Study",
+      "multiple": false,
+      "required": false,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c"
+     },
+     {
+      "ai": true,
+      "key": "done_text",
+      "kind": "text",
+      "name": "Done (text)",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "owner",
+      "kind": "person",
+      "name": "Owner",
+      "multiple": false,
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "risk",
+      "kind": "select",
+      "name": "Risk",
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ],
+      "required": false
+     }
+    ],
+    "mappings": {
+     "name": {
+      "from": "missing",
+      "conversion": "copy"
+     }
+    },
+    "reason": "Synthetic migration"
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_mapping",
+   "message": "Choose current source fields and editable destination fields"
+  }
+ },
+ {
+  "case": "migrate a table, no reason",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "migrate_type",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 3,
+    "name": "Study milestones",
+    "fields": [
+     {
+      "ai": true,
+      "key": "name",
+      "kind": "text",
+      "name": "Name",
+      "required": true
+     },
+     {
+      "ai": true,
+      "key": "due",
+      "kind": "date",
+      "name": "Due",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "study",
+      "kind": "relationship",
+      "name": "Study",
+      "multiple": false,
+      "required": false,
+      "targetTypeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c"
+     },
+     {
+      "ai": true,
+      "key": "done_text",
+      "kind": "text",
+      "name": "Done (text)",
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "owner",
+      "kind": "person",
+      "name": "Owner",
+      "multiple": false,
+      "required": false
+     },
+     {
+      "ai": true,
+      "key": "risk",
+      "kind": "select",
+      "name": "Risk",
+      "options": [
+       "Low",
+       "Medium",
+       "High"
+      ],
+      "required": false
+     }
+    ],
+    "mappings": {}
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "reason: Invalid input: expected string, received undefined"
+  }
+ },
+ {
+  "case": "restore an archived field, nothing archived",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "restore_archived_schema",
+    "typeId": "4607949d-f166-4e32-aa58-fe71ac76113a",
+    "expectedVersion": 3,
+    "fields": [
+     "cost"
+    ]
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "not_archived",
+   "message": "Nothing archived to restore"
+  }
+ },
+ {
+  "case": "create a view: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_view",
+    "name": "Phase 2 by budget",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "viewKind": "table",
+    "config": {
+     "columns": [
+      "title",
+      "phase",
+      "budget"
+     ],
+     "sort": {
+      "field": "budget",
+      "direction": "desc"
+     },
+     "filters": [
+      {
+       "field": "phase",
+       "operator": "equals",
+       "value": "Phase 2"
+      }
+     ]
+    }
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "383024c4-fa8c-4ba1-acf9-508c79516943",
+   "digest": "7392726b5af2c4849f088bb9d179ac17e6e274dbadad2f23290ffe84d26cdffc",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.313Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_view",
+    "name": "Phase 2 by budget",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "viewKind": "table",
+    "config": {
+     "columns": [
+      "title",
+      "phase",
+      "budget"
+     ],
+     "sort": {
+      "field": "budget",
+      "direction": "desc"
+     },
+     "filters": [
+      {
+       "field": "phase",
+       "operator": "equals",
+       "value": "Phase 2"
+      }
+     ]
+    }
+   },
+   "review": "{\"kind\":\"create_view\",\"name\":\"Phase 2 by budget\",\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"viewKind\":\"table\",\"config\":{\"columns\":[\"title\",\"phase\",\"budget\"],\"sort\":{\"field\":\"budget\",\"direction\":\"desc\"},\"filters\":[{\"field\":\"phase\",\"operator\":\"equals\",\"value\":\"Phase 2\"}]}}"
+  }
+ },
+ {
+  "case": "create a view: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/383024c4-fa8c-4ba1-acf9-508c79516943/commit",
+  "input": {
+   "previewId": "383024c4-fa8c-4ba1-acf9-508c79516943",
+   "digest": "7392726b5af2c4849f088bb9d179ac17e6e274dbadad2f23290ffe84d26cdffc",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "383024c4-fa8c-4ba1-acf9-508c79516943",
+   "objects": [
+    {
+     "id": "1401304c-948f-4955-b0f1-14f8913bf8e3",
+     "kind": "view",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:18.329Z"
+  }
+ },
+ {
+  "case": "update a view: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "update_view",
+    "viewId": "1401304c-948f-4955-b0f1-14f8913bf8e3",
+    "expectedVersion": 0,
+    "name": "Phase 2 calendar",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "viewKind": "calendar",
+    "config": {
+     "columns": [
+      "title",
+      "phase",
+      "budget"
+     ],
+     "sort": {
+      "field": "budget",
+      "direction": "desc"
+     },
+     "filters": [
+      {
+       "field": "phase",
+       "operator": "equals",
+       "value": "Phase 2"
+      }
+     ],
+     "dateField": "start_date"
+    }
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "754fdff3-54ff-4fb8-9c35-109961698fa1",
+   "digest": "8dd58538805cb1bb8d0ad7143eed8c089d5daf0eeb90e00d6876f8eff48b8ff3",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.351Z",
+   "status": "preview",
+   "summary": {
+    "kind": "update_view",
+    "viewId": "1401304c-948f-4955-b0f1-14f8913bf8e3",
+    "expectedVersion": 0,
+    "name": "Phase 2 calendar",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "viewKind": "calendar",
+    "config": {
+     "columns": [
+      "title",
+      "phase",
+      "budget"
+     ],
+     "dateField": "start_date",
+     "sort": {
+      "field": "budget",
+      "direction": "desc"
+     },
+     "filters": [
+      {
+       "field": "phase",
+       "operator": "equals",
+       "value": "Phase 2"
+      }
+     ]
+    }
+   },
+   "review": "{\"kind\":\"update_view\",\"viewId\":\"1401304c-948f-4955-b0f1-14f8913bf8e3\",\"expectedVersion\":0,\"name\":\"Phase 2 calendar\",\"typeId\":\"f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c\",\"viewKind\":\"calendar\",\"config\":{\"columns\":[\"title\",\"phase\",\"budget\"],\"dateField\":\"start_date\",\"sort\":{\"field\":\"budget\",\"direction\":\"desc\"},\"filters\":[{\"field\":\"phase\",\"operator\":\"equals\",\"value\":\"Phase 2\"}]}}"
+  }
+ },
+ {
+  "case": "update a view: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/754fdff3-54ff-4fb8-9c35-109961698fa1/commit",
+  "input": {
+   "previewId": "754fdff3-54ff-4fb8-9c35-109961698fa1",
+   "digest": "8dd58538805cb1bb8d0ad7143eed8c089d5daf0eeb90e00d6876f8eff48b8ff3",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "754fdff3-54ff-4fb8-9c35-109961698fa1",
+   "objects": [
+    {
+     "id": "1401304c-948f-4955-b0f1-14f8913bf8e3",
+     "kind": "view",
+     "version": 1
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:18.372Z"
+  }
+ },
+ {
+  "case": "create a view, unknown column",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_view",
+    "name": "Broken view",
+    "typeId": "f9a802d7-78b0-4e85-bc44-2a6cfae6cf2c",
+    "viewKind": "table",
+    "config": {
+     "columns": [
+      "missing"
+     ],
+     "filters": []
+    }
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_field",
+   "message": "View contains unavailable fields"
+  }
+ },
+ {
+  "case": "document controls: folder, reviewer, expiry and linked record: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "document_controls",
+    "documentId": "77fc21e1-f3ab-49b2-b863-cb22d9c19f52",
+    "expectedVersion": -1,
+    "linkedRecordId": "2ab8af41-5036-4f5f-8364-90c693dd0e10",
+    "reviewerId": "ce176d0d-cbbe-4d28-a69b-21ffc76228a9",
+    "expiresOn": "2028-01-01",
+    "folder": "Protocols"
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "238d6fa9-7b1d-417a-8043-caa8c5cebbed",
+   "digest": "afec55e89e4bb8a5f642e8aa2de4d6f80a86fdaa8378da966f4a421f2d14366e",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.409Z",
+   "status": "preview",
+   "summary": {
+    "kind": "document_controls",
+    "documentId": "77fc21e1-f3ab-49b2-b863-cb22d9c19f52",
+    "expectedVersion": -1,
+    "linkedRecordId": "2ab8af41-5036-4f5f-8364-90c693dd0e10",
+    "reviewerId": "ce176d0d-cbbe-4d28-a69b-21ffc76228a9",
+    "expiresOn": "2028-01-01",
+    "folder": "Protocols"
+   },
+   "review": "{\"kind\":\"document_controls\",\"documentId\":\"77fc21e1-f3ab-49b2-b863-cb22d9c19f52\",\"expectedVersion\":-1,\"linkedRecordId\":\"2ab8af41-5036-4f5f-8364-90c693dd0e10\",\"reviewerId\":\"ce176d0d-cbbe-4d28-a69b-21ffc76228a9\",\"expiresOn\":\"2028-01-01\",\"folder\":\"Protocols\"}"
+  }
+ },
+ {
+  "case": "document controls: folder, reviewer, expiry and linked record: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/238d6fa9-7b1d-417a-8043-caa8c5cebbed/commit",
+  "input": {
+   "previewId": "238d6fa9-7b1d-417a-8043-caa8c5cebbed",
+   "digest": "afec55e89e4bb8a5f642e8aa2de4d6f80a86fdaa8378da966f4a421f2d14366e",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "238d6fa9-7b1d-417a-8043-caa8c5cebbed",
+   "objects": [
+    {
+     "id": "77fc21e1-f3ab-49b2-b863-cb22d9c19f52",
+     "kind": "document_controls",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:18.436Z"
+  }
+ },
+ {
+  "case": "document controls, unknown document",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "document_controls",
+    "documentId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+    "expectedVersion": -1,
+    "linkedRecordId": null,
+    "reviewerId": null,
+    "expiresOn": null,
+    "folder": ""
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Document not found"
+  }
+ },
+ {
+  "case": "prepare, to be discarded",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "create_record",
+    "typeId": "401039a7-20dd-49d9-9145-09460ae14be4",
+    "data": {
+     "name": "Never Saved"
+    }
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "756c5069-9050-4da8-854e-a073cd85b338",
+   "digest": "481868ee454935c05fef48b44c3a6b842c407e2c380663790d19d4f6c2296848",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.474Z",
+   "status": "preview",
+   "summary": {
+    "kind": "create_record",
+    "typeId": "401039a7-20dd-49d9-9145-09460ae14be4",
+    "data": {
+     "name": "Never Saved"
+    },
+    "fieldChanges": [
+     {
+      "typeId": "401039a7-20dd-49d9-9145-09460ae14be4",
+      "recordId": null,
+      "field": "name",
+      "label": "Name",
+      "derived": false,
+      "beforePresent": false,
+      "before": null,
+      "afterPresent": true,
+      "after": "Never Saved"
+     }
+    ]
+   },
+   "review": "{\"kind\":\"create_record\",\"typeId\":\"401039a7-20dd-49d9-9145-09460ae14be4\",\"data\":{\"name\":\"Never Saved\"},\"fieldChanges\":[{\"typeId\":\"401039a7-20dd-49d9-9145-09460ae14be4\",\"recordId\":null,\"field\":\"name\",\"label\":\"Name\",\"derived\":false,\"beforePresent\":false,\"before\":null,\"afterPresent\":true,\"after\":\"Never Saved\"}]}"
+  }
+ },
+ {
+  "case": "commit, wrong digest",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/756c5069-9050-4da8-854e-a073cd85b338/commit",
+  "input": {
+   "previewId": "756c5069-9050-4da8-854e-a073cd85b338",
+   "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "preview_mismatch",
+   "message": "Preview changed; review it again"
+  }
+ },
+ {
+  "case": "commit, malformed digest",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/756c5069-9050-4da8-854e-a073cd85b338/commit",
+  "input": {
+   "previewId": "756c5069-9050-4da8-854e-a073cd85b338",
+   "digest": "abc",
+   "confirmed": true
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "digest: Too small: expected string to have exactly 64 characters"
+  }
+ },
+ {
+  "case": "commit, without confirmation",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/756c5069-9050-4da8-854e-a073cd85b338/commit",
+  "input": {
+   "previewId": "756c5069-9050-4da8-854e-a073cd85b338",
+   "digest": "481868ee454935c05fef48b44c3a6b842c407e2c380663790d19d4f6c2296848",
+   "confirmed": false
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "confirmed: Invalid input: expected true"
+  }
+ },
+ {
+  "case": "commit, by someone else",
+  "op": "commit_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/previews/756c5069-9050-4da8-854e-a073cd85b338/commit",
+  "input": {
+   "previewId": "756c5069-9050-4da8-854e-a073cd85b338",
+   "digest": "481868ee454935c05fef48b44c3a6b842c407e2c380663790d19d4f6c2296848",
+   "confirmed": true
+  },
+  "status": 410,
+  "response": {
+   "error": "preview_expired",
+   "message": "Preview expired; prepare it again"
+  }
+ },
+ {
+  "case": "discard, by someone else",
+  "op": "discard_preview",
+  "actor": "member",
+  "method": "DELETE",
+  "path": "/api/previews/756c5069-9050-4da8-854e-a073cd85b338",
+  "input": {
+   "previewId": "756c5069-9050-4da8-854e-a073cd85b338"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Preview not found"
+  }
+ },
+ {
+  "case": "discard",
+  "op": "discard_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/previews/756c5069-9050-4da8-854e-a073cd85b338",
+  "input": {
+   "previewId": "756c5069-9050-4da8-854e-a073cd85b338"
+  },
+  "status": 200,
+  "response": {
+   "status": "discarded"
+  }
+ },
+ {
+  "case": "discard a second time",
+  "op": "discard_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/previews/756c5069-9050-4da8-854e-a073cd85b338",
+  "input": {
+   "previewId": "756c5069-9050-4da8-854e-a073cd85b338"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Preview not found"
+  }
+ },
+ {
+  "case": "commit a discarded preview",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/756c5069-9050-4da8-854e-a073cd85b338/commit",
+  "input": {
+   "previewId": "756c5069-9050-4da8-854e-a073cd85b338",
+   "digest": "481868ee454935c05fef48b44c3a6b842c407e2c380663790d19d4f6c2296848",
+   "confirmed": true
+  },
+  "status": 410,
+  "response": {
+   "error": "preview_expired",
+   "message": "Preview expired; prepare it again"
+  }
+ },
+ {
+  "case": "commit a second time",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/14cbae24-3fe8-4bf5-8840-7953cf22fd43/commit",
+  "input": {
+   "previewId": "14cbae24-3fe8-4bf5-8840-7953cf22fd43",
+   "digest": "e41aa876b8a5b0725cb3d85a25086245d05c0fc8a367be5068fcb4352a24973a",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "objects": [
+    {
+     "id": "2d01b553-feb5-4d01-9e74-b91824d663c4",
+     "kind": "record",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T19:26:16.943Z",
+   "previewId": "14cbae24-3fe8-4bf5-8840-7953cf22fd43"
+  }
+ },
+ {
+  "case": "commit, unknown preview",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/commit",
+  "input": {
+   "previewId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+   "confirmed": true
+  },
+  "status": 410,
+  "response": {
+   "error": "preview_expired",
+   "message": "Preview expired; prepare it again"
+  }
+ },
+ {
+  "case": "discard, unknown preview",
+  "op": "discard_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/previews/8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+  "input": {
+   "previewId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Preview not found"
+  }
+ },
+ {
+  "case": "legacy kind: set_workspace_policy",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "set_workspace_policy",
+    "expectedVersion": 0,
+    "archived": false,
+    "legalHold": true,
+    "retentionUntil": "2030-01-01",
+    "reason": "Synthetic retention rule"
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "aaeed3df-27f1-41b7-9560-940720b9f5b5",
+   "digest": "814a2059201136447546e2d8a6abc5ffa5710d7e97735b33ef4db66c32826184",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.535Z",
+   "status": "preview",
+   "summary": {
+    "kind": "set_workspace_policy",
+    "expectedVersion": 0,
+    "archived": false,
+    "legalHold": true,
+    "retentionUntil": "2030-01-01",
+    "reason": "Synthetic retention rule"
+   },
+   "review": "{\"kind\":\"set_workspace_policy\",\"expectedVersion\":0,\"archived\":false,\"legalHold\":true,\"retentionUntil\":\"2030-01-01\",\"reason\":\"Synthetic retention rule\"}"
+  }
+ },
+ {
+  "case": "legacy kind: set_workspace_policy, discarded",
+  "op": "discard_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/previews/aaeed3df-27f1-41b7-9560-940720b9f5b5",
+  "input": {
+   "previewId": "aaeed3df-27f1-41b7-9560-940720b9f5b5"
+  },
+  "status": 200,
+  "response": {
+   "status": "discarded"
+  }
+ },
+ {
+  "case": "legacy kind: request_review",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "request_review",
+    "recordId": "e88fc771-2e0f-4039-9ec4-5cd4bc08e457",
+    "expectedVersion": 0,
+    "reviewerId": "ce176d0d-cbbe-4d28-a69b-21ffc76228a9",
+    "note": "Synthetic review request",
+    "dueOn": "2027-01-31"
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "3c969e46-5b4d-48cf-acbc-e0d055f6f652",
+   "digest": "fb6b6cee820272001f90d8933989d26b8c8e7d7fb41dfeae1018cdf3ee29d2e4",
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "expiresAt": "2026-12-19T19:26:18.560Z",
+   "status": "preview",
+   "summary": {
+    "kind": "request_review",
+    "recordId": "e88fc771-2e0f-4039-9ec4-5cd4bc08e457",
+    "expectedVersion": 0,
+    "reviewerId": "ce176d0d-cbbe-4d28-a69b-21ffc76228a9",
+    "note": "Synthetic review request",
+    "dueOn": "2027-01-31",
+    "reviewerName": "Olivia Owner",
+    "record": {
+     "name": "Contact Person 2",
+     "email": "contact2@example.invalid",
+     "notes": "Prefers email",
+     "company": "095aa1c0-7587-4438-ba05-d7bce70045aa",
+     "account_owner": "969afa3e-6b83-43db-a383-a6dec091f4b3"
+    },
+    "resultingVersion": 1
+   },
+   "review": "{\"kind\":\"request_review\",\"recordId\":\"e88fc771-2e0f-4039-9ec4-5cd4bc08e457\",\"expectedVersion\":0,\"reviewerId\":\"ce176d0d-cbbe-4d28-a69b-21ffc76228a9\",\"note\":\"Synthetic review request\",\"dueOn\":\"2027-01-31\",\"reviewerName\":\"Olivia Owner\",\"record\":{\"name\":\"Contact Person 2\",\"email\":\"contact2@example.invalid\",\"notes\":\"Prefers email\",\"company\":\"095aa1c0-7587-4438-ba05-d7bce70045aa\",\"account_owner\":\"969afa3e-6b83-43db-a383-a6dec091f4b3\"},\"resultingVersion\":1}"
+  }
+ },
+ {
+  "case": "legacy kind: request_review, discarded",
+  "op": "discard_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/previews/3c969e46-5b4d-48cf-acbc-e0d055f6f652",
+  "input": {
+   "previewId": "3c969e46-5b4d-48cf-acbc-e0d055f6f652"
+  },
+  "status": 200,
+  "response": {
+   "status": "discarded"
+  }
+ },
+ {
+  "case": "legacy kind: install_template",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "install_template",
+    "template": "unknown-template"
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "template_unknown",
+   "message": "Template not found"
+  }
+ },
+ {
+  "case": "legacy kind: adopt_template",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "adopt_template",
+    "template": "unknown-template",
+    "mapping": {}
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "template_unknown",
+   "message": "Template not found"
+  }
+ },
+ {
+  "case": "legacy kind: upgrade_template",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/8c756c94-2dd2-49eb-998e-eea3af6ea4c4/previews",
+  "input": {
+   "workspaceId": "8c756c94-2dd2-49eb-998e-eea3af6ea4c4",
+   "operation": {
+    "kind": "upgrade_template",
+    "template": "unknown-template",
+    "expectedVersion": 0
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "expectedVersion: Too small: expected number to be >=1"
+  }
+ }
+]

@@ -1,0 +1,2750 @@
+[
+ {
+  "case": "create a project: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": "Regulatory",
+    "description": "Synthetic submissions"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "69df1f14-5657-4a38-a1ae-cad3cbdd4190",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": "Regulatory",
+    "description": "Synthetic submissions",
+    "parentId": null
+   },
+   "fieldChanges": [],
+   "digest": "0de3506b5afbae2610f1fc2cdfd21b06bb744ca7b1df55a51cff14c3200ba741"
+  }
+ },
+ {
+  "case": "create a project: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/69df1f14-5657-4a38-a1ae-cad3cbdd4190/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "69df1f14-5657-4a38-a1ae-cad3cbdd4190",
+   "digest": "0de3506b5afbae2610f1fc2cdfd21b06bb744ca7b1df55a51cff14c3200ba741",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+   "version": 0
+  }
+ },
+ {
+  "case": "create a project, name missing",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": " "
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "name: Too small: expected string to have >=1 characters"
+  }
+ },
+ {
+  "case": "create a project (member)",
+  "op": "prepare_workspace_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": "Member project"
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "workspace_scope",
+   "message": "Workspace organization currently requires full workspace access"
+  }
+ },
+ {
+  "case": "create a project, no access to the organization",
+  "op": "prepare_workspace_change",
+  "actor": "outsider",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": "Outsider project"
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "create a project with initial access: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": "Restricted project",
+    "description": "",
+    "initialAccess": {
+     "expectedVersion": 5,
+     "rules": [
+      {
+       "subject": "15498b18-8201-4c0d-a7c6-754a8e4efa40",
+       "read": true,
+       "write": false
+      },
+      {
+       "subject": "claude",
+       "read": false,
+       "write": false
+      }
+     ]
+    }
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "99c559e2-9d3e-4b05-a661-51d7b9fc64e3",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": "Restricted project",
+    "description": "",
+    "parentId": null,
+    "initialAccess": {
+     "expectedVersion": 5,
+     "rules": [
+      {
+       "subject": "15498b18-8201-4c0d-a7c6-754a8e4efa40",
+       "read": true,
+       "write": false
+      },
+      {
+       "subject": "claude",
+       "read": false,
+       "write": false
+      }
+     ]
+    }
+   },
+   "fieldChanges": [],
+   "digest": "1ab6eec32bcc366b878000b0199425abdc754358c46bcf2f3895a14876950ac2"
+  }
+ },
+ {
+  "case": "create a project with initial access: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/99c559e2-9d3e-4b05-a661-51d7b9fc64e3/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "99c559e2-9d3e-4b05-a661-51d7b9fc64e3",
+   "digest": "1ab6eec32bcc366b878000b0199425abdc754358c46bcf2f3895a14876950ac2",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "a8d9cbc1-371a-43d3-835c-db3d6da825f9",
+   "version": 0
+  }
+ },
+ {
+  "case": "rename a project: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "rename_node",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 0,
+    "name": "Regulatory affairs",
+    "description": "Synthetic submissions and approvals"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "d63b9c81-05b2-45aa-8dad-e9d680285d1e",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "rename_node",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 0,
+    "name": "Regulatory affairs",
+    "description": "Synthetic submissions and approvals"
+   },
+   "fieldChanges": [],
+   "digest": "134bc7985c531b1a075f54736228c6069f208d6d931c9f52e7d0138183465088"
+  }
+ },
+ {
+  "case": "rename a project: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/d63b9c81-05b2-45aa-8dad-e9d680285d1e/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "d63b9c81-05b2-45aa-8dad-e9d680285d1e",
+   "digest": "134bc7985c531b1a075f54736228c6069f208d6d931c9f52e7d0138183465088",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+   "version": 1
+  }
+ },
+ {
+  "case": "rename a project, stale version",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "rename_node",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 0,
+    "name": "Regulatory again"
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Project changed"
+  }
+ },
+ {
+  "case": "rename a project, unknown project",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "rename_node",
+    "nodeId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+    "expectedVersion": 0,
+    "name": "Nothing"
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Project not found"
+  }
+ },
+ {
+  "case": "project access: only some people, no assistants: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "set_project_access",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 1,
+    "allowedUsers": [
+     "3bcdf8f6-d115-444f-ad60-8b76bb5973d8"
+    ],
+    "ai": false
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "4dd9b059-0c6b-4bbb-8c6e-315e1b7e2009",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "set_project_access",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 1,
+    "allowedUsers": [
+     "3bcdf8f6-d115-444f-ad60-8b76bb5973d8"
+    ],
+    "ai": false
+   },
+   "fieldChanges": [],
+   "digest": "67eb7e179fd0f0bbb7ba456b2bebb3e2208cb49e5eac9a9855efb2dbd8ef6c23"
+  }
+ },
+ {
+  "case": "project access: only some people, no assistants: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/4dd9b059-0c6b-4bbb-8c6e-315e1b7e2009/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "4dd9b059-0c6b-4bbb-8c6e-315e1b7e2009",
+   "digest": "67eb7e179fd0f0bbb7ba456b2bebb3e2208cb49e5eac9a9855efb2dbd8ef6c23",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+   "version": 2
+  }
+ },
+ {
+  "case": "project access: everyone again: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "set_project_access",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 2,
+    "allowedUsers": null,
+    "ai": true
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "a454e75f-24c5-4155-8268-4ca3b5fd094f",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "set_project_access",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 2,
+    "allowedUsers": null,
+    "ai": true
+   },
+   "fieldChanges": [],
+   "digest": "267e3200b509cd652e3ece9c21010ffe89841e54a9be9c7e77655db44d901965"
+  }
+ },
+ {
+  "case": "project access: everyone again: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/a454e75f-24c5-4155-8268-4ca3b5fd094f/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "a454e75f-24c5-4155-8268-4ca3b5fd094f",
+   "digest": "267e3200b509cd652e3ece9c21010ffe89841e54a9be9c7e77655db44d901965",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+   "version": 3
+  }
+ },
+ {
+  "case": "project access (member, not allowed)",
+  "op": "prepare_workspace_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "set_project_access",
+    "nodeId": "91a4385b-efec-4209-a947-e8c0f3675ea1",
+    "expectedVersion": 0,
+    "allowedUsers": null,
+    "ai": true
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "workspace_scope",
+   "message": "Workspace organization currently requires full workspace access"
+  }
+ },
+ {
+  "case": "archive a project: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "archive_node",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 3,
+    "archived": true,
+    "reason": "Synthetic clean-up"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "877caef6-d8ce-4d79-b2a4-c44cd26a0427",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "archive_node",
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "expectedVersion": 3,
+    "archived": true,
+    "reason": "Synthetic clean-up"
+   },
+   "fieldChanges": [],
+   "projectArchive": {
+    "nodeId": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+    "name": "Regulatory affairs",
+    "archived": true,
+    "nodes": [
+     {
+      "id": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+      "name": "Regulatory affairs",
+      "kind": "project",
+      "version": 3,
+      "archived": false
+     }
+    ],
+    "components": [],
+    "scopes": [],
+    "schedules": [],
+    "consequence": "Retain all source and shared data. Revoke task scopes, clear component function bindings, pause attached schedules. Independently invoked workspace functions are unchanged."
+   },
+   "digest": "4d510d30ba92fdd429e7f428c40e48b7c68414f05198dd30e8cc763c80cf1428"
+  }
+ },
+ {
+  "case": "archive a project: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/877caef6-d8ce-4d79-b2a4-c44cd26a0427/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "877caef6-d8ce-4d79-b2a4-c44cd26a0427",
+   "digest": "4d510d30ba92fdd429e7f428c40e48b7c68414f05198dd30e8cc763c80cf1428",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+   "version": 4
+  }
+ },
+ {
+  "case": "archive a project, no reason",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "archive_node",
+    "nodeId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "expectedVersion": 0,
+    "archived": true
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "reason: Invalid input: expected string, received undefined"
+  }
+ },
+ {
+  "case": "save a new app, to be confirmed without the popup",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": null,
+    "content": {
+     "name": "No popup",
+     "format": "frontend-js",
+     "sourceAccess": "bindings",
+     "source": "return {html:'<h1>No popup</h1>',state:{route:input.route??null}};",
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "d196648d-41e7-4dc4-b074-13d012f2fb19",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "changeClass": "new",
+   "body": {
+    "kind": "save_component",
+    "projectId": "91a4385b-efec-4209-a947-e8c0f3675ea1",
+    "content": {
+     "name": "No popup",
+     "sourceAccess": "bindings",
+     "format": "frontend-js",
+     "source": "return {html:'<h1>No popup</h1>',state:{route:input.route??null}};",
+     "assets": [],
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name"
+       ]
+      }
+     ],
+     "execution": []
+    }
+   },
+   "fieldChanges": [],
+   "digest": "d5bf09749c92efbb11316d94d879da96b5b799b8e4e72bd644a81db799a60086"
+  }
+ },
+ {
+  "case": "save a new app without the installation popup",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/d196648d-41e7-4dc4-b074-13d012f2fb19/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "d196648d-41e7-4dc4-b074-13d012f2fb19",
+   "digest": "d5bf09749c92efbb11316d94d879da96b5b799b8e4e72bd644a81db799a60086",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "installation_required",
+   "message": "{\"message\":\"Review the installation (project, team access, table connections) before saving this new app.\",\"step\":{\"app\":{\"name\":\"No popup\",\"purpose\":null},\"project\":{\"choice\":\"91a4385b-efec-4209-a947-e8c0f3675ea1\",\"options\":[{\"id\":\"91a4385b-efec-4209-a947-e8c0f3675ea1\",\"name\":\"Oncology programme\"},{\"id\":\"e0e251c1-8639-4eb6-b478-3982a9f8f2e7\",\"name\":\"Operations\"},{\"id\":\"a8d9cbc1-371a-43d3-835c-db3d6da825f9\",\"name\":\"Restricted project\"}]},\"team\":{\"choice\":\"editor\",\"options\":[\"editor\",\"viewer\",\"none\"]},\"tables\":[{\"typeId\":\"7769929d-611c-4b97-8e0e-e02d82d31b1a\",\"name\":\"Contacts\",\"source\":\"Created for this app\",\"apps\":[],\"own\":true,\"intended\":\"write\",\"fields\":1,\"status\":\"available\",\"options\":[\"write\",\"new\"],\"choice\":\"write\"}],\"automations\":[],\"automationNote\":null,\"digest\":\"65ed8585e7c336338d497d791df71166e8591ed5c9b297b6e45b8049c0bf3e8a\"}}"
+  }
+ },
+ {
+  "case": "discard the app that was not installed",
+  "op": "discard_workspace_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/d196648d-41e7-4dc4-b074-13d012f2fb19",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "d196648d-41e7-4dc4-b074-13d012f2fb19"
+  },
+  "status": 200,
+  "response": {
+   "discarded": true
+  }
+ },
+ {
+  "case": "save a new app: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "content": {
+     "name": "Contact board",
+     "format": "frontend-js",
+     "sourceAccess": "bindings",
+     "source": "return {html:'<h1>Contact board</h1>',state:{route:input.route??null}};",
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name",
+        "email",
+        "notes"
+       ]
+      },
+      {
+       "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+       "fields": [
+        "title",
+        "tag",
+        "extra"
+       ]
+      },
+      {
+       "typeId": "17e42ebe-18b0-4978-b5e5-cd67e3b5722b",
+       "fields": [
+        "label"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "a314ef7d-499a-42e8-b9c0-db51c3b3fd13",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "changeClass": "new",
+   "body": {
+    "kind": "save_component",
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "content": {
+     "name": "Contact board",
+     "sourceAccess": "bindings",
+     "format": "frontend-js",
+     "source": "return {html:'<h1>Contact board</h1>',state:{route:input.route??null}};",
+     "assets": [],
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name",
+        "email",
+        "notes"
+       ]
+      },
+      {
+       "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+       "fields": [
+        "title",
+        "tag",
+        "extra"
+       ]
+      },
+      {
+       "typeId": "17e42ebe-18b0-4978-b5e5-cd67e3b5722b",
+       "fields": [
+        "label"
+       ]
+      }
+     ],
+     "execution": []
+    }
+   },
+   "fieldChanges": [],
+   "digest": "b0ea39fc45e09cb10ea3bfe3c74893364073c4d2c00959dff7d06634cf8cb137"
+  }
+ },
+ {
+  "case": "save a new app: installation popup",
+  "op": "read_app_installation",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/a314ef7d-499a-42e8-b9c0-db51c3b3fd13/installation",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "a314ef7d-499a-42e8-b9c0-db51c3b3fd13"
+  },
+  "status": 200,
+  "response": {
+   "previewId": "a314ef7d-499a-42e8-b9c0-db51c3b3fd13",
+   "previewDigest": "b0ea39fc45e09cb10ea3bfe3c74893364073c4d2c00959dff7d06634cf8cb137",
+   "app": {
+    "name": "Contact board",
+    "purpose": null
+   },
+   "project": {
+    "choice": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "options": [
+     {
+      "id": "91a4385b-efec-4209-a947-e8c0f3675ea1",
+      "name": "Oncology programme"
+     },
+     {
+      "id": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+      "name": "Operations"
+     },
+     {
+      "id": "a8d9cbc1-371a-43d3-835c-db3d6da825f9",
+      "name": "Restricted project"
+     }
+    ]
+   },
+   "team": {
+    "choice": "editor",
+    "options": [
+     "editor",
+     "viewer",
+     "none"
+    ]
+   },
+   "tables": [
+    {
+     "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+     "name": "Contacts",
+     "source": "Created for this app",
+     "apps": [],
+     "own": true,
+     "intended": "write",
+     "fields": 3,
+     "status": "available",
+     "options": [
+      "write",
+      "new"
+     ],
+     "choice": "write"
+    },
+    {
+     "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+     "name": "Board notes",
+     "source": "Created for this app",
+     "apps": [],
+     "own": true,
+     "intended": "write",
+     "fields": 3,
+     "status": "available",
+     "options": [
+      "write",
+      "new"
+     ],
+     "choice": "write"
+    },
+    {
+     "typeId": "17e42ebe-18b0-4978-b5e5-cd67e3b5722b",
+     "name": "Scratch list",
+     "source": "Created for this app",
+     "apps": [],
+     "own": true,
+     "intended": "write",
+     "fields": 1,
+     "status": "available",
+     "options": [
+      "write",
+      "new"
+     ],
+     "choice": "write"
+    }
+   ],
+   "automations": [],
+   "automationNote": null,
+   "digest": "fc280ef3d3c75706c579901810785f05159d8c7405267b1f0c88e40dc2fe981d"
+  }
+ },
+ {
+  "case": "save a new app: approve",
+  "op": "approve_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/a314ef7d-499a-42e8-b9c0-db51c3b3fd13/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "a314ef7d-499a-42e8-b9c0-db51c3b3fd13",
+   "digest": "b0ea39fc45e09cb10ea3bfe3c74893364073c4d2c00959dff7d06634cf8cb137",
+   "confirmed": true,
+   "installation": {
+    "stepDigest": "fc280ef3d3c75706c579901810785f05159d8c7405267b1f0c88e40dc2fe981d",
+    "teamDefault": "editor",
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7"
+   }
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+   "version": 0
+  }
+ },
+ {
+  "case": "save a revision of the app (two empty fields are no longer used): prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "componentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+    "expectedVersion": 0,
+    "content": {
+     "name": "Contact board",
+     "format": "frontend-js",
+     "sourceAccess": "bindings",
+     "source": "return {html:'<h1>Contact board</h1>',state:{route:input.route??null}};",
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name",
+        "email",
+        "notes"
+       ]
+      },
+      {
+       "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+       "fields": [
+        "title"
+       ]
+      },
+      {
+       "typeId": "17e42ebe-18b0-4978-b5e5-cd67e3b5722b",
+       "fields": [
+        "label"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "59b98b8d-53d0-4837-93ab-92018343ef47",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "changeClass": "revision",
+   "appReview": {
+    "title": "Update Contact board",
+    "changes": [
+     "Remove app access to: tag, extra."
+    ],
+    "note": "Saving applies these changes to the existing app. Automation setup is saved separately."
+   },
+   "body": {
+    "kind": "save_component",
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "componentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+    "expectedVersion": 0,
+    "content": {
+     "name": "Contact board",
+     "sourceAccess": "bindings",
+     "format": "frontend-js",
+     "source": "return {html:'<h1>Contact board</h1>',state:{route:input.route??null}};",
+     "assets": [],
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name",
+        "email",
+        "notes"
+       ]
+      },
+      {
+       "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+       "fields": [
+        "title"
+       ]
+      },
+      {
+       "typeId": "17e42ebe-18b0-4978-b5e5-cd67e3b5722b",
+       "fields": [
+        "label"
+       ]
+      }
+     ],
+     "execution": []
+    }
+   },
+   "fieldChanges": [],
+   "digest": "8e5d1c85f8e3751c633b08027c66517dcc4169654ec5f2bafbef25291b7f8f8f"
+  }
+ },
+ {
+  "case": "save a revision of the app (two empty fields are no longer used): confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/59b98b8d-53d0-4837-93ab-92018343ef47/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "59b98b8d-53d0-4837-93ab-92018343ef47",
+   "digest": "8e5d1c85f8e3751c633b08027c66517dcc4169654ec5f2bafbef25291b7f8f8f",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+   "version": 1
+  }
+ },
+ {
+  "case": "save a revision, stale version: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "componentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+    "expectedVersion": 0,
+    "content": {
+     "name": "Contact board",
+     "format": "frontend-js",
+     "sourceAccess": "bindings",
+     "source": "return {html:'<h1>Contact board</h1>',state:{route:input.route??null}};",
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name"
+       ]
+      },
+      {
+       "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+       "fields": [
+        "title"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Component changed"
+  }
+ },
+ {
+  "case": "save an app, field that does not exist",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": null,
+    "content": {
+     "name": "Broken board",
+     "format": "frontend-js",
+     "sourceAccess": "bindings",
+     "source": "return {html:'<h1>Broken board</h1>',state:{route:input.route??null}};",
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "missing"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "component_binding",
+   "message": "Component references unavailable fields"
+  }
+ },
+ {
+  "case": "save an app, invalid content",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": null,
+    "content": {
+     "name": "",
+     "format": "pdf",
+     "source": ""
+    }
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "content.name: Too small: expected string to have >=1 characters; content.format: Invalid option: expected one of \"text\"|\"markdown\"|\"json\"|\"javascript\"|\"html\"|\"trialy-ui\"|\"frontend-js\""
+  }
+ },
+ {
+  "case": "save an app (member with limited access)",
+  "op": "prepare_workspace_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": null,
+    "content": {
+     "name": "Member notes",
+     "format": "markdown",
+     "source": "# Synthetic notes",
+     "bindings": []
+    }
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "workspace_scope",
+   "message": "Workspace organization currently requires full workspace access"
+  }
+ },
+ {
+  "case": "save an app, no access to the organization",
+  "op": "prepare_workspace_change",
+  "actor": "outsider",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": null,
+    "content": {
+     "name": "Outsider board",
+     "format": "frontend-js",
+     "sourceAccess": "bindings",
+     "source": "return {html:'<h1>Outsider board</h1>',state:{route:input.route??null}};",
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "archived fields after the revision",
+  "op": "list_archived_items",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/archived?kind=fields&typeId=daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "kind": "fields",
+   "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c"
+  },
+  "status": 200,
+  "response": {
+   "kind": "fields",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "count": 2,
+   "items": [
+    {
+     "kind": "field",
+     "id": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+     "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+     "tableVersion": 1,
+     "key": "tag",
+     "name": "Tag",
+     "fieldKind": "text",
+     "archivedAt": "2026-12-18T19:29:20.606Z",
+     "values": 0,
+     "canRestore": true,
+     "canDelete": true,
+     "deleteBlockedReason": null,
+     "purgeAt": null
+    },
+    {
+     "kind": "field",
+     "id": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+     "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+     "tableVersion": 1,
+     "key": "extra",
+     "name": "Extra",
+     "fieldKind": "number",
+     "archivedAt": "2026-12-18T19:29:20.606Z",
+     "values": 0,
+     "canRestore": true,
+     "canDelete": true,
+     "deleteBlockedReason": null,
+     "purgeAt": null
+    }
+   ],
+   "policy": "Archived items are hidden from search, totals, exports, pickers and default lists. Permanent deletion is a human owner action on the TrialAgents website."
+  }
+ },
+ {
+  "case": "restore an archived field: prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "restore_archived_schema",
+    "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+    "expectedVersion": 1,
+    "fields": [
+     "tag"
+    ]
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "42dd04f6-0106-4412-bd07-ab96c84c1088",
+   "digest": "bac8856ae82ed1633c543fa43798275c8869c44d16607f143479b5e66b040990",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "expiresAt": "2026-12-19T19:29:20.708Z",
+   "status": "preview",
+   "summary": {
+    "kind": "restore_archived_schema",
+    "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+    "expectedVersion": 1,
+    "fields": [
+     {
+      "key": "tag",
+      "name": "Tag"
+     }
+    ],
+    "tableName": "Board notes",
+    "tableArchived": false,
+    "retains": "Record values were never removed. Restored fields return to Database, pickers and exports."
+   },
+   "review": "{\"kind\":\"restore_archived_schema\",\"typeId\":\"daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c\",\"expectedVersion\":1,\"fields\":[{\"key\":\"tag\",\"name\":\"Tag\"}],\"tableName\":\"Board notes\",\"tableArchived\":false,\"retains\":\"Record values were never removed. Restored fields return to Database, pickers and exports.\"}"
+  }
+ },
+ {
+  "case": "restore an archived field: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/42dd04f6-0106-4412-bd07-ab96c84c1088/commit",
+  "input": {
+   "previewId": "42dd04f6-0106-4412-bd07-ab96c84c1088",
+   "digest": "bac8856ae82ed1633c543fa43798275c8869c44d16607f143479b5e66b040990",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "42dd04f6-0106-4412-bd07-ab96c84c1088",
+   "objects": [
+    {
+     "id": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+     "kind": "type",
+     "restoredFields": [
+      {
+       "key": "tag",
+       "name": "Tag"
+      }
+     ],
+     "tableRestored": false,
+     "name": "Board notes"
+    }
+   ],
+   "savedAt": "2026-12-18T19:29:20.721Z"
+  }
+ },
+ {
+  "case": "delete an archived field permanently",
+  "op": "delete_archived_item",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/archived/delete",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "kind": "field",
+   "id": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+   "key": "extra",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "deleted",
+   "kind": "field",
+   "id": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+   "key": "extra"
+  }
+ },
+ {
+  "case": "delete a field that is not archived",
+  "op": "delete_archived_item",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/archived/delete",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "kind": "field",
+   "id": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+   "key": "title",
+   "confirmed": true
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Archived field not found"
+  }
+ },
+ {
+  "case": "save a revision of the app (two tables are no longer used): prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "save_component",
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "componentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+    "expectedVersion": 1,
+    "content": {
+     "name": "Contact board",
+     "format": "frontend-js",
+     "sourceAccess": "bindings",
+     "source": "return {html:'<h1>Contact board</h1>',state:{route:input.route??null}};",
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name",
+        "email",
+        "notes"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "9e80464a-4f13-49e6-bd3b-f78260894a22",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "changeClass": "revision",
+   "appReview": {
+    "title": "Update Contact board",
+    "changes": [
+     "Remove app access to: title, label."
+    ],
+    "note": "Saving applies these changes to the existing app. Automation setup is saved separately."
+   },
+   "body": {
+    "kind": "save_component",
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7",
+    "componentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+    "expectedVersion": 1,
+    "content": {
+     "name": "Contact board",
+     "sourceAccess": "bindings",
+     "format": "frontend-js",
+     "source": "return {html:'<h1>Contact board</h1>',state:{route:input.route??null}};",
+     "assets": [],
+     "bindings": [
+      {
+       "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "fields": [
+        "name",
+        "email",
+        "notes"
+       ]
+      }
+     ],
+     "execution": []
+    }
+   },
+   "fieldChanges": [],
+   "digest": "d17d6cb6ee237076b3d6593596c5bc3acba468058d004fda54d6051d47040e9f"
+  }
+ },
+ {
+  "case": "save a revision of the app (two tables are no longer used): confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/9e80464a-4f13-49e6-bd3b-f78260894a22/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "9e80464a-4f13-49e6-bd3b-f78260894a22",
+   "digest": "d17d6cb6ee237076b3d6593596c5bc3acba468058d004fda54d6051d47040e9f",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+   "version": 2
+  }
+ },
+ {
+  "case": "archived tables after the revision",
+  "op": "list_archived_items",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/archived?kind=tables",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "kind": "tables"
+  },
+  "status": 200,
+  "response": {
+   "kind": "tables",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "count": 1,
+   "items": [
+    {
+     "kind": "table",
+     "id": "17e42ebe-18b0-4978-b5e5-cd67e3b5722b",
+     "name": "Scratch list",
+     "version": 1,
+     "archivedAt": "2026-12-18T19:29:20.895Z",
+     "fields": 1,
+     "records": 0,
+     "canRestore": true,
+     "canDelete": true,
+     "deleteBlockedReason": null,
+     "purgeAt": null
+    }
+   ],
+   "policy": "Archived items are hidden from search, totals, exports, pickers and default lists. Permanent deletion is a human owner action on the TrialAgents website."
+  }
+ },
+ {
+  "case": "archived fields of a table that keeps a restored field",
+  "op": "list_archived_items",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/archived?kind=fields&typeId=daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "kind": "fields",
+   "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c"
+  },
+  "status": 200,
+  "response": {
+   "kind": "fields",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "count": 1,
+   "items": [
+    {
+     "kind": "field",
+     "id": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+     "typeId": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+     "tableVersion": 4,
+     "key": "title",
+     "name": "Title",
+     "fieldKind": "text",
+     "archivedAt": "2026-12-18T19:29:20.936Z",
+     "values": 0,
+     "canRestore": true,
+     "canDelete": true,
+     "deleteBlockedReason": null,
+     "purgeAt": null
+    }
+   ],
+   "policy": "Archived items are hidden from search, totals, exports, pickers and default lists. Permanent deletion is a human owner action on the TrialAgents website."
+  }
+ },
+ {
+  "case": "delete a table that is not archived",
+  "op": "delete_archived_item",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/archived/delete",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "kind": "table",
+   "id": "daedd9c7-9e8c-4f10-b9a5-1876d03fbd1c",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "not_archived",
+   "message": "Only archived tables can be deleted permanently"
+  }
+ },
+ {
+  "case": "delete an archived table permanently",
+  "op": "delete_archived_item",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/archived/delete",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "kind": "table",
+   "id": "17e42ebe-18b0-4978-b5e5-cd67e3b5722b",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "deleted",
+   "kind": "table",
+   "id": "17e42ebe-18b0-4978-b5e5-cd67e3b5722b"
+  }
+ },
+ {
+  "case": "copy an app: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "copy_component",
+    "sourceComponentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+    "expectedVersion": 2,
+    "projectId": "91a4385b-efec-4209-a947-e8c0f3675ea1",
+    "copyAutomations": false,
+    "name": "Contact board (copy)"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "5c47c14b-b76f-4f12-8045-d7504a3723eb",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "copy_component",
+    "sourceComponentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+    "expectedVersion": 2,
+    "projectId": "91a4385b-efec-4209-a947-e8c0f3675ea1",
+    "copyAutomations": false,
+    "name": "Contact board (copy)"
+   },
+   "fieldChanges": [],
+   "componentCopy": {
+    "name": "Contact board (copy)",
+    "format": "frontend-js",
+    "source": "return {html:'<h1>Contact board</h1>',state:{route:input.route??null}};",
+    "resource_kind": "generic",
+    "manifest": null,
+    "bindings": [
+     {
+      "fields": [
+       "name",
+       "email",
+       "notes"
+      ],
+      "typeId": "7769929d-611c-4b97-8e0e-e02d82d31b1a"
+     }
+    ],
+    "assets": [],
+    "source_access": "bindings",
+    "execution": [],
+    "allowed_users": [
+     "437b048c-6857-48d0-8f1b-05980824952b"
+    ],
+    "ai_enabled": true,
+    "archived": false,
+    "copiedFrom": {
+     "componentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+     "version": 2
+    }
+   },
+   "digest": "e0f2c77ca5fa9cc32f4d1b45dc23d62c6168110c1eace8cb05feac0cc845bfcd"
+  }
+ },
+ {
+  "case": "copy an app: installation popup",
+  "op": "read_app_installation",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/5c47c14b-b76f-4f12-8045-d7504a3723eb/installation",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "5c47c14b-b76f-4f12-8045-d7504a3723eb"
+  },
+  "status": 200,
+  "response": {
+   "previewId": "5c47c14b-b76f-4f12-8045-d7504a3723eb",
+   "previewDigest": "e0f2c77ca5fa9cc32f4d1b45dc23d62c6168110c1eace8cb05feac0cc845bfcd",
+   "impact": null
+  }
+ },
+ {
+  "case": "copy an app: approve",
+  "op": "approve_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/5c47c14b-b76f-4f12-8045-d7504a3723eb/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "5c47c14b-b76f-4f12-8045-d7504a3723eb",
+   "digest": "e0f2c77ca5fa9cc32f4d1b45dc23d62c6168110c1eace8cb05feac0cc845bfcd",
+   "confirmed": true,
+   "installation": {
+    "teamDefault": "editor"
+   }
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+   "version": 0
+  }
+ },
+ {
+  "case": "copy an app, stale version",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "copy_component",
+    "sourceComponentId": "8cd8ee2c-8599-4949-9374-fc66f84e7d9c",
+    "expectedVersion": 99,
+    "projectId": null,
+    "name": "Stale copy"
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Source component changed; prepare a new copy"
+  }
+ },
+ {
+  "case": "copy an app (member, app they cannot open)",
+  "op": "prepare_workspace_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "copy_component",
+    "sourceComponentId": "2c9e3d56-8dfa-4122-b2c5-cb3f06a2f9a0",
+    "expectedVersion": 0,
+    "projectId": null,
+    "name": "Member copy"
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "workspace_scope",
+   "message": "Workspace organization currently requires full workspace access"
+  }
+ },
+ {
+  "case": "move an app to another project: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "move_component",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 0,
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "453e7a8b-691f-4dcc-947a-102928f5f264",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "move_component",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 0,
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7"
+   },
+   "fieldChanges": [],
+   "digest": "b4830f4ea5d9abed49142e3d6208ccbed29b446678a38dc90c313ddbccc97cec"
+  }
+ },
+ {
+  "case": "move an app to another project: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/453e7a8b-691f-4dcc-947a-102928f5f264/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "453e7a8b-691f-4dcc-947a-102928f5f264",
+   "digest": "b4830f4ea5d9abed49142e3d6208ccbed29b446678a38dc90c313ddbccc97cec",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+   "version": 1
+  }
+ },
+ {
+  "case": "move an app out of every project: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "move_component",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 1,
+    "projectId": null
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "d755e852-c105-4512-960a-ec87e6a753a7",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "move_component",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 1,
+    "projectId": "e0e251c1-8639-4eb6-b478-3982a9f8f2e7"
+   },
+   "fieldChanges": [],
+   "digest": "68891beae2b5de9e78bf24a6d4f1bbad6be173505f2e6b0477f136fc5ca948d2"
+  }
+ },
+ {
+  "case": "move an app out of every project: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/d755e852-c105-4512-960a-ec87e6a753a7/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "d755e852-c105-4512-960a-ec87e6a753a7",
+   "digest": "68891beae2b5de9e78bf24a6d4f1bbad6be173505f2e6b0477f136fc5ca948d2",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+   "version": 2
+  }
+ },
+ {
+  "case": "app access: only some people, no assistants: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "set_component_access",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 2,
+    "allowedUsers": [
+     "15498b18-8201-4c0d-a7c6-754a8e4efa40"
+    ],
+    "ai": false
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "534591aa-a624-42b9-b58b-198a8c2744d9",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "set_component_access",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 2,
+    "allowedUsers": [
+     "15498b18-8201-4c0d-a7c6-754a8e4efa40"
+    ],
+    "ai": false
+   },
+   "fieldChanges": [],
+   "digest": "2e513d70fff2e438a2c4fe31a618d36d17aced87572b052f872c2773ac25381b"
+  }
+ },
+ {
+  "case": "app access: only some people, no assistants: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/534591aa-a624-42b9-b58b-198a8c2744d9/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "534591aa-a624-42b9-b58b-198a8c2744d9",
+   "digest": "2e513d70fff2e438a2c4fe31a618d36d17aced87572b052f872c2773ac25381b",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+   "version": 3
+  }
+ },
+ {
+  "case": "app access: everyone again: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "set_component_access",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 3,
+    "allowedUsers": null,
+    "ai": true
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "ec1d037c-2a22-4266-b804-4f46770b351d",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "set_component_access",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 3,
+    "allowedUsers": null,
+    "ai": true
+   },
+   "fieldChanges": [],
+   "digest": "1b97eb4b33ab18dbf167b021cb0837323092abd2111356a2e5c86ebee0c21323"
+  }
+ },
+ {
+  "case": "app access: everyone again: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/ec1d037c-2a22-4266-b804-4f46770b351d/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "ec1d037c-2a22-4266-b804-4f46770b351d",
+   "digest": "1b97eb4b33ab18dbf167b021cb0837323092abd2111356a2e5c86ebee0c21323",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+   "version": 4
+  }
+ },
+ {
+  "case": "app access (member, not allowed)",
+  "op": "prepare_workspace_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "set_component_access",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "allowedUsers": null,
+    "ai": true
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "workspace_scope",
+   "message": "Workspace organization currently requires full workspace access"
+  }
+ },
+ {
+  "case": "archive an app: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "archive_component",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 4,
+    "archived": true
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "22526900-b29e-4e02-8d7f-b50b28118cc8",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "archive_component",
+    "componentId": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+    "expectedVersion": 4,
+    "archived": true
+   },
+   "fieldChanges": [],
+   "archiveReview": {
+    "archive": true,
+    "keeps": {
+     "tables": [
+      {
+       "id": "7769929d-611c-4b97-8e0e-e02d82d31b1a",
+       "name": "Contacts"
+      }
+     ],
+     "automations": 0
+    },
+    "automationsPaused": 0,
+    "retains": "Tables, records, fields and history stay. Automations are paused and come back switched off if you restore the app."
+   },
+   "digest": "8609ac9d1273fd25c883f95b351eb1d8bd0d7e7c27b97fd092a4e13f7617a864"
+  }
+ },
+ {
+  "case": "archive an app: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/22526900-b29e-4e02-8d7f-b50b28118cc8/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "22526900-b29e-4e02-8d7f-b50b28118cc8",
+   "digest": "8609ac9d1273fd25c883f95b351eb1d8bd0d7e7c27b97fd092a4e13f7617a864",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "9d7e6d46-fff0-47d2-a337-73b5c6a00b8d",
+   "version": 5
+  }
+ },
+ {
+  "case": "archive an app, unknown app",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "archive_component",
+    "componentId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+    "expectedVersion": 0,
+    "archived": true
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Component not found"
+  }
+ },
+ {
+  "case": "unknown change kind",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "launch_rocket"
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "kind: Invalid discriminator value. Expected 'create_exchange_group' | 'invite_exchange' | 'update_exchange_brief' | 'share_exchange_documents' | 'request_exchange_document' | 'extend_exchange' | 'revoke_exchange' | 'accept_exchange_submission' | 'accept_exchange_file' | 'reply_exchange' | 'reply_exchanges' | 'publish_exchange_clarification' | 'save_exchange_email_default' | 'send_exchange_email' | 'update_exchange_content' | 'define_exchange_levels' | 'set_exchange_levels' | 'replace_exchange_document' | 'answer_exchange_question' | 'publish_exchange_answer' | 'approve_exchange_digest' | 'archive_exchange_group' | 'set_exchange_room_notices' | 'create_node' | 'rename_node' | 'save_scope' | 'link_identity' | 'accept_collection_response' | 'create_collection_link' | 'revoke_collection_link' | 'setup_tracking' | 'propagate_linked_values' | 'save_table_mapping' | 'revoke_table_mapping' | 'link_cross_table_identity' | 'unlink_cross_table_identity' | 'unlink_identity' | 'create_automation_template' | 'create_tracker' | 'save_component' | 'move_component' | 'archive_component' | 'apply_component_records' | 'edit_component_record' | 'set_project_access' | 'set_component_access' | 'apply_maintenance' | 'archive_node' | 'link_project_records' | 'unlink_project_record' | 'record_fact' | 'prefer_record_fact' | 'retract_record_fact' | 'copy_component'"
+  }
+ },
+ {
+  "case": "add a record from an app: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+      "data": {
+       "title": "SYN-300 added from the tracker",
+       "phase": "Phase 3",
+       "status": "Planned",
+       "budget": 750000
+      }
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "f67d5439-9035-4aa7-8b0d-bd0669810193",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+      "data": {
+       "title": "SYN-300 added from the tracker",
+       "phase": "Phase 3",
+       "status": "Planned",
+       "budget": 750000
+      }
+     }
+    ]
+   },
+   "fieldChanges": [
+    {
+     "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+     "recordId": null,
+     "field": "title",
+     "label": "Title",
+     "derived": false,
+     "beforePresent": false,
+     "before": null,
+     "afterPresent": true,
+     "after": "SYN-300 added from the tracker"
+    },
+    {
+     "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+     "recordId": null,
+     "field": "phase",
+     "label": "Phase",
+     "derived": false,
+     "beforePresent": false,
+     "before": null,
+     "afterPresent": true,
+     "after": "Phase 3"
+    },
+    {
+     "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+     "recordId": null,
+     "field": "status",
+     "label": "Status",
+     "derived": false,
+     "beforePresent": false,
+     "before": null,
+     "afterPresent": true,
+     "after": "Planned"
+    },
+    {
+     "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+     "recordId": null,
+     "field": "budget",
+     "label": "Budget",
+     "derived": false,
+     "beforePresent": false,
+     "before": null,
+     "afterPresent": true,
+     "after": 750000
+    }
+   ],
+   "digest": "4849f1e6ef9bb2d72132bd139c0b821506b895102a638f29e352601b790a48d1"
+  }
+ },
+ {
+  "case": "add a record from an app: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/f67d5439-9035-4aa7-8b0d-bd0669810193/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "f67d5439-9035-4aa7-8b0d-bd0669810193",
+   "digest": "4849f1e6ef9bb2d72132bd139c0b821506b895102a638f29e352601b790a48d1",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+   "receipt": {
+    "status": "saved",
+    "objects": [
+     {
+      "id": "bca0a082-338f-4687-a5b7-a3fc0733b073",
+      "kind": "record",
+      "version": 0
+     }
+    ],
+    "savedAt": "2026-12-18T19:29:21.650Z"
+   }
+  }
+ },
+ {
+  "case": "add a record from an app (member with limited access): prepare",
+  "op": "prepare_workspace_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+      "data": {
+       "title": "SYN-301 added by the member",
+       "phase": "Phase 1"
+      }
+     }
+    ]
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "workspace_scope",
+   "message": "Workspace organization currently requires full workspace access"
+  }
+ },
+ {
+  "case": "edit and delete records from an app: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "update_record",
+      "recordId": "fc4449b0-a7bc-4fc6-9b3e-bad93daaf620",
+      "expectedVersion": 0,
+      "data": {
+       "status": "Closed",
+       "enrolment": 55
+      }
+     },
+     {
+      "kind": "archive_record",
+      "recordId": "0d596eff-4354-4924-b10d-f0a6214f4e77",
+      "expectedVersion": 0
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "53b93293-7b02-4a0e-b7a9-8c457ce6cc83",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "update_record",
+      "recordId": "fc4449b0-a7bc-4fc6-9b3e-bad93daaf620",
+      "expectedVersion": 0,
+      "data": {
+       "status": "Closed",
+       "enrolment": 55
+      }
+     },
+     {
+      "kind": "archive_record",
+      "recordId": "0d596eff-4354-4924-b10d-f0a6214f4e77",
+      "expectedVersion": 0
+     }
+    ]
+   },
+   "fieldChanges": [
+    {
+     "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+     "recordId": "fc4449b0-a7bc-4fc6-9b3e-bad93daaf620",
+     "field": "status",
+     "label": "Status",
+     "derived": false,
+     "beforePresent": true,
+     "before": "Recruiting",
+     "afterPresent": true,
+     "after": "Closed"
+    },
+    {
+     "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+     "recordId": "fc4449b0-a7bc-4fc6-9b3e-bad93daaf620",
+     "field": "enrolment",
+     "label": "Enrolment",
+     "derived": false,
+     "beforePresent": true,
+     "before": 40,
+     "afterPresent": true,
+     "after": 55
+    }
+   ],
+   "digest": "4aee671036b00250de2cf4230d996e042dd67920bf171da3af3b406400e18d1b"
+  }
+ },
+ {
+  "case": "edit and delete records from an app: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/53b93293-7b02-4a0e-b7a9-8c457ce6cc83/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "53b93293-7b02-4a0e-b7a9-8c457ce6cc83",
+   "digest": "4aee671036b00250de2cf4230d996e042dd67920bf171da3af3b406400e18d1b",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+   "receipt": {
+    "status": "saved",
+    "objects": [
+     {
+      "id": "fc4449b0-a7bc-4fc6-9b3e-bad93daaf620",
+      "kind": "record",
+      "version": 1
+     },
+     {
+      "id": "0d596eff-4354-4924-b10d-f0a6214f4e77",
+      "kind": "record",
+      "version": 1,
+      "state": "archived"
+     }
+    ],
+    "savedAt": "2026-12-18T19:29:21.775Z"
+   }
+  }
+ },
+ {
+  "case": "add a record from an app, validation error: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+      "data": {
+       "phase": "Phase 9"
+      }
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "a9eb4dc3-0bef-4c17-97e6-699663dcdae9",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+      "data": {
+       "phase": "Phase 9"
+      }
+     }
+    ]
+   },
+   "fieldChanges": [
+    {
+     "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+     "recordId": null,
+     "field": "phase",
+     "label": "Phase",
+     "derived": false,
+     "beforePresent": false,
+     "before": null,
+     "afterPresent": true,
+     "after": "Phase 9"
+    }
+   ],
+   "digest": "febb36f19a808814adb3020f2f067ea6369c410f26300326d5cca58d5891d85e"
+  }
+ },
+ {
+  "case": "add a record from an app, validation error: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/a9eb4dc3-0bef-4c17-97e6-699663dcdae9/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "a9eb4dc3-0bef-4c17-97e6-699663dcdae9",
+   "digest": "febb36f19a808814adb3020f2f067ea6369c410f26300326d5cca58d5891d85e",
+   "confirmed": true
+  },
+  "status": 400,
+  "response": {
+   "error": "required_field",
+   "message": "Row 1: Title is required",
+   "details": {
+    "issues": [
+     {
+      "field": "title",
+      "row": 1,
+      "code": "required_field",
+      "message": "Title is required"
+     },
+     {
+      "field": "phase",
+      "code": "invalid_value",
+      "message": "Phase has an invalid option",
+      "row": 1
+     }
+    ],
+    "issueCount": 2
+   }
+  }
+ },
+ {
+  "case": "add a record from an app, table the app does not use",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "ead3c101-218a-4015-a1df-7acfea01b105",
+      "data": {
+       "employee": "Employee 9"
+      }
+     }
+    ]
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "manifest_write",
+   "message": "Write exceeds the reviewed manifest"
+  }
+ },
+ {
+  "case": "add a record from an app, stale app version",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 3,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+      "data": {
+       "title": "Stale"
+      }
+     }
+    ]
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "component_changed",
+   "message": "Interface changed"
+  }
+ },
+ {
+  "case": "add a record from an app (colleague, a full member): prepare",
+  "op": "prepare_workspace_change",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+      "data": {
+       "title": "From the colleague"
+      }
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "d1de5166-e960-499e-8817-abda56d6a91d",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "apply_component_records",
+    "componentId": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+    "expectedVersion": 0,
+    "changes": [
+     {
+      "kind": "create_record",
+      "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+      "data": {
+       "title": "From the colleague"
+      }
+     }
+    ]
+   },
+   "fieldChanges": [
+    {
+     "typeId": "bfa7e41f-8f88-4dcb-b30a-6d310d46b3f3",
+     "recordId": null,
+     "field": "title",
+     "label": "Title",
+     "derived": false,
+     "beforePresent": false,
+     "before": null,
+     "afterPresent": true,
+     "after": "From the colleague"
+    }
+   ],
+   "digest": "caebd405369309f8db526e4f91ef6bd7c25f11fda642422aca1e7be55e200740"
+  }
+ },
+ {
+  "case": "add a record from an app (colleague, a full member): confirm",
+  "op": "confirm_workspace_change",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/d1de5166-e960-499e-8817-abda56d6a91d/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "d1de5166-e960-499e-8817-abda56d6a91d",
+   "digest": "caebd405369309f8db526e4f91ef6bd7c25f11fda642422aca1e7be55e200740",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "cbf9a08c-d526-4ad4-93eb-5c362f2a643f",
+   "receipt": {
+    "status": "saved",
+    "objects": [
+     {
+      "id": "0a8e12a7-5b86-4d9a-b4e7-628fcd4a6a95",
+      "kind": "record",
+      "version": 0
+     }
+    ],
+    "savedAt": "2026-12-18T19:29:22.006Z"
+   }
+  }
+ },
+ {
+  "case": "prepare, to be discarded",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "operation": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": "Never saved"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "create_node",
+    "nodeKind": "project",
+    "name": "Never saved",
+    "description": "",
+    "parentId": null
+   },
+   "fieldChanges": [],
+   "digest": "14828bc2f6f2d256e2974cf6dcbdbe2a4bd8f5624f09e146cbe491d998fb049b"
+  }
+ },
+ {
+  "case": "pending previews hold the prepared change",
+  "op": "list_pending_app_changes",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/pending-app-changes",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc"
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "changes": []
+  }
+ },
+ {
+  "case": "confirm, wrong digest",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+   "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "preview_expired",
+   "message": "Preview unavailable"
+  }
+ },
+ {
+  "case": "confirm, malformed digest",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+   "digest": "abc",
+   "confirmed": true
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "digest: Too small: expected string to have exactly 64 characters"
+  }
+ },
+ {
+  "case": "confirm, without confirmation",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+   "digest": "14828bc2f6f2d256e2974cf6dcbdbe2a4bd8f5624f09e146cbe491d998fb049b",
+   "confirmed": false
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "confirmed: Invalid input: expected true"
+  }
+ },
+ {
+  "case": "confirm, by someone else",
+  "op": "confirm_workspace_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+   "digest": "14828bc2f6f2d256e2974cf6dcbdbe2a4bd8f5624f09e146cbe491d998fb049b",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "preview_expired",
+   "message": "Preview unavailable"
+  }
+ },
+ {
+  "case": "confirm, no access to the organization",
+  "op": "confirm_workspace_change",
+  "actor": "outsider",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+   "digest": "14828bc2f6f2d256e2974cf6dcbdbe2a4bd8f5624f09e146cbe491d998fb049b",
+   "confirmed": true
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "discard, by someone else",
+  "op": "discard_workspace_preview",
+  "actor": "member",
+  "method": "DELETE",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d"
+  },
+  "status": 200,
+  "response": {
+   "discarded": true
+  }
+ },
+ {
+  "case": "discard",
+  "op": "discard_workspace_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+   "digest": "14828bc2f6f2d256e2974cf6dcbdbe2a4bd8f5624f09e146cbe491d998fb049b"
+  },
+  "status": 200,
+  "response": {
+   "discarded": true
+  }
+ },
+ {
+  "case": "discard a second time",
+  "op": "discard_workspace_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d"
+  },
+  "status": 200,
+  "response": {
+   "discarded": true
+  }
+ },
+ {
+  "case": "confirm a discarded preview",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/de15ef54-5ac9-46d5-b459-4da3fded4f1d/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "de15ef54-5ac9-46d5-b459-4da3fded4f1d",
+   "digest": "14828bc2f6f2d256e2974cf6dcbdbe2a4bd8f5624f09e146cbe491d998fb049b",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "preview_expired",
+   "message": "Preview unavailable"
+  }
+ },
+ {
+  "case": "confirm a second time (same receipt)",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/69df1f14-5657-4a38-a1ae-cad3cbdd4190/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "69df1f14-5657-4a38-a1ae-cad3cbdd4190",
+   "digest": "0de3506b5afbae2610f1fc2cdfd21b06bb744ca7b1df55a51cff14c3200ba741",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "6cd68e0c-a291-4e8b-bbe2-dc470945cbc4",
+   "status": "saved",
+   "version": 0,
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "workspaceFoundation": true
+  }
+ },
+ {
+  "case": "confirm, unknown preview",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/e2b90105-7183-483b-afa1-700bda8cf4b1/confirm",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "e2b90105-7183-483b-afa1-700bda8cf4b1",
+   "digest": "14828bc2f6f2d256e2974cf6dcbdbe2a4bd8f5624f09e146cbe491d998fb049b",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "preview_expired",
+   "message": "Preview unavailable"
+  }
+ },
+ {
+  "case": "discard, unknown preview",
+  "op": "discard_workspace_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/9356a40a-f573-4016-aa18-b09be0e325dc/organization/previews/247660fc-0dcf-4e34-b64e-4cd47059dcc7",
+  "input": {
+   "workspaceId": "9356a40a-f573-4016-aa18-b09be0e325dc",
+   "previewId": "247660fc-0dcf-4e34-b64e-4cd47059dcc7"
+  },
+  "status": 200,
+  "response": {
+   "discarded": true
+  }
+ }
+]

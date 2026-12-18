@@ -1,0 +1,15 @@
+import {createHarness} from './harness.js';
+import {seedScenario} from './scenario.js';
+process.env.SIMPLE_APPS_ENABLED='true';process.env.NODE_ENV='test';
+const h=await createHarness(),sc=await seedScenario(h);const {owner,w}=sc;const W=`/api/workspaces/${w}`;
+const show=(l:string,r:any,n=700)=>console.log(l,r.status,JSON.stringify(r.body).slice(0,n));
+const {syncTemplateCatalog}=await import('../../src/workspace/template-catalog.js');await syncTemplateCatalog(h.setup);
+console.log(JSON.stringify((await h.setup.query("SELECT template_id,version,status FROM app_template_catalog ORDER BY 1,2")).rows.map((r:any)=>r.template_id+'@'+r.version+':'+r.status[0])));
+const list=await h.send(owner,'POST','/api/app-templates/list',{query:'',offset:0,limit:50});
+console.log(list.status,list.body.templates?.length,list.body.nextOffset,list.body.catalog,JSON.stringify(list.body.templates?.map((t:any)=>[t.id,t.version,t.engine])));
+console.log(Object.keys(list.body.templates?.[0]??{}));
+const t=list.body.templates.find((t:any)=>t.id==='life.cash-runway')??list.body.templates[0];
+const install={templateId:t.id,version:t.version};
+const step=await h.send(owner,'POST',`${W}/data-access/read`,{install});show('step',step,2500);
+const done=await h.send(owner,'POST',`${W}/data-access/confirm`,{install,connections:{},access:[],stepDigest:step.body.digest});show('confirm',done,1500);
+await h.close();
