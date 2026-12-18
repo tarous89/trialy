@@ -34,6 +34,23 @@ Also stated by the owner on 18 December 2026: there are no existing users or tab
 
 | D17 | Calculated-columns design (confirms D8) | "calculated columns design is fine" | Confirmed: the database evaluates every calculated column; the field editor accepts the JavaScript subset of TECHNICAL_SCOPE.md 6.5. No interpreter on the server. |
 
+## Owner answers, 18 December 2026 (third round, after the external review)
+
+An outside review of the scope returned 27 findings. Nineteen were settled from the scope and earlier decisions (TECHNICAL_SCOPE.md section 27); these eight went to the owner.
+
+| # | Subject | Owner's words | Recorded decision |
+|---|---|---|---|
+| D18 | Phase 0, where it is measured, and the single round trip | "yes. no staging copy. ok, but first try to find a way for accomodating a single trip" | A phase 0 of tests only comes before phase 1 (TECHNICAL_SCOPE.md 21). There is no staging copy of the Intel service: measurements run on PostgreSQL 16 in CI and on the builder's machine and are repeated on production before cutover. One round trip per request is the aim; three or more are accepted only after the ways of section 7.1 were tried, with the evidence recorded. First result, 18 December 2026: one message without bind parameters makes one flight with Intel's client settings (`evidence/single-flight.mjs`). |
+| D19 | A database role per workspace | "yes, from launch" | Required from launch, no longer optional hardening (9.5). |
+| D20 | Sends to people outside the organization | "not sure i follow, an approval can be done by user in website (single send click no need for confirmation) or by assistant after confirming with user (no need for addtional click)" | One rule (13.2 item 6). A person's click on Send is the approval; no second confirmation is added. An assistant sends after confirming recipients and content with the person in the conversation; no click in the panel or on the website is required. Read as covering every send to people outside: emails through either sender, exchange emails and invitations, publishing to recipients. This replaces "an assistant's send is always a preview" and takes external sends out of the website-only list. The person's external-send right, the limits and the log stay. The platform cannot check that the conversation took place; this is stated as a risk. Connector calls marked `write` are not sends to people and keep their own rule (15.2). |
+| D21 | Restoring a merge after later edits | "agree" | Full revert only while no affected row was edited since; afterwards restore brings the archived table, column or rows back and leaves current data and app connections as they are, with a report (11.3). |
+| D22 | Schema changes an app owner may approve | "ok" | Only `create_table` and `add_column` for the app's own tables. Everything else needs an organization owner (11.3; decisions R3 and A2 of 19 November). |
+| D23 | Access to a table with no rule | "ok" | `edit` for members. Guests and links never get it; assistants stay capped by their Data level (9.1). |
+| D24 | Libraries for native apps at launch | "ok" | `react` and `react-dom` themselves, one chart library, one icon set, one date library, `htm`, the SDK and the kit style sheet, at pinned versions. The builder records the exact packages and versions here (12.3). |
+| D25 | Fuzzy duplicate and similarity detection | "ok" | Later release. The first release matches exactly after normalisation and compares tables and columns from the catalog only (11.1). |
+
+Also settled in this round without a new owner answer, because an earlier decision already covers it: no in-place restore of an older app version (decision A12 of 19 November; TECHNICAL_SCOPE.md 12.1).
+
 ## Builder entries
 
 None yet.

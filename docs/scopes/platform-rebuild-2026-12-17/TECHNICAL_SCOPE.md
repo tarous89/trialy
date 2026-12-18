@@ -1,7 +1,7 @@
 # TrialAgents Platform rebuild — technical scope
 
 Status: scope of 17 December 2026 with the owner's answers of 18 December 2026 worked in ([DECISIONS.md](DECISIONS.md)). Nothing described here has been built.
-External review of 18 December 2026: its findings are answered by the "Review note" blocks placed where each applies; section 27 is the index and lists the eight questions still with the owner.
+External review of 18 December 2026: its findings and the owner's answers to them (D18 to D25) are worked into the text. A short "Review F…" comment marks each place and says what changed and why; section 27 is the index.
 Audience: the engineer or agent who builds it, who may have no other context. Read [SCOPE.md](SCOPE.md) first for the product intent, then this document, then the appendices as each phase needs them.
 
 | Appendix | Content | Needed in phase |
@@ -19,7 +19,7 @@ The appendices describe the current implementation at commit `5a767e9` of this r
 2. **This document fixes the architecture and the contracts.** It does not fix names of internal functions or file-level structure beyond section 3. Where it says "verify", check the stated assumption in code before building on it.
 3. **Do not reuse the current server code** (`src/server`, `src/domain`, `src/workspace`, `src/foundation`, `src/app-services`, `src/connectors` as a whole, `migrations/`). Its foundations are what is being replaced. Exceptions, which are ported: the items listed in section 3.3.
 4. **Do reuse the interface source** (`src/web`, `src/shared`, `src/embed`, `src/frame-engine`, style sheets). Permitted edits to it are listed in section 14.2 and nowhere else.
-5. **Record deviations.** Keep `docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md`: one dated entry per deviation from this document, per resolved "verify" item and per owner answer. It already holds the owner's answers D1 to D17 of 18 December 2026.
+5. **Record deviations.** Keep `docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md`: one dated entry per deviation from this document, per resolved "verify" item and per owner answer. It already holds the owner's answers D1 to D25 of 18 December 2026.
 6. **No secrets in the repository**, in environment variables documented in files, or in setup scripts. Keys are named, never given.
 7. **Readable code.** Normal formatting, one concern per module, no module above roughly 400 lines. The current source packs whole functions on single lines and has files of 100 to 200 KB; do not carry that style over.
 8. **Each phase has an exit test** (section 21). A phase is not done until its test passes and its measurements are written into `docs/scopes/platform-rebuild-2026-12-17/MEASUREMENTS.md`.
@@ -56,7 +56,7 @@ Non-goals: data or account migration from the current service; server-side execu
  │ query compiler / write path / schema tools / previews            │
  │ connectors transport · email · documents                         │
  └───────────────┬──────────────────────────────────────────────────┘
-                 │ one pipelined transaction per request
+                 │ one message, one transaction per request
                  ▼
  ┌──────────────── PostgreSQL (shared Intel database) ──────────────┐
  │ schema platform      control plane: orgs, workspaces, catalog,   │
@@ -74,7 +74,7 @@ Non-goals: data or account migration from the current service; server-side execu
 Principles:
 
 1. **One operation router.** The website, the panel and the model-visible tools all end in the same table of operations with the same access checks. There is no second code path for assistants.
-2. **One round trip per request.** A request is one pipelined transaction: set context and check versions, then the data statement (section 7).
+2. **One round trip per request.** A request is one message that holds one transaction: set context and check versions, then the data statement (section 7).
 3. **Access is data, compiled into queries.** A session's rights are computed once, cached, and applied when SQL is generated. A version counter in the database makes the cache safe (section 9).
 4. **The database does the work.** Real tables and indexes for filtering, sorting, search and totals; triggers for the audit log; transactional DDL for schema changes.
 5. **App code never runs on the server.** It runs in a sandboxed browser frame and reaches data only through the same operation router (section 12).
@@ -116,7 +116,7 @@ The current top-level `src/` stays in place during the rebuild as the source of 
 ### 3.3 Language and reuse
 
 - Server: TypeScript, `strict`, compiled by `tsc` to ESM `.mjs` with `.d.mts` declarations. Reason for deviating from the siblings' hand-written `.mjs`: `src/shared/validation.ts` and `src/shared/schema.ts` are TypeScript shared with the interface, and the worker thread imports plain ESM. `scripts/stage-app.mjs` stages the emitted files.
-- Database client: Intel's shared postgres.js client through the adapter (Appendix D6). Note its serializer quirks; the worker's own client must set serializers 114 and 3802.
+- Database client: Intel's shared postgres.js client through the adapter (Appendix D6). Requests use the adapter's `request(text)`, one message without bind parameters, not its `transaction()` (section 7.1). Note its serializer quirks; the worker's own client must set serializers 114 and 3802.
 - Ported from the current code, after review, not copied blindly:
   - `src/shared/validation.ts`, `src/shared/schema.ts`, `src/shared/formulas.ts`, `src/shared/custom-layout.ts`, `src/shared/app-kit.ts`.
   - `src/frame-engine/*`, `src/shared/frontend-frame.ts`, `scripts/build-frame-engine.mjs` (the compat runtime, section 12.4).
@@ -151,9 +151,19 @@ Constraints that shape the design (Appendix D10):
 - Request bodies: 24 MiB JSON on the web route, 32 MB and 120 s through the MCP hop.
 - The database is shared with the other apps. Every Platform transaction sets `statement_timeout` and `lock_timeout` (section 7.1).
 
-> **Review note F1.9 (18 Dec 2026): resolved.** Added controls; the numbers are starting values, set from the first measurements and recorded. (1) A governor in the adapter: the Platform holds at most 3 of the 5 pooled connections at once and one workspace at most 2; a request that gets none within 2 s receives a retryable `busy`. (2) A byte budget per response (rows, connector results, document text) on top of the row limits, with truncation that is reported, never silent. (3) The worker thread runs with `resourceLimits`, extracts one document at a time under page and time caps, and marks a file `extraction = 'failed'` instead of retrying without end. (4) The esbuild child process has a memory cap and counts in the memory gate. (5) The load test of section 20 runs while a synthetic load exercises the sibling apps on the same pool. If the gate or the load test fails, memory or the pool is raised for all apps (SCOPE.md section 3, decision 1); it is not worked around. *Why:* five connections and a 160 MiB heap are shared by every TrialAgents app, so one busy workspace must not be able to take all of either.
+Resource protection (the numbers are starting values; set them from the phase 0 measurements and record them):
 
-To verify with the owner or in the Render dashboard: the production PostgreSQL version (CI pins 16); whether the service ever runs more than one instance (this design is correct either way, section 9.4); whether the database role may `CREATE SCHEMA` and `CREATE EXTENSION pg_trgm` (the siblings' workers already create schemas).
+1. A governor in the adapter: the Platform holds at most 3 of the 5 pooled connections at once and one workspace at most 2. A request that gets none within 2 s receives a retryable `busy`.
+2. A byte budget per response (rows, connector results, document text) on top of the row limits. Truncation is reported, never silent.
+3. The worker thread runs with `resourceLimits`, extracts one document at a time under page and time caps, and marks a file `extraction = 'failed'` instead of retrying without end.
+4. The esbuild child process has a memory cap and counts in the memory gate.
+5. The load test of section 20 runs while a synthetic load exercises the sibling apps on the same pool.
+
+If the gate or the load test fails, memory or the pool is raised for all apps (SCOPE.md section 3, decision 1); it is not worked around.
+
+> **Review F1.9 (18 Dec 2026).** The five controls above are new. *Why:* five connections and a 160 MiB heap are shared by every TrialAgents app, so one busy workspace must not be able to take all of either.
+
+To verify with the owner or in the Render dashboard: the production PostgreSQL version (CI pins 16); whether the service ever runs more than one instance (this design is correct either way, section 9.4); whether the database role may `CREATE SCHEMA`, `CREATE EXTENSION pg_trgm` and `CREATE ROLE` (the siblings' workers already create schemas; roles are needed by section 9.5).
 
 ## 5. Identity
 
@@ -187,10 +197,10 @@ Consequences to handle:
 ### 5.3 Organizations and workspaces
 
 - `platform.organizations` and `platform.org_members(role: owner | member)`. At least one owner always (enforced by trigger).
-- `platform.workspaces` belong to one organization. A person's first sign-in creates an organization and a workspace (`initialize_account`).
+- `platform.workspaces` belong to one organization. Signing in creates nothing by itself. An organization and its first workspace are created only by `initialize_account`, which the interface calls in three cases: a signed-in account with no organization and nothing shared with it opens the Platform's own entry (`/`); the person chooses "Create your own workspace" on the "Shared with me" screen; or an assistant panel opens for an account with no organization, as today. An account that arrives through an exchange link, an app share (`/join-app`), a collection link or `/shared` stays without an organization (17.1). One that accepts an invitation (`/join`) joins the inviting organization and gets none of its own.
 - Invitations to an organization are kept as today (`W/invitations`, Appendix A §3b; Appendix B §4.4): the owner creates a link with a label, a role and grants, valid 1 to 30 days; the platform sends no email; whoever opens the link while signed in to an Intel account and accepts becomes a member. The link is the credential, so no address check applies.
 
-> **Review note F2.3 (18 Dec 2026): resolved; replaces "A person's first sign-in creates an organization and a workspace" above.** Signing in creates nothing by itself. An organization and its first workspace are created only by `initialize_account`, which the interface calls in three cases: a signed-in account with no organization and nothing shared with it opens the Platform's own entry (`/`); the person chooses "Create your own workspace" on the "Shared with me" screen (part of that one new screen, section 14.2 item 5); or an assistant panel opens for an account with no organization, as today. An account that arrives through an exchange link, an app share (`/join-app`), a collection link or `/shared` stays without an organization (17.1). One that accepts an invitation (`/join`) joins the inviting organization and gets none of its own. *Why:* the sentence above contradicted 17.1, where an external account is never a member of any organization or workspace.
+> **Review F2.3 (18 Dec 2026).** Creating an organization no longer follows from the first sign-in. *Why:* that contradicted 17.1, where an external account is never a member of any organization or workspace.
 
 ## 6. Data plane
 
@@ -203,7 +213,7 @@ Why a schema per workspace: isolation by `search_path` with no row filter on any
 
 ### 6.2 Control-plane tables (sketch)
 
-Types and constraints are indicative; names are fixed unless there is a reason recorded in `DECISIONS.md`.
+Types and constraints are indicative; names are fixed unless there is a reason recorded in `DECISIONS.md`. Every table that belongs to a workspace carries `workspace_id not null`, also where the sketch leaves it out for brevity, and a child table references its parent by `(workspace_id, <parent id>)` (section 9.5).
 
 ```sql
 -- organizations and people
@@ -213,7 +223,7 @@ platform.invitations(id, org_id, label, role, grants jsonb, token_hash, expires_
 
 -- workspaces
 platform.workspaces(
-  id uuid pk, org_id, name, schema_name text unique,
+  id uuid pk, org_id, name, schema_name text unique, db_role text unique,   -- section 9.5
   access_version bigint not null default 1,   -- bumped by triggers, section 9.3
   schema_version bigint not null default 1,   -- bumped by every catalog change
   home_version   bigint not null default 1,   -- bumped when apps or projects change
@@ -317,9 +327,9 @@ Created automatically, never chosen by the user:
 - Every single-link column; both sides of every link table.
 - `unique_key` columns: a partial unique index on live rows. This replaces today's application-level uniqueness check, which can race.
 - Search: `_search` is `lower(coalesce(c_a,'') || ' ' || coalesce(c_b,'') …)` over the columns in `platform.tables.searchable` (default: all `text` and `select` columns, at most 12), with a GIN trigram index (`pg_trgm`). A search term of three or more characters uses the index; shorter terms scan. Changing the searchable set rebuilds the generated column and is a schema change.
-- A column that an app or view sorts or filters by repeatedly gets a B-tree index on request (`plan_schema_change` kind `add_index`), at most 8 per table. The schema description reports missing indexes for slow queries (section 11.1).
+- Further B-tree indexes are created only by an explicit `add_index` step (`plan_schema_change`), at most 8 per table; the catalog templates declare the ones their first screens need. Statements slower than 200 ms are logged with table, filter fields and sort fields (no values), so a missing index is found from measurements.
 
-> **Review note F3.4 (18 Dec 2026): accepted; the last sentence above is withdrawn for the first release.** `describe_schema` does not recommend indexes. Beyond the automatic ones, an index is created only by an explicit `add_index` step, and the catalog templates declare the ones their first screens need. Statements slower than 200 ms are logged with table, filter fields and sort fields (no values), so a missing index is found from measurements. *Why:* predictable indexes plus measurement are enough for an empty start; an automatic recommender is work with no user yet.
+> **Review F3.4 (18 Dec 2026).** Index recommendations by `describe_schema` are left out of the first release. *Why:* predictable indexes plus measurement are enough for an empty start.
 
 ### 6.5 Calculated columns
 
@@ -344,7 +354,9 @@ The JavaScript body is accepted in a defined subset and translated when the sche
 
 Consequences: values are never stale and need no backfill job (adding or changing a generated column rewrites the table inside the schema change, section 11.3); imports do not run code per row; today's failure above 1,000 rows disappears; the server needs no QuickJS. Dependency cycles, and the removal of a column another calculation depends on, are rejected at plan time. The response keeps today's per-value status field (`row.derived[key]`), always "ok" or "empty".
 
-> **Review note F1.7 (18 Dec 2026): resolved; decision D17 is unchanged.** Limits checked at plan time: a calculation may build on other calculated columns at most 3 deep and use at most 5 lookups in total; a `lookup` aggregate reads at most the 100 links a multiple relationship allows. Section 20 gains two lines of its own: sort and filter by a `lookup` column, and by an inlined `computed` column, at 100,000 rows, 400 ms at the 95th percentile (inside the one second of decision P1 of 19 November). `describe_schema` marks calculated columns that cannot use an index. If a line fails, the fallback is fixed in advance: that `lookup` is kept in a real column maintained by database triggers on the link and on the source table, and indexed. This is still evaluation by the database. Do not build the stored form before a measurement asks for it. *Why:* a correlated lookup cannot use an index for sorting, so without a limit and a measured line it could bring back the slow tables this rebuild removes.
+Limits, checked at plan time: a calculation may build on other calculated columns at most 3 deep and use at most 5 lookups in total; a `lookup` aggregate reads at most the 100 links a multiple relationship allows. `describe_schema` marks calculated columns that cannot use an index. Section 20 has two lines of its own for sorting and filtering by a `lookup` and by an inlined `computed` column. If one of them fails, the fallback is fixed in advance: that `lookup` is kept in a real column maintained by database triggers on the link and on the source table, and indexed. That is still evaluation by the database (D17). Do not build the stored form before a measurement asks for it.
+
+> **Review F1.7 (18 Dec 2026).** Limits, two budget lines and a fixed fallback were added; decision D17 is unchanged. *Why:* a correlated lookup cannot use an index for sorting, so without a limit and a measured line it could bring back the slow tables this rebuild removes.
 
 Field renderers of kind `code` (display code that receives `input.value`; `docs/FIELD_CAPABILITIES.md`) are display only: run them in the browser with the QuickJS engine the interface already ships for apps (verify where they run today).
 
@@ -363,29 +375,55 @@ Field renderers of kind `code` (display code that receives `input.value`; `docs/
 
 ## 7. Request protocol
 
-### 7.1 One pipelined transaction
+### 7.1 One message, one transaction
 
-Every operation that touches workspace data runs as one transaction sent in one network round trip (postgres.js pipelines the statements of `sql.begin` when they are returned as an array):
+Every operation that touches workspace data runs as one transaction sent in one network flight: a single simple-protocol message that holds every statement of the request and carries no bind parameters.
 
 ```sql
-begin;
-select platform.begin_request($workspace, $user, $principal, $app, $request_id,
-                              $expected_access_version, $expected_schema_version);
+select set_config('platform.args', $q7f3k2${"workspace": "…", "user": "…", "principal": "…", …}$q7f3k2$, true);
+select platform.begin_request();
 <data statement(s) generated by the compiler>
-commit;
 ```
 
-> **Review note F1.1 (18 Dec 2026): corrected by this note; the proof is pending (owner question Q1).** The parenthesis in the first paragraph of this section is wrong. In postgres.js 3.4.7, `sql.begin` awaits `BEGIN`, then runs the callback, then awaits `COMMIT` (`src/index.js`, function `begin`), so the adapter's `transaction()` of Appendix D6 costs at least three round trips. The hot path therefore does not use `sql.begin`. The adapter gains a `pipeline(statements)` method that takes one reserved connection, writes `begin`, `begin_request`, the data statements and `commit` to it without awaiting in between, and then awaits all results (a reserved connection of this client sends queued statements at once, up to `max_pipeline`). When a statement fails, the transaction is aborted, the statements after it fail with `25P02` and `commit` ends as a rollback. "Round trip" in sections 7, 8 and 20 means one such flight, and the counter of section 20 counts flights. `transaction()` stays in use where the count does not matter (schema changes, imports). This is the first thing to prove on real PostgreSQL through Intel's client settings. *Why:* the one-round-trip budget is the first priority and has to rest on what the client really does.
+PostgreSQL runs the statements of one such message as one implicit transaction: it commits after the last statement, and the first error rolls everything back and skips the rest. The message contains no `begin` and no `commit`.
 
-`platform.begin_request` is one `plpgsql` function that:
+Why this form: measured on 18 December 2026 on PostgreSQL 16 with postgres.js 3.4.7 and Intel's setting `prepare:false`, through a proxy that counts flights ([evidence/single-flight.mjs](evidence/single-flight.mjs)).
 
-1. takes `pg_advisory_xact_lock_shared(<workspace key>)`. Schema changes take the exclusive form of the same lock, so no data statement ever runs against a half-changed table. Shared advisory locks are held in memory and write nothing;
+| Way of sending `begin_request` and one data statement | Flights |
+|---|---|
+| `sql.begin` with bound parameters (this document as first written) | 6 |
+| `sql.begin` without parameters | 3 |
+| Statements queued on a reserved connection, with bound parameters | 5 |
+| Statements queued on a reserved connection (`begin`, statements, `commit`), without parameters | 1 |
+| One message, without parameters, implicit transaction (the form above) | 1 |
+| One message with an explicit `begin` … `commit` | 1, but an error skips the `commit` and leaves the pooled connection inside a failed transaction |
+
+Two facts of the client explain the numbers: `sql.begin` awaits `BEGIN` and `COMMIT` separately, and with `prepare:false` every statement that has a bound parameter is described first, which costs a second flight per statement.
+
+Rules that follow:
+
+1. The hot path does not use the adapter's `transaction()` (Appendix D6). The adapter gains `request(text)`, which sends one message with `getSql().unsafe(text)` and returns one result per statement. `transaction()` stays in use where the count does not matter (schema changes, imports, the worker).
+2. Values never appear in SQL text. They travel as JSON inside a dollar-quoted literal whose tag is random per request and is checked not to occur in the document. One function in the adapter builds that literal and nothing else may; a fuzz test covers it. Statements read values by key with a cast, and a save unpacks its rows once with `jsonb_to_recordset`, not once per value. A statement may carry its own literal in a leading common table expression instead of reading the request's.
+3. A value read from JSON is not a constant to the planner. Phase 0 measures the queries of section 20 in this form. Where a plan suffers, the compiler may emit that one value as a typed literal through the same adapter function, for numbers, uuids, dates and booleans only, never for text.
+4. If this form cannot be used through Intel's own client module, the second choice is the reserved-connection form of the table. Three or more round trips are accepted only after both were tried, with the evidence recorded (owner decision D18).
+
+"Round trip" in this document means one such flight, and the counter of section 20 counts flights.
+
+> **Review F1.1 (18 Dec 2026).** The request is now one message without bind parameters instead of a pipelined `sql.begin`. *Why:* the client does not send `sql.begin` in one round trip (6 flights measured); the owner asked for a single trip to be found before any fallback is accepted (D18), and this form was measured at 1.
+
+`platform.begin_request` is one `plpgsql` function that reads its arguments from `platform.args` and:
+
+1. takes the shared workspace lock with `pg_try_advisory_xact_lock_shared(<workspace key>)` and raises `PV004` (schema change in progress) at once when it is not granted. It never waits. Schema changes take the exclusive form of the same lock (section 7.2), so no data statement ever runs against a half-changed table. Shared advisory locks are held in memory and write nothing;
 2. sets transaction-local settings: `search_path` to the workspace schema, `statement_timeout` (default 15 s), `lock_timeout` (3 s), and the actor settings read by the audit triggers (`platform.user`, `platform.principal`, `platform.app`, `platform.request`);
-3. reads `access_version`, `schema_version` and `archived_at` of the workspace and raises SQLSTATE `PV001` (stale versions; the message carries the current values) or `PV002` (archived, for writes) when they do not match.
+3. reads `access_version`, `schema_version` and `archived_at` of the workspace and raises SQLSTATE `PV001` (stale versions; the message carries the current values) or `PV002` (archived, for writes) when they do not match. For the principals `guest`, `link` and `recipient` it also checks the grant row: `revoked_at is null and expires_at > now()` (section 9.2);
+4. switches to the workspace's database role with `set_config('role', …, true)` as its last step, so every statement after it runs with rights on that workspace only (section 9.5);
+5. returns the latest `seq` of the workspace's audit log (section 12.5).
 
-> **Review note F1.2 (18 Dec 2026): resolved; replaces the lock in item 1 and the schema-change limits of 7.2 and 11.3 step 4.** `begin_request` takes the shared lock with `pg_try_advisory_xact_lock_shared` and raises `PV004` (schema change in progress) at once when it is not granted. It never waits, so it no longer matters that `lock_timeout` is set after it. The server retries from outside the pool (3 attempts, 100 to 400 ms apart) and then answers with a retryable "workspace is being updated". A schema change takes the exclusive lock the same way, with `pg_try_advisory_xact_lock`, retried from outside the transaction for up to 5 s, so it never queues in front of readers. Inside a web request a schema change may run for at most 5 s and touch at most 20,000 rows (starting values); anything larger is applied by the worker on the worker's own connection. While a large change runs, that one workspace is paused and nothing else is. Building a copy and swapping it in is not part of the first release; add it if a measured pause exceeds 60 s. *Why:* as written, every request of the workspace would wait behind a 60 s change while holding one of five shared connections, which stops every TrialAgents app.
+On `PV004` the server retries from outside the pool (3 attempts, 100 to 400 ms apart) and then answers with a retryable "workspace is being updated".
 
-Because the statements are pipelined, a raised error aborts the transaction and the following statements are not executed. Prove this with a test on real PostgreSQL through Intel's client settings (`prepare:false`) before building on it; if the service is ever put behind a transaction pooler, repeat the test there. The server then reloads what is stale (the access snapshot, the catalog, or both), recompiles and retries once. A second failure is returned to the client as `access_changed` or `schema_changed`, which the interface already handles (Appendix A §5c lists the codes it knows).
+> **Review F1.2 (18 Dec 2026).** The workspace lock is now tried, never waited for, by readers and by schema changes alike. *Why:* as first written, every request of a workspace would wait behind a schema change of up to 60 s while holding one of five shared connections, which would stop every TrialAgents app.
+
+A raised error rolls the transaction back and the statements after it are not executed. The measurement above showed this: a refused save changed no row and left the connection clean for the next request. Phase 0 turns the script into a permanent test, repeats it through Intel's own client module, and repeats it behind a transaction pooler if the service is ever put behind one. The server then reloads what is stale (the access snapshot, the catalog, or both), recompiles and retries once. A second failure is returned to the client as `access_changed` or `schema_changed`, which the interface already handles (Appendix A §5c lists the codes it knows).
 
 The same holds for errors `42P01`, `42703` and `42804` (missing table or column, type mismatch): treat as a stale catalog, reload, retry once.
 
@@ -396,19 +434,19 @@ No statement in the hot path takes a row lock on `platform.workspaces`. The curr
 - Reads and saves: one connection for one round trip.
 - Operations that wait on something external (connector calls, email sends, bundling, text extraction) do their database work before and after in two separate short transactions and hold no connection in between.
 - Imports: rows are inserted in statements of at most 1,000 rows, inside one transaction, with a ceiling of 50,000 rows per import and a statement timeout of 60 s.
-- Schema changes: one transaction, exclusive advisory lock, `lock_timeout` 3 s, statement timeout 60 s; larger rewrites are refused with a clear message and done by the worker in the same single-transaction way during low load (section 11.3).
+- Schema changes: one transaction. The exclusive advisory lock is taken with `pg_try_advisory_xact_lock`, retried from outside the transaction for up to 5 s, so a change never queues in front of readers; `lock_timeout` 3 s. Inside a web request a change may run for at most 5 s and touch at most 20,000 rows (starting values). Anything larger is applied by the worker on its own connection, in the same single-transaction way (section 11.3). While a large change runs, that one workspace is paused and nothing else is. Building a copy and swapping it in is not part of the first release; add it if a measured pause exceeds 60 s.
 
 ### 7.3 Idempotency
 
-Every write operation accepts a client `requestKey` (the interface already sends one for `save_app_records`). The first statement of a keyed write inserts into `platform.request_keys` with `on conflict do nothing returning`; a conflict returns the stored result with `replayed: true`. Keys are kept 24 hours.
+Every write operation accepts a client `requestKey` (the interface already sends one for `save_app_records`). In a keyed write the statement after `begin_request` is `select platform.claim_request_key()`, which reads the key and a digest (a hash of the canonical changes) from the arguments and inserts the key. If the key exists it raises `PV005` (same digest: a replay) or `PV006` (same key, different payload: `409 key_reused`), and the raise stops the message before the write statement runs, as `PV001` does. The write statement stores its own result in the key row as its last common table expression, so key, data and result commit together or not at all. On `PV005` the server reads the stored result in a second flight and returns it with `replayed: true`. A duplicate that arrives while the first is still running waits on the unique index until the first commits and then takes the same path. Keys are kept 24 hours. Test: the same save sent twice at once, and twice in sequence, changes the rows once.
 
-> **Review note F1.6 (18 Dec 2026): resolved; replaces the mechanism above.** `on conflict do nothing returning` returns no row on a conflict and does not stop the statements sent after it. Instead, the second statement of a keyed write is `select platform.claim_request_key(workspace, user, key, digest)`, where the digest is a hash of the canonical changes. It inserts the key. If the key exists it raises `PV005` (same digest: a replay) or `PV006` (same key, different payload: `409 key_reused`), and the raise aborts the transaction before the write statement runs, exactly as `PV001` does. The write statement stores its own result in the key row as its last common table expression, so key, data and result commit together or not at all. On `PV005` the server reads the stored result in a second flight and returns it with `replayed: true`. A duplicate that arrives while the first is still running waits on the unique index until the first commits and then takes the same path. Test: the same save sent twice at once, and twice in sequence, changes the rows once. *Why:* a retried save must never apply twice.
+> **Review F1.6 (18 Dec 2026).** Replaces `insert … on conflict do nothing returning`, which returns no row on a conflict and does not stop the statements sent after it. *Why:* a retried save must never apply twice.
 
 ## 8. Reads and writes
 
 ### 8.1 Structured query
 
-One query shape is accepted from every caller (interface, app SDK, assistants) and compiled to parameterised SQL. There is no free-form SQL from clients.
+One query shape is accepted from every caller (interface, app SDK, assistants) and compiled to SQL that reads its values from the request's arguments (section 7.1). There is no free-form SQL from clients.
 
 ```ts
 type Query = {
@@ -427,10 +465,10 @@ type Aggregate = { table, groupBy?: FieldKey, metrics: {op:'count'|'sum'|'avg'|'
 ```
 
 - Filter operators: today's `equals, contains, empty` (`src/shared/schema.ts`) plus `not_equals, in, gt, gte, lt, lte, between, not_empty` for the SDK and assistants.
-- The compiler works only from the catalog snapshot and the access snapshot. Identifiers come from `physical_name` values it loaded itself; every value is a bound parameter.
+- The compiler works only from the catalog snapshot and the access snapshot. Identifiers come from `physical_name` values it loaded itself; every value travels in the request's JSON arguments (section 7.1), never in SQL text.
 - Rows are returned in today's shape `{id, version, data: {<field key>: value}}`. When the caller is an app, field keys are the keys of its binding (`platform.app_binding_columns.field`), so a merged or re-pointed column keeps the name the app uses.
-- A batch of up to 12 queries (`queryMany`, today's `records.readMany` and `read_app_data`) is one pipelined transaction with one `begin_request`.
-- The count for a filtered page is a second statement in the same pipeline. For the SDK, `count` is off by default.
+- A batch of up to 12 queries (`queryMany`, today's `records.readMany` and `read_app_data`) is one message with one `begin_request`.
+- The count for a filtered page is a second statement in the same message. For the SDK, `count` is off by default.
 - Project scope: when the app's manifest scope is `project`, the compiler adds `exists (select 1 from _project_rows where project_id = $p and table_id = $t and row_id = id)`.
 
 ### 8.2 Write path
@@ -447,12 +485,16 @@ save(changes: Change[1..50], {requestKey, app?})
 1. Validate in process with the ported `validation.ts` against the catalog (types, required, choices, limits, link targets of the right table). Link targets are verified by the foreign key, not by a prior read.
 2. Check write access against the snapshot (and, through an app, the binding column modes).
 3. Calculated columns need no step here: the database evaluates them (section 6.5).
-4. Send one pipelined transaction: `begin_request`, the idempotency insert, then **one** statement for the whole save, built from data-modifying common table expressions, one per change:
+4. Send one message (section 7.1): the arguments, `begin_request`, `claim_request_key` (7.3), then **one** statement for the whole save, built from data-modifying common table expressions, one per change:
    `with u1 as (update t set …, _version = _version + 1, _updated_at = now(), _updated_by = $u where id = $id and _version = $expected returning …), u2 as (…) select platform.require_rows((select count(*) from u1) + …, $n), …`.
 5. An update that matches no row means a version conflict or a missing row. `platform.require_rows` raises `PV003` when the number of affected rows differs from the number of changes, so a save applies completely or not at all. On `PV003` the server runs the slow path: read the current rows and, from the audit log, the fields changed since `expectedVersion`. If none of the fields in the change were touched, re-apply on the current version; otherwise return `409 stale_value` with the newer value per field, as today.
 6. Unique-index violations (`23505`) return `409 conflict` naming the field; foreign-key violations (`23503`) return `invalid_input` naming the link.
 
-> **Review note F1.8 (18 Dec 2026): resolved from decision A2 of 19 November ("the platform enforces table access for records, linked apps, assistants ... and history").** The compiler applies the access snapshot to every table a statement touches, not only the one named in `table`: the source table of a `lookup`, the target of a relationship whose label or fields are returned, and the tables behind `groupBy` and metrics. A calculated or linked value whose source the caller cannot read is treated as a column the caller cannot read: left out of rows and refused in `filter`, `sort`, `search` and `aggregate`. `_search` holds stored columns of its own row only, so search cannot reach another table. Writes: a link may be set only to a row in a table the caller can read and, through an app with scope `project`, only to a row of that project (an `exists` on `_project_rows` inside the save statement, no extra flight). `update_record`, `archive_record` and `restore_record` through such an app carry the same project predicate, and `create_record` adds the `_project_rows` row in the same statement. The fuzz test of 9.5 gains a cross-table and a cross-project variant. *Why:* 8.1 scoped project reads only, and nothing said what a lookup or a link shows of a table the reader has no access to.
+Access through other tables. The compiler applies the access snapshot to every table a statement touches, not only the one named in `table`: the source table of a `lookup`, the target of a relationship whose label or fields are returned, and the tables behind `groupBy` and metrics. A calculated or linked value whose source the caller cannot read is treated as a column the caller cannot read: left out of rows and refused in `filter`, `sort`, `search` and `aggregate`. `_search` holds stored columns of its own row only, so search cannot reach another table.
+
+Writes follow the same rule. A link may be set only to a row in a table the caller can read and, through an app with scope `project`, only to a row of that project (an `exists` on `_project_rows` inside the save statement, no extra flight). `update_record`, `archive_record` and `restore_record` through such an app carry the same project predicate, and `create_record` adds the `_project_rows` row in the same statement. The fuzz test of 9.5 has a cross-table and a cross-project variant.
+
+> **Review F1.8 (18 Dec 2026).** Both paragraphs above are new and follow decision A2 of 19 November ("the platform enforces table access for records, linked apps, assistants … and history"). *Why:* 8.1 scoped project reads only, and nothing said what a lookup or a link shows of a table the reader has no access to.
 
 Record edits by a person, or by an assistant whose Data level is Edit, save directly (decision A6 of 19 November 2026). Changes to schema, access, apps, connectors and exchange go through a preview (section 13).
 
@@ -474,13 +516,19 @@ Rules, in evaluation order:
 3. **App role** = the person's row in `app_members`, else the app's `team_default_role` (`editor` by default, `viewer` or `none`), for members only. Guests and links never get the team default.
 4. **Table access.**
    - A table with `origin_app_id` follows the role on that app: none → no access, viewer → read, editor or owner → write.
-   - Any other table follows `platform.table_access`: the most specific row wins (person and table, then team and table, then person and all tables, then team and all tables). Default for members when no row exists: `edit` (verify against decision A2 and the Access page's defaults before fixing this).
+   - Any other table follows `platform.table_access`: the most specific row wins (person and table, then team and table, then person and all tables, then team and all tables). Default for members when no row exists: `edit` (owner decision D23). Guests and links never get this default, and an assistant stays capped by its Data level.
    - Through an app, the effective right on a table is the lower of the table right and the app role, and is further limited to the columns and modes of the app's binding.
 5. **Assistants.** For principal `chatgpt` or `claude`: the lower of the organization maximum, the person's own rights and the person's personal limit, separately for Data and for Apps. Data `view` removes writes; Data `blocked` removes all record access. Apps is `blocked` unless the person owns the target app or is creating a new one; Apps `edit` still requires a person's approval for every app change (decision A4).
-6. **External send.** Sending to people outside the workspace requires `workspace_members.external_send` or organization owner, and always a person.
+6. **External send.** Sending to people outside the workspace requires `workspace_members.external_send` or organization owner. The right belongs to a person. An assistant acting for that person sends under it, with Data level Edit, after confirming with the person in the conversation (owner decision D20, section 13.2 item 6).
 7. **Project scope.** An app whose manifest scope is `project` sees only rows in `_project_rows` for its project.
 
-> **Review note F4.1 (18 Dec 2026): partly resolved; the default for a table with no rule is open (owner question Q6).** Fixed now: (a) an app's own table follows the role on its origin app for everyone, also when other apps are bound to it: a person with no role on the origin app has no access to that table through any app, and sharing warns about it (decision A5); (b) a table has one origin app or none, never two; (c) after `merge_tables` the surviving table keeps its own origin and access rows, the absorbed table's access rows are archived with it, and the impact report lists every person who gains access to the absorbed rows; a merge that widens access is approved by an organization owner on the website only. *Why:* decision A2 requires that restricted data stays protected, and a builder needs one answer for each of these cases.
+Cases that follow from the rules above, stated so that nobody has to derive them:
+
+- An app's own table follows the role on its origin app for everyone, also when other apps are bound to it. A person with no role on the origin app has no access to that table through any app, and sharing warns about it (decision A5).
+- A table has one origin app or none, never two.
+- After `merge_tables` the surviving table keeps its own origin and access rows; the absorbed table's access rows are archived with it. The impact report lists every person who gains access to the absorbed rows, and a merge that widens access is approved by an organization owner on the website only.
+
+> **Review F4.1 (18 Dec 2026).** The default for a table with no rule is `edit` (D23), and the three cases above are spelled out. *Why:* with `view` as default, apps could not write to shared tables until an owner opened each one; decision A2 requires that restricted data stays protected through a merge.
 
 Who may change what: as in Appendix C §D.2 (an owner sets any role; an editor grants Editor or Viewer; a viewer grants Viewer; only owners lower or remove; never your own role; people only, never an assistant). Access requests and member removal with ownership transfer are kept as implemented today.
 
@@ -488,7 +536,7 @@ Access grid (`read_access_grid`, `save_access_grid`): the interface renders what
 
 ### 9.2 Snapshot
 
-Computed by one SQL statement per `(workspace, user, principal)`:
+Computed by one SQL statement per `(workspace, user, principal)`, and for `guest`, `link` and `recipient` per `(workspace, principal, grant)` (see the bullets below the type):
 
 ```ts
 type AccessSnapshot = {
@@ -505,7 +553,10 @@ type AccessSnapshot = {
 - Cached in process, least recently used, budget 8 MiB (roughly 2,000 snapshots), maximum age 24 hours. The 24 hours are the owner's "once per day"; the version check below is what makes it safe.
 - The effective rights of an app on its tables (role ∩ binding ∩ assistant level) are derived from the snapshot and the app's manifest in process and memoised per `(snapshot, app version)`.
 
-> **Review note F1.5 (18 Dec 2026): resolved.** For `guest`, `link` and `recipient` the cache key is `(workspace, principal, grant id)`, where the grant is the app share, the link or the exchange (with the account, for a claimed address). Two links never share a snapshot. Time is not a version: every snapshot carries `validUntil`, the earliest `expires_at` among the grants and connector permissions it contains, and is dropped at that moment; and for these three principals `begin_request` itself checks `revoked_at is null and expires_at > now()` on the grant row, in the same flight, on every request. Test: a share that expires between two requests is refused on the second although nothing was written in between. *Why:* expiry does not fire a trigger, so `access_version` alone would leave an expired share usable for up to 24 hours, and a key without the grant would mix two links.
+- For `guest`, `link` and `recipient` the cache key is `(workspace, principal, grant id)`, where the grant is the app share, the link or the exchange (with the account, for a claimed address). Two links never share a snapshot.
+- Time is not a version. Every snapshot carries `validUntil`, the earliest `expires_at` among the grants and connector permissions it contains, and is dropped at that moment. For these three principals `begin_request` also checks the grant row on every request, in the same flight (section 7.1). Test: a share that expires between two requests is refused on the second although nothing was written in between.
+
+> **Review F1.5 (18 Dec 2026).** The two rules above are new. *Why:* expiry does not fire a trigger, so `access_version` alone would leave an expired share usable for up to 24 hours, and a key without the grant would mix two links.
 
 ### 9.3 Invalidation
 
@@ -523,13 +574,14 @@ Nothing in sections 7 to 9 depends on a single process: each cache entry is vali
 
 ### 9.5 Isolation between workspaces
 
-- `search_path` is set to exactly one workspace schema for the transaction; generated SQL never qualifies a table with another schema.
+- `search_path` is set to exactly one workspace schema for the transaction; generated SQL never qualifies a table with another schema, and a test asserts that compiled SQL contains no schema-qualified name. `search_path` decides which table a name means. It is not a privilege, so it is the first barrier and not the only one.
 - The schema name comes from `platform.workspaces` by workspace id after the access gate, never from client input.
-- Control-plane tables in `platform` that carry a `workspace_id` (apps, versions, previews, connectors, documents, blobs, exchange tables and the rest) have forced row-level security with one plain policy: `workspace_id = any(<the workspace ids set by begin_request for this transaction>)`. This is a second barrier behind the router, costs one comparison, and is what the ported exchange queries rely on (section 16). Operations that span workspaces (Home, Database across workspaces, "Shared with me") set the list of workspaces the principal may see. Verify that the database role is neither superuser nor `BYPASSRLS`.
-- Optional hardening, not required for the first release: one database role per workspace with rights on its schema only, selected by `set local role`. Decide after measuring; record in `DECISIONS.md`.
-- Test: a fuzz test issues every operation with workspace A's session and workspace B's identifiers and expects "not found" for all.
+- **One database role per workspace, from launch (owner decision D19).** Creating a workspace creates a role without login, named in `platform.workspaces.db_role`, and grants it: usage on its own schema; select, insert and update on that schema's tables through default privileges, and insert only on `_audit`; execute on the Platform's functions; and what it needs on the row-secured tables of `platform`. The service's login role is a member of every workspace role. `begin_request` switches to the workspace role as its last step, for that transaction only, so a statement that names another workspace's schema fails with `42501` whatever the compiler produced. Schema changes and the worker's own jobs run as the login role. An operation that needs rows of several workspaces sends one message per workspace. This was shown to work inside one message on PostgreSQL 16 on 18 December 2026 (same evidence script). Phase 0 measures its cost and confirms that the production database user may create roles; if it may not, stop and ask the owner.
+- Every table in `platform` that belongs to a workspace carries `workspace_id not null`, including those the sketch of 6.2 shows without it (`columns`, `app_versions`, `app_files`, `app_members`, `app_bindings`, `app_binding_columns`, `app_person_context`, `app_shares`, `app_access_requests`, `document_versions`, `document_text`). A child table references its parent with a composite foreign key `(workspace_id, <parent id>)`, so a row cannot point into another workspace. All of them have forced row-level security with one plain policy: `workspace_id = any(<the workspace ids set by begin_request for this transaction>)`. It costs one comparison and is what the ported exchange queries rely on (section 16). A test lists every `platform` table and fails for one that has neither the column with the policy nor an entry in a short list of global tables (organizations, their members, invitations, templates).
+- Operations that span workspaces (Home, Database across workspaces, "Shared with me") set the list of workspaces the principal may see and read `platform` tables only. Verify that the login role is neither superuser nor `BYPASSRLS`.
+- Test: a fuzz test issues every operation with workspace A's session and workspace B's identifiers and expects "not found" for all. A second test runs hand-written SQL that names workspace B's schema under workspace A's role and expects `42501`.
 
-> **Review note F1.3 (18 Dec 2026): partly resolved; database roles are open (owner question Q2).** (a) Every table in `platform` that belongs to a workspace carries `workspace_id not null`, including those the sketch of 6.2 shows without it (`columns`, `app_versions`, `app_files`, `app_members`, `app_bindings`, `app_binding_columns`, `app_person_context`, `app_shares`, `app_access_requests`, `document_versions`, `document_text`). A child table references its parent with a composite foreign key `(workspace_id, <parent id>)`, so a row cannot point into another workspace, and all of them get the forced policy. A test lists every `platform` table and fails for one that has neither the column with the policy nor an entry in a short list of global tables (organizations, their members, invitations, templates). (b) `search_path` decides which table a name means; it is not a privilege. It stays the first barrier only because no SQL comes from clients, and a test asserts that compiled SQL contains no schema-qualified name. (c) Whether one database role per workspace is required from launch, instead of "optional hardening" above, is with the owner. *Why:* the policy of this section could not apply to tables that lack the column; the column and the key cost nothing per request.
+> **Review F1.3 (18 Dec 2026).** `workspace_id`, composite keys and the policy now cover every workspace-owned table, and a database role per workspace is required from launch (D19) where it was optional hardening. *Why:* the policy could not apply to tables that lacked the column, and `search_path` alone is name resolution, not a privilege.
 
 ## 10. Audit
 
@@ -552,9 +604,9 @@ indexes: (table_id, row_id, seq desc), (at desc), (app_id, at desc), (user_id, a
 
 - `platform.org_audit`: events above a workspace (membership, owners, assistant maximum, invitations, account linking, billing). Same columns without row fields.
 - Both are append-only: a trigger rejects `update` and `delete`. A deleted workspace is kept, inaccessible, for 90 days and then its schema is dropped and with it its log (owner decision D11: 90 days for everything).
-- When `_audit` of a workspace exceeds a size threshold (start with 5 million rows) the worker converts it to monthly partitions. Not needed before then.
+- The worker records the row count and size of every `_audit` once a day. Partitioning by month is designed when a workspace approaches 5 million rows; it is not built in the first release.
 
-> **Review note F3.1 (18 Dec 2026): accepted; the automatic conversion above is not built in the first release.** The worker records the row count and size of every `_audit` once a day. Partitioning is designed when a workspace approaches 5 million rows. *Why:* the build starts empty, and decision P8 of 19 November adds capacity on measured need, not on estimates.
+> **Review F3.1 (18 Dec 2026).** The automatic conversion to monthly partitions was removed. *Why:* the build starts empty, and decision P8 of 19 November adds capacity on measured need, not on estimates.
 
 ### 10.2 How rows get there
 
@@ -565,7 +617,9 @@ indexes: (table_id, row_id, seq desc), (at desc), (app_id, at desc), (user_id, a
 - Reads by members are not logged. Reads by `recipient`, `guest` and `link` principals of documents are logged (the exchange module already records views; keep its own event tables, section 16).
 - Values are stored whole. A text value above 64 KB is stored as its hash plus the first 8 KB; such a change cannot be undone automatically and the log says so.
 
-> **Review note F2.4 (18 Dec 2026): resolved.** Link tables (`l_...`) and `_project_rows` get the same statement-level triggers. A change of links is logged against the source row: one `_audit` row per source row with `changes = {"<relationship column id>": [ids before, ids after]}`; a change of project membership is logged as action `row.project` with the project ids before and after. The write path raises the source row's `_version` and `_updated_at` in the same statement, so history, `stale_value` and undo treat a link change like any other field change. Rows changed by a foreign key's `set null` are logged by the referencing table's own triggers, under the actor that caused the delete. The audit completeness test covers link tables and project membership. *Why:* "every workspace table" did not clearly include them, and undo and history depend on the log being complete.
+- **Links and project membership:** link tables (`l_…`) and `_project_rows` get the same statement-level triggers. A change of links is logged against the source row: one `_audit` row per source row with `changes = {"<relationship column id>": [ids before, ids after]}`; a change of project membership is logged as action `row.project` with the project ids before and after. The write path raises the source row's `_version` and `_updated_at` in the same statement, so history, `stale_value` and undo treat a link change like any other field change. Rows changed by a foreign key's `set null` are logged by the referencing table's own triggers, under the actor that caused the delete. The audit completeness test covers link tables and project membership.
+
+> **Review F2.4 (18 Dec 2026).** The bullet on links and project membership is new. *Why:* "every workspace table" did not clearly include them, and undo and history depend on the log being complete.
 
 ### 10.3 Reading the log
 
@@ -588,12 +642,14 @@ Column ids in `changes` are translated to current labels when read, so history s
 - tables (key, label, origin app, live row estimate from `pg_class.reltuples`, last change), columns (key, label, kind, required, unique, derivation, null fraction and distinct estimate from `pg_stats`), links, indexes;
 - which apps are bound to each table and column, with mode;
 - **similar tables**: pairs whose column keys and kinds overlap by at least 60 percent, or that were created from the same template contract;
-- **similar columns** within a table: same kind and a normalised label distance below a threshold, or complementary null patterns;
+- **similar columns** within a table: same kind and labels that are equal after normalisation (case, spaces, punctuation, singular and plural);
 - unused columns (bound by no app, null fraction above 0.99) and tables with no bound app.
 
 Exact counts are available on request (`exact: true`), bounded by the statement timeout.
 
-`find_duplicates(table, by?)`: candidate groups of rows that look like the same thing. Default keys: the `unique_key` columns, else the first text column, compared after lower-casing and removing punctuation, plus trigram similarity above 0.85 within blocks sharing the first three characters. Returns at most 200 groups, each with the rows and the differing fields.
+`find_duplicates(table, by?)`: groups of rows that have the same value in the chosen columns after normalisation (lower case, trimmed, punctuation and repeated spaces removed). Default columns: the `unique_key` columns, else the first text column. Returns at most 200 groups, each with the rows and the differing fields. It reports; it never merges or corrects (decision X4 of 19 November).
+
+> **Review F3.2 (18 Dec 2026).** Trigram similarity for near-identical rows, label distance and null-pattern statistics wait for a later release (owner decision D25). *Why:* exact matching on declared keys is what decision X4 asks for and needs no comparison across a whole table.
 
 ### 11.2 Changes
 
@@ -613,13 +669,16 @@ Every schema change is a preview (section 13) of kind `schema_change` holding a 
 
 ### 11.3 Plan, approve, apply
 
-1. **Plan** (`plan_schema_change`): validates the steps against the catalog, then computes the impact with read-only queries: rows affected, apps and views affected, values that will not convert, uniqueness conflicts, estimated duration. Stores the preview with the `schema_version` it was planned against. An assistant may call this.
-2. **Approve**: a person with the right (organization owner; or app owner for the app's own tables) approves on the website, or in the panel with an approval token (section 13.2).
-3. **Apply**: one transaction — exclusive advisory lock on the workspace, `schema_version` re-checked, all steps executed (PostgreSQL DDL is transactional), catalog updated, `schema_version` incremented (and `access_version` where bindings changed), one audit row with the full plan and counts. Any failure rolls everything back.
-4. Plans estimated above 30 seconds, or above 200,000 affected rows, are not applied inside a web request. The worker applies them, still as one transaction, and the preview shows "applying".
-5. **Restore**: archived tables, columns and absorbed rows can be restored for 90 days (owner decision D11). Restoring a merged table re-points bindings back using the stored plan and `_merge_map`.
+1. **Plan** (`plan_schema_change`): validates the steps against the catalog, then computes the impact with read-only queries: rows affected, apps and views affected, values that will not convert, uniqueness conflicts, people who gain access, estimated duration. Stores the preview with the `schema_version` it was planned against and a hash of what the checks found. An assistant may call this.
+2. **Approve**: an organization owner approves any schema change. An app owner may approve only `create_table` and `add_column` for the app's own tables; every other step, and every step on another table, needs an organization owner (owner decision D22; decisions R3 and A2 of 19 November). Approval is given on the website, or in the panel with an approval token (section 13.2).
+3. **Apply**: one transaction — exclusive advisory lock on the workspace (taken as in section 7.2), `schema_version` re-checked, the checks of the plan run again, all steps executed (PostgreSQL DDL is transactional), catalog updated, `schema_version` incremented (and `access_version` where bindings changed), one audit row with the full plan and counts. Any failure rolls everything back.
+4. **Re-validation at apply.** Rows can change between plan and apply without changing `schema_version`. Under the exclusive lock the checks behind the impact report are therefore run again: values that do not convert, uniqueness conflicts, the matched pairs of a `merge_tables`, the `_version` of every row named in a `merge_rows`. The apply stops with "changed since review" when a new blocker appears or the matched set differs from the one reviewed. Counts that merely differ are written to the audit row.
+5. Plans estimated above 5 seconds, or above 20,000 affected rows (starting values), are not applied inside a web request. The worker applies them, still as one transaction, and the preview shows "applying".
+6. **Restore** (owner decisions D11 and D21): archived tables, columns and absorbed rows can be restored for 90 days. A merge is reverted in full only while no row it touched has been edited since. The audit rows of the apply, which share one request id, hold every value the merge overwrote and every link and binding it re-pointed; the revert applies their inverse after checking the `_version` of each row, as undo does. Once any affected row has changed, the full revert is refused with the list of changed rows, and restore does the lesser thing: it brings the archived table, column or rows back as they were at the merge and leaves the surviving table's current data and the apps' connections as they are, with a report of what was not reverted. Nothing is resolved automatically.
 
-> **Review note F1.10 (18 Dec 2026): re-validation resolved; what restore promises is open (owner question Q4).** Rows can change between plan and apply without changing `schema_version`. At apply, under the exclusive lock, the checks behind the impact report are therefore run again (values that do not convert, uniqueness conflicts, the matched pairs of a `merge_tables`, the `_version` of every row named in a `merge_rows`). The apply stops with "changed since review" when a new blocker appears or the matched set differs from the one reviewed; a hash of that set is stored with the preview. Counts that merely differ are written to the audit row. The audit rows of the apply, which share one request id, already hold every value a merge overwrote and every link it re-pointed, so no second store is needed for a restore. *Why:* a person approves an impact report, and the change must be the one that report described.
+> **Review F2.1 (18 Dec 2026).** An app owner's approval is limited to adding tables and columns for the app's own tables (D22). *Why:* decisions R3 and A2 give app ownership no database administration beyond new tables for the app.
+>
+> **Review F1.10 (18 Dec 2026).** Step 4 is new, and step 6 says what a restore promises after later edits (D21). *Why:* a person approves an impact report, so the change applied must be the one that report described; and a merge cannot be undone exactly once the merged rows have been edited.
 
 ### 11.4 Keeping apps connected
 
@@ -653,7 +712,9 @@ Limits: 200 files and 2 MB of source per version; built document 3 MB; manifest 
 
 Version states: `draft` (visible to its author and the app owners; saves disabled, as for today's previews), `published` (what everyone else runs), `superseded`. Publishing is a preview of kind `publish_app` approved by an app owner (decision A3). If the new manifest changes roles, connectors, email or exchange use, the installation dialog is shown again before it applies (decision A4).
 
-> **Review note F2.5 (18 Dec 2026): resolved by decision A12 of 19 November ("No rollback or restore action for previous versions"; "a correction to a published app goes through a new reviewed revision").** No operation puts an older version back in place. Bringing an old version back means creating a new draft from its files (`read_app`, then `write_app`) and publishing it. That runs the same manifest check and, where roles changed, the same installation dialog as any revision, so roles are always checked against the bindings as they are now. Bindings therefore stay per app, not per version. SCOPE.md 5.1 ("any version can be restored") is reworded when the scope is finalised. *Why:* bindings per version would only be needed for an in-place restore, which an earlier owner decision already excludes.
+No operation puts an older version back in place (decision A12 of 19 November: "No rollback or restore action for previous versions"; "a correction to a published app goes through a new reviewed revision"). Bringing an old version back means creating a new draft from its files (`read_app`, then `write_app`) and publishing it. That runs the same manifest check and, where roles changed, the same installation dialog as any revision, so roles are always checked against the bindings as they are now. Bindings therefore belong to the app, not to a version.
+
+> **Review F2.5 (18 Dec 2026).** The paragraph above is new. *Why:* bindings per version would only be needed for an in-place restore, which an earlier owner decision already excludes.
 
 ### 12.2 Runtimes
 
@@ -668,13 +729,15 @@ Version states: `draft` (visible to its author and the app owners; saves disable
 **Build at publish and at preview.** Input files → one self-contained HTML document:
 
 - `index.html` entry: local scripts, styles and images referenced by relative path are inlined. No bundler is involved.
-- `.ts`, `.tsx`, `.jsx` entry, or any `import`: bundled with esbuild (`format: 'iife'`, `platform: 'browser'`, no network, no file system outside the version's files). Bare imports resolve only against `app/vendor/` (start with: `preact`, `preact/hooks`, `react` and `react-dom` aliased to `preact/compat`, `htm`, the SDK `@trialagents/app`, the kit style sheet). Anything else is a build error that names the allowed list. There is never a package install at build or run time.
-- esbuild runs as its own child service, one build at a time, queue of 3, 10 s per build, stopped after 60 s idle, and holds no database connection. Its memory is part of the memory gate. If the gate fails, fall back to `sucrase` for syntax plus a minimal module concatenator and record the decision.
+- `.ts`, `.tsx`, `.jsx` entry, or any `import`: bundled with esbuild (`format: 'iife'`, `platform: 'browser'`, no network, no file system outside the version's files). Bare imports resolve only against `app/vendor/` (owner decision D24: `react` and `react-dom` themselves, not an alias; one chart library, one icon set and one date library, for example `recharts`, `lucide-react` and `date-fns`; `htm`; the SDK `@trialagents/app`; the kit style sheet; all at pinned versions recorded in `DECISIONS.md`). Anything else is a build error that names the allowed list. There is never a package install at build or run time.
+- esbuild runs as its own child service, one build at a time, queue of 3, 10 s per build, stopped after 60 s idle, and holds no database connection. Its memory is capped and is part of the memory gate. If the gate fails, memory is raised for all apps (SCOPE.md section 3, decision 1); there is no second bundler.
 - The built document is stored once under its SHA-256 (`app_versions.document_digest`).
 
-> **Review note F3.3 (18 Dec 2026): accepted; the `sucrase` fallback above is withdrawn.** One bundler only. If esbuild does not fit the memory gate, memory is raised for all apps, which the owner has already agreed (SCOPE.md section 3, decision 1). *Why:* two bundlers mean two sets of build behaviour for the same app source.
+What generated code may rely on. `read_guide` states, and one test per item proves: the vendored libraries with exact versions; that a bare import outside the list fails the build with the list in the message; the asset formats (PNG, JPEG, GIF, WebP, SVG, WOFF2, inlined as data URLs inside the 3 MB document); and what a sandboxed frame does not have (network, cookies, `localStorage`, IndexedDB, workers, downloads, pop-ups, forms that navigate). A library is added only by a reviewed pull request to `app/vendor/`, approved by the owner and recorded in `DECISIONS.md`, never at run time and never at an assistant's request.
+
+> **Review F3.3 (18 Dec 2026).** The `sucrase` fallback was removed. *Why:* two bundlers mean two sets of build behaviour for the same app source, and the owner already agreed to raise memory if needed.
 >
-> **Review note F4.2 (18 Dec 2026): partly resolved; the list of libraries is open (owner question Q7).** `read_guide` must state, and one test per item must prove: the vendored libraries with exact versions; that a bare import outside the list fails the build with the list in the message; the asset formats (PNG, JPEG, GIF, WebP, SVG, WOFF2, inlined as data URLs inside the 3 MB document); and what a sandboxed frame does not have (network, cookies, `localStorage`, IndexedDB, workers, downloads, pop-ups, forms that navigate). A library is added only by a reviewed pull request to `app/vendor/`, approved by the owner and recorded in `DECISIONS.md`, never at run time and never at an assistant's request. *Why:* an assistant can only write code that builds the first time if the supported set is stated exactly.
+> **Review F4.2 (18 Dec 2026).** The library list is the one of D24 and the paragraph above is new. *Why:* assistants write against React, and they can only write code that builds the first time if the supported set is stated exactly.
 
 **Containment.** Two nested frames:
 
@@ -710,7 +773,14 @@ navigate(route)  notice(kind, message)  openRecord(role, id)  on('data', handler
 
 Limits per app frame: 20 requests per second, 12 queries per batch, 50 changes per save, 1 MiB per message.
 
-> **Review note F1.11 (18 Dec 2026): resolved.** (1) Heartbeat: the shell answers a ping from the host every 2 s; after three missed answers the host unloads the app frame and shows the existing "app unavailable" state with the reason "stopped responding" and a reload action, and logs it for the app owner with the app version. (2) Where a browser runs the frame on the host's own thread the host cannot run that timer, so the host also sets a marker before it starts an app version and clears it on the first healthy answer. A marker still set at the next load means the last open froze the page, and the app is not started again until the person chooses to. (3) A message from the frame above 1 MiB or beyond the rate limit is dropped and counted; a frame that keeps exceeding them is unloaded. (4) The containment test also runs inside the ChatGPT and the Claude host (nested sandboxed frames, `srcdoc`, the shell policy). A host where it fails gets `compat-v2` and `standard` apps only until it passes. *Why:* native code runs without an interpreter, so nothing else stops an endless loop, and neither assistant host has yet been shown to allow the nested frames.
+Execution limits for native code:
+
+1. Heartbeat: the shell answers a ping from the host every 2 s. After three missed answers the host unloads the app frame and shows the existing "app unavailable" state with the reason "stopped responding" and a reload action, and logs it for the app owner with the app version.
+2. Where a browser runs the frame on the host's own thread the host cannot run that timer. So the host also sets a marker before it starts an app version and clears it on the first healthy answer. A marker still set at the next load means the last open froze the page, and the app is not started again until the person chooses to.
+3. A message from the frame above 1 MiB or beyond the rate limit is dropped and counted; a frame that keeps exceeding them is unloaded.
+4. The containment test also runs inside the ChatGPT and the Claude host (nested sandboxed frames, `srcdoc`, the shell policy). A host where it fails gets `compat-v2` and `standard` apps only until it passes.
+
+> **Review F1.11 (18 Dec 2026).** The four limits above are new. *Why:* native code runs without an interpreter, so nothing else stops an endless loop, and neither assistant host has yet been shown to allow the nested frames.
 
 ### 12.4 Compat runtime
 
@@ -748,7 +818,9 @@ Per-event limits stay: 100 capability calls, 4 MiB read budget, 15 s.
 
 Opening an app whose code the browser already holds costs one round trip: the first-screen `queryMany`.
 
-> **Review note F4.3 (18 Dec 2026): resolved.** `begin_request` also returns the latest `seq` of the workspace's `_audit`, at no extra flight, and every router response carries it as `dataSeq`. When the host sees a higher value than the one it holds, it asks once which tables changed since its value (`changed_tables(sinceSeq)`, limited to the last 1,000 log rows; beyond that it treats every table as changed), drops its cached rows of those tables and raises `on('data')` in the open apps bound to them. The existing 30-second re-check returns the same number. So an active tab or panel learns of a change by another person, tab or assistant on its next request, and an idle one within 30 s; the 120 s age limit stays as a backstop. No event stream is built in the first release. *Why:* the table above named `on('data')` without saying how the host learns of a change it did not make.
+How a host learns of a change it did not make. `begin_request` returns the latest `seq` of the workspace's `_audit`, at no extra flight, and every router response carries it as `dataSeq`. When the host sees a higher value than the one it holds, it asks once which tables changed since its value (`changed_tables(sinceSeq)`, limited to the last 1,000 log rows; beyond that it treats every table as changed), drops its cached rows of those tables and raises `on('data')` in the open apps bound to them. The existing 30-second re-check returns the same number. So an active tab or panel learns of a change by another person, tab or assistant on its next request, and an idle one within 30 s. The 120 s age limit stays as a backstop. No event stream is built in the first release.
+
+> **Review F4.3 (18 Dec 2026).** The paragraph above is new. *Why:* the table named `on('data')` without saying how the host learns of someone else's change.
 
 ### 12.6 Removed from app hosting
 
@@ -770,11 +842,17 @@ Today a confirmation counts as a person's click when it arrives through a panel-
 
 1. **Website:** confirmation requires the session cookie and the CSRF token. Principal `person`. Sufficient for every kind.
 2. **Panel:** confirmation requires a single-use approval token. The panel obtains it by calling the panel-only tool with `op: 'begin_approval'` and the preview digest; the token is returned in the tool result's `_meta`, which hosts do not show to the model, is bound to `{user, workspace, digest}`, lives 2 minutes and is stored hashed in `platform.approval_tokens`. The confirm call must carry it.
-3. **Website only**, never in the panel: access changes (`save_access_grid`, roles, team default, assistant levels), connector creation and credentials, external sends (exchange emails, invitations, publishing to recipients), member removal, schema changes that drop or merge. The panel shows the review link, as it does today for connectors.
+3. **Website only**, never in the panel: access changes (`save_access_grid`, roles, team default, assistant levels), connector creation and credentials, member removal, schema changes that drop or merge. The panel shows the review link, as it does today for connectors.
 4. The audit row of every approved change records the channel (`website`, `panel-chatgpt`, `panel-claude`) and the token id.
-5. A model-visible tool can never confirm. `commit_change` with a `review` argument (today model-visible, `src/server/mcp.ts:114`) is not carried over.
+5. A model-visible tool can never confirm a preview. `commit_change` with a `review` argument (today model-visible, `src/server/mcp.ts:114`) is not carried over.
+6. **Sends to people outside the organization** (owner decision D20): emails through either sender, exchange emails and invitations, publishing to recipients. One rule for all of them:
+   - A person's click on Send is the approval, on the website or in the panel, where the approval token of item 2 travels with the click. No second confirmation is added. A kept review screen whose button is that Send click stays as it is.
+   - An assistant sends after it has confirmed the recipients and the content with the person in the conversation. No click in the panel or on the website is required. The send tools take `confirmedWithUser: true` and refuse without it; their descriptions tell the assistant to show recipients, subject and text and to wait for a yes; they are annotated as having an effect outside, so that a host can ask in its own way. This is a send, not the confirmation of a preview, so item 5 stands.
+   - In both cases the person must hold the external-send right (section 9.1 rule 6), the limits and suppression lists of section 15.3 apply, and the audit row records the channel: `website`, `panel-chatgpt`, `panel-claude`, `conversation-chatgpt` or `conversation-claude`.
 
-Residual dependence, to be stated to the owner: in the panel, the platform still relies on ChatGPT and Claude to keep panel-only tools and `_meta` away from the model. The token adds a second barrier and an audit trail; it is not cryptographic proof of a human. Item 3 exists because of this.
+> **Review F1.4 and F2.2 (18 Dec 2026).** Item 6 replaces "external sends" in the website-only list and "an assistant's send is always a preview" in 15.3 (D20). *Why:* the same kind of send was treated in three different ways; the owner set one rule.
+
+Residual dependence, to be stated to the owner: in the panel, the platform still relies on ChatGPT and Claude to keep panel-only tools and `_meta` away from the model. The token adds a second barrier and an audit trail; it is not cryptographic proof of a human. Item 3 exists because of this. For item 6 the platform cannot check that the conversation took place: it relies on the assistant and on the host's own prompts, so an instruction hidden in a document or record that an assistant reads could cause a send. The external-send right, the recipient rule of the TrialAgents sender, the daily limits and the log bound the effect; revisit the rule if misuse is seen.
 
 ## 14. Interface compatibility
 
@@ -799,13 +877,13 @@ Only these. Log each in `docs/scopes/platform-rebuild-2026-12-17/UI_CHANGES.md` 
 2. Removal of automation elements: exactly the files of Appendix A §4a and the places of §4b. Rule: remove the element; do not leave an empty shell fed by an empty response.
 3. Removal of legacy mode: the branches behind `simpleApps === false` and `?legacy=1` (older record, document and activity tabs) and the four unimported files (Appendix A §3f). The rebuild always runs with `simpleApps` on. Before removing an operation marked "legacy" in Appendix A, verify that no screen reachable with `simpleApps` on calls it.
 4. Sign-in: links to `/auth/login`, `/auth/logout`, `/auth/security`, `/auth/connections` point to the Intel equivalents (section 5.2). The two-step sign-in screen (`src/web/MfaSettings.tsx`) and its entry are removed (owner decision D15).
-5. One addition: the "Shared with me" list (section 17.1), built from existing components and styles.
+5. One addition: the "Shared with me" list (section 17.1), built from existing components and styles, with a "Create your own workspace" action (section 5.3).
 6. The app frame host (`FrontendCodeRuntime.tsx`): the changes of section 12.4 and the native shell. No visual change.
 7. Wording that names automations in kept dialogs (archive, duplicate, remove member, assistant level descriptions; Appendix A §4b) is shortened by removing the automation clause only.
 
 8. Wording that an owner decision or this document requires, using existing components and with no change of layout: the help text of "JavaScript calculation" in the field editor (D17, section 6.5); one sentence in the sharing review saying that a shared document stays readable until the share ends (D14, section 16.3); the extraction label "recognised by ChatGPT" or "recognised by Claude" if no label exists (D4, section 6.6); the "applying" state of a schema change in the existing review (11.3); and the messages for new error codes (`busy`, `user_action_required`, workspace being updated, app stopped responding), shown through the shared notice or the existing "app unavailable" state.
 
-> **Review note F2.7 (18 Dec 2026): resolved by item 8 above.** *Why:* sections 6.5, 6.6, 11.3 and 16.3 already require these texts, while rule 4 of section 0 forbids any edit that is not in this list.
+> **Review F2.7 (18 Dec 2026).** Item 8 is new. *Why:* sections 6.5, 6.6, 11.3 and 16.3 already require these texts, while rule 4 of section 0 forbids any edit that is not in this list.
 
 Anything else that looks necessary is a deviation: record it and ask.
 
@@ -844,7 +922,9 @@ Environment (names only; values are set by the owner in the hosting dashboard): 
 
 "Follows a user action" is established by trusted frame code, not by the app: in the compat runtime the event kind is `click` or `submit`; in the native runtime the shell checks `navigator.userActivation.isActive` when it receives the call (activation inside the app frame is visible to its parent). Include this in the containment tests.
 
-> **Review note F1.4 and F2.2 (18 Dec 2026): partly resolved; confirmation of sends is open (owner question Q3).** What already bounds the data an app can send out: the destination is fixed by the connector (origin, path template, HTTPS only, no redirects); the operation must list the app and the person, and the manifest must declare it; parameters are limited to those the owner declared, with kind, choices and size; and an approval given through a preview is bound to the exact payload by its digest (13.1). Added: the connector activity records the size of the caller-supplied parameters of every call. Accepted as designed: a `read` operation that the owner allowed for an app runs without review, because sending data to that service is what the owner approved (SCOPE.md section 6, item 3). Not settled: user activation shows only that the person clicked something in the last seconds, not that they agreed to this payload or these recipients. Whether an email to an address outside the organization, or a `write` call, needs a confirmation drawn by the platform, and whether one rule covers exchange emails, app emails and assistant emails, is the owner's decision. *Why:* the rules of 13.2 item 3 (website only) and of 15.2 and 15.3 (a click in the app) currently treat the same kind of send differently.
+What bounds the data an app can send out through a connector: the destination is fixed by the connector (origin, path template, HTTPS only, no redirects); the operation must list the app and the person, and the manifest must declare it; parameters are limited to those the owner declared, with kind, choices and size; an approval given through a preview is bound to the exact payload by its digest (13.1); and the connector activity records the size of the caller-supplied parameters of every call. A `read` operation that the owner allowed for an app runs without review, because sending data to that service is what the owner approved (SCOPE.md section 6, item 3). Sends to people follow section 13.2 item 6.
+
+> **Review F1.4 (18 Dec 2026).** The paragraph above states the existing bounds in one place and adds the size record. *Why:* user activation shows only that the person clicked something, so the bounds have to come from what the owner configured, not from the click.
 
 All permission checks of today stay: the operation must list the person; through an app it must list the app and the manifest must declare it; for an assistant `aiEnabled` must be set. Mapped parameters are read server-side under the caller's rights.
 
@@ -865,9 +945,11 @@ send_email({sender: 'trialagents' | <connector id>, to: string[1..20], subject, 
 | Limits | Per workspace and per recipient per day (carry today's values from Appendix B §5.6; verify) plus the suppression and unsubscribe lists | The connector's own per-minute limits; the customer's Resend account bears the reputation |
 | Set-up | none | An assistant prepares the connector from a built-in recipe with `prepare_connector`; an owner approves it and enters the key and the sending address on the website |
 
-Rules for both: from an app, a send must follow a user action (as in 15.2); an assistant's send is always a preview that a person approves; a send to anyone outside the organization requires the external-send right. Every send is written to the outbox in the same transaction as its audit row and delivered by the worker (section 22), except verification codes, which are sent in the request as today (verify in Appendix B §5.8).
+Rules for both: from an app, a send must follow a user action (as in 15.2), and that click is the approval; an assistant sends after confirming with the person in the conversation (section 13.2 item 6, owner decision D20); a send to anyone outside the organization requires the external-send right. Every send is written to the outbox in the same transaction as its audit row and delivered by the worker (section 22).
 
-> **Review note F2.6 (18 Dec 2026): resolved; replaces "sent in the request as today" above.** Today nothing is sent in the request: the code email is queued and the worker, which polls every 2 s, sends it (Appendix B §5.8). With a 15 s worker loop that would be too slow, so the new behaviour is: the code email is written to the outbox and committed; the request answers at once; the web process then makes one delivery attempt straight away, holding no database connection (10 s timeout, `Idempotency-Key` = the email id, the row leased so that the worker does not send it as well). If the attempt fails the row stays queued and the worker retries with the normal backoff. The recipient page keeps its "send again" action under the existing limit of 5 codes per hour. *Why:* the sentence above described a behaviour that does not exist today, and a code that takes up to 15 s to leave is a visible regression.
+Verification codes must not wait for the worker's 15 s loop. The code email is written to the outbox and committed; the request answers at once; the web process then makes one delivery attempt straight away, holding no database connection (10 s timeout, `Idempotency-Key` = the email id, the row leased so that the worker does not send it as well). If the attempt fails the row stays queued and the worker retries with the normal backoff. The recipient page keeps its "send again" action under the existing limit of 5 codes per hour.
+
+> **Review F2.6 (18 Dec 2026).** Replaces "sent in the request as today". *Why:* today nothing is sent in the request; the worker, polling every 2 s, sends the code (Appendix B §5.8). With a 15 s loop that would be a visible regression.
 
 Delivery status: add a Svix-signed Resend webhook route, `POST /api/platform/webhooks/resend` (none exists in Intel; Appendix D7). It records events; the worker applies them to messages and to the suppression list. For customer-owned Resend accounts no webhook is received; their messages show "sent" only.
 
@@ -893,7 +975,7 @@ Appendix B §7 lists each coupling. In the rebuild:
 | Access: `external_send`, group owner, inspector exclusion | Snapshot; the inspector role no longer exists |
 | App bindings and "reads cover only groups the app created" | `app_id` on the group; manifest `exchange: true` |
 | Workspace row lock around writes | Removed. Where the module relied on it for ordering (verify each site), use `select … for update` on the exchange group row |
-| Review flow (`review_required`) | Previews of section 13; sends to recipients are website-only approvals |
+| Review flow (`review_required`) | Previews of section 13; sends to recipients follow section 13.2 item 6 |
 | Email outbox, suppression, unsubscribe, delivery events | Kept as tables of the module; transport and webhook of section 15.3 |
 | File screening (`src/domain/file-screening.ts`) | Ported unchanged; applies to every recipient upload and to member uploads |
 
@@ -903,7 +985,7 @@ From Appendix B (verify each against the code before changing behaviour):
 
 1. `current_exchange()` assumes the group owner is the organization owner.
 2. `EXCHANGE_EXPOSE_CODES` returns the one-time code in the response; the rebuilt service must have no such switch outside tests.
-3. `extend_exchange` with notification is not restricted to a person.
+3. `extend_exchange` with notification skips the send rule; it must follow section 13.2 item 6.
 4. Scheduled email batches skip the sending-budget check at send time.
 5. The `/report-abuse` link in emails has no handler.
 6. Dead edit branches in `/public-app/call` (public edit mode was removed by migration 096).
@@ -974,8 +1056,8 @@ Fewer than 20, with a `tools/list` response under 30 KB (today about 200 tools a
 | `call_connector` | Section 15.2 |
 | `documents` | Search, list, read text, check a quote; for scanned files, fetch the original and store recognised text (section 6.6) |
 | `exchange` | Reads groups, recipients, submissions, messages |
-| `prepare_exchange` | Prepares exchange changes and emails for a person's approval on the website |
-| `send_email` | Section 15.3; always a preview |
+| `prepare_exchange` | Prepares exchange changes for a person's approval. Emails to recipients (invitations, reminders, published updates) are sent once the assistant has confirmed them with the person in the conversation (section 13.2 item 6) |
+| `send_email` | Section 15.3; sends once the assistant has confirmed recipients and content with the person in the conversation (section 13.2 item 6) |
 | `read_logs` | Section 10.3 under the person's rights (never the full owner view) |
 | `access` | Reads effective access; prepares a change for approval on the website |
 | `read_guide` | One guide, under 8 KB, on building apps: manifest, SDK, vendored libraries, limits |
@@ -1001,6 +1083,8 @@ The build is accepted against these numbers, measured on PostgreSQL 16 with: one
 | Open an app, first time | 2 | 150 ms |
 | `read_database_table` / `query_records`, filter and sort on indexed columns, page of 25, with count | 1 | 50 ms |
 | Search, term of 3 or more characters, 100,000 rows | 1 | 80 ms |
+| Sort or filter by a `lookup` column, 100,000 rows | 1 | 400 ms |
+| Sort or filter by an inlined `computed` column, 100,000 rows | 1 | 400 ms |
 | `save` of 1 to 50 changes | 1 | 40 ms |
 | Access re-check (`check_component_access`) | 1 | 10 ms |
 | Access snapshot rebuild | 1 | 25 ms |
@@ -1013,23 +1097,35 @@ The build is accepted against these numbers, measured on PostgreSQL 16 with: one
 - No statement in the load test runs longer than 1 s; none waits on a lock longer than 100 ms outside schema changes.
 - Record results, the hardware and the data set in `MEASUREMENTS.md`. If a number cannot be met, record why and what it is instead; do not drop the measurement.
 
-> **Review note F4.4 (18 Dec 2026): resolved, except where it is measured (owner question Q1).** Acceptance adds: (1) every number is reported warm (caches filled, 95th percentile over at least 1,000 requests) and cold (first request of a workspace after a process start); the cold value is recorded, not budgeted. (2) The network time between the web service and the database is measured and recorded, because every budget above assumes one flight. (3) The load is 20 workspaces at once, not one, with the sibling apps under synthetic load (note F1.9). (4) The two calculated-column lines of note F1.7. (5) End-to-end times in a browser against decision P1 of 19 November, measured with the existing Playwright set-up: main content of an app visible within 2.5 s on a throttled mobile profile, filter and sort finished within 1 s, an edit shown at once and saved within 1 s. *Why:* server time on one workspace with warm caches does not show what a person waits for.
+Acceptance also requires:
+
+1. Every number is reported warm (caches filled, 95th percentile over at least 1,000 requests) and cold (first request of a workspace after a process start). The cold value is recorded, not budgeted.
+2. The network time between the web service and the database is recorded, because every budget above assumes one flight.
+3. The load is 20 workspaces at once, not one, with the sibling apps under synthetic load (section 4).
+4. End-to-end times in a browser against decision P1 of 19 November, measured with the existing Playwright set-up: main content of an app visible within 2.5 s on a throttled mobile profile, filter and sort finished within 1 s, an edit shown at once and saved within 1 s.
+
+Where it is measured (owner decision D18): there is no staging copy of the Intel service. Phase 0 and the phase exit tests measure on PostgreSQL 16 in CI and on the builder's machine, with a delay added between web process and database (1 ms each way until the real value is known). The full set is repeated on the production service before cutover, and cutover waits for it.
+
+> **Review F4.4 (18 Dec 2026).** The four requirements and the place of measurement are new. *Why:* server time on one workspace with warm caches does not show what a person waits for.
 
 ## 21. Phases and exit tests
 
-External exchange, email and sign-in are part of the first release; the release is the end of phase 7. Phases 4 and 5 may overlap with 3 once phase 2 is done.
+External exchange, email and sign-in are part of the first release; the release is the end of phase 7. Phase 0 comes first and is short: it builds nothing of the product (owner decision D18). Phases 4 and 5 may overlap with 3 once phase 2 is done.
 
 | Phase | Build | Exit test |
 |---|---|---|
+| 0. Architecture validation | Throwaway code and tests only: the one-message request through Intel's own client module; try-locks under a running schema change; the workspace role switch and its cost; the queries of section 20 on 100,000 rows with values read from JSON; a hostile native app in three browsers and inside the ChatGPT and the Claude host; esbuild and text extraction inside the Intel memory gate | Each assumption is written into `MEASUREMENTS.md` as proven, or as replaced by its stated fallback (7.1 rule 4, 9.5, 12.3). Both single-flight forms of 7.1 have been tried before three round trips are recorded as accepted. A failed assumption with no stated fallback stops the build and goes to the owner |
 | 1. Data core | `schema.sql`; workspace schemas; catalog; compiler; write path; `begin_request`; access snapshot and triggers; audit triggers; round-trip counter; load script | Section 20 numbers for read, search, save, snapshot; access-table trigger test; audit completeness test (every row change has a log row); cross-workspace fuzz test |
 | 2. Shell and sign-in | Staging into Intel; adapter; router; `me`, organizations, invitations, members; Home, Apps list, Database, Access, Logs; previews; fixtures recorded from the current server | Fixture comparison for the operations of these screens; their Playwright and screenshot tests; Intel memory gate |
 | 3. App hosting | Three runtimes; frame shells; SDK; build; publish and drafts; installation with table connection; catalog apps stripped of automations | 16 catalog apps open, read and save with no server run; containment test in three browsers; a new native app built from files and published |
 | 4. Connectors, email, worker | Section 15; worker thread; outbox; Resend webhook; documents and extraction | An app calls an HTTPS test service through a connector with no connection held during the call; both email senders deliver to a test inbox; a 25 MB document uploads, extracts and is found by search |
 | 5. External exchange | Section 16 and 17 | Carried-over exchange tests pass; recipient pages pass their browser tests; an external account claims an address and opens a room without a code; "Shared with me" lists it; revocation takes effect on the next request |
-| 6. Assistants | Section 19; approval tokens | From a clean conversation in each host: build and publish an app in three tool calls or fewer plus one approval; ChatGPT runs a `read` connector call directly; a model-visible tool cannot confirm any preview (test); for a scanned document the assistant receives `text_unavailable`, stores recognised text, and the document is then found by search |
-| 7. Schema tools | Section 11 | Merge two tables used by three apps: all three open with merged rows; restore undoes it; merge columns and merge rows likewise; a plan against a stale `schema_version` is refused |
+| 6. Assistants | Section 19; approval tokens | From a clean conversation in each host: build and publish an app in three tool calls or fewer plus one approval; ChatGPT runs a `read` connector call directly; a model-visible tool cannot confirm any preview (test); a send without `confirmedWithUser` is refused (test); for a scanned document the assistant receives `text_unavailable`, stores recognised text, and the document is then found by search |
+| 7. Schema tools | Section 11 | Merge two tables used by three apps: all three open with merged rows; restore reverts it while nothing was edited, and after an edit the full revert is refused and the archived table comes back; merge columns and merge rows likewise; a plan against a stale `schema_version` is refused |
 
-> **Review note F4.5 (18 Dec 2026): resolved.** The exit test of phase 3 is: all 16 catalog apps open, read and save records with no server run, while `documents.*`, `exchange.*`, `connectors.*` and `email.*` answer `capability_unavailable` from a stub. Screens that need those are not part of this exit. Phase 4 runs again the apps that use documents, connectors or email. Phase 5 runs again the apps that use exchange and ends with the complete test suites of all 16 apps. The release test after phase 7 runs them once more. *Why:* several catalog apps cannot fully work before phases 4 and 5, so "16 apps open, read and save" needed a defined meaning at the end of phase 3.
+Catalog apps across phases. The exit test of phase 3 is: all 16 catalog apps open, read and save records with no server run, while `documents.*`, `exchange.*`, `connectors.*` and `email.*` answer `capability_unavailable` from a stub. Screens that need those are not part of this exit. Phase 4 runs again the apps that use documents, connectors or email. Phase 5 runs again the apps that use exchange and ends with the complete test suites of all 16 apps. The release test after phase 7 runs them once more.
+
+> **Review F0 and F4.5 (18 Dec 2026).** Phase 0 is new (D18), and the paragraph above says what "16 apps open, read and save" means at the end of phase 3. *Why:* the central assumptions are cheaper to disprove before the build than after it, and several catalog apps cannot fully work before phases 4 and 5.
 
 Cutover (owner action, after phase 7): bind `platform.trialagents.com` to the Intel service, deploy `intel_mcp`, publish plugins, switch the old service off. No data moves.
 
@@ -1047,6 +1143,7 @@ One worker thread, `scripts/platform-worker.mjs`, added to the `deferred` list o
 | Text extraction of uploaded and accepted documents | Section 6.6 |
 | `background` connector operations | Section 15.2 |
 | Long schema changes | Section 11.3 |
+| Daily row count and size of every `_audit` | Section 10.1 |
 | Clean-up: expired previews, approval tokens, request keys, verification codes; archived tables, columns, absorbed rows and deleted workspaces after 90 days (owner decision D11) | new (today nothing is purged; Appendix B §6.2 last row) |
 
 Every job claims rows with `for update skip locked`, sets principal `system` with the person who authorised the action recorded where there is one, and is safe to run in two instances.
@@ -1062,18 +1159,19 @@ Not rebuilt, and no data kept for them: automations (definitions, schedules, rec
 Verify before relying on (each marked "verify" above is repeated here):
 
 1. Whether `main` of this repository automatically deploys the current service; tell the owner when its deploys start failing (3.1).
-2. PostgreSQL version in production; right to create schemas and `pg_trgm`; the role is not superuser or `BYPASSRLS` (4, 9.5).
-3. Pipelined transaction semantics with Intel's client settings (7.1).
-4. Default table access for members when no rule exists (9.1).
+2. PostgreSQL version in production; right to create schemas, roles and `pg_trgm`; the login role is not superuser or `BYPASSRLS` (4, 9.5).
+3. The one-message request through Intel's own client module, and the plans of the section 20 queries when values are read from JSON (7.1; phase 0). The form itself was measured on 18 December 2026.
+4. Resolved: the default table access for members is `edit` (owner decision D23).
 5. `money` wire format (6.3); where field renderers of kind `code` run today (6.5).
 6. How each host accepts a PDF returned by a tool, for assistant text recognition; that the interface has a label for the extraction state (6.6).
 7. Reachability of each "legacy" operation with `simpleApps` on (14.2).
 8. Whether `run_component_frontend` is needed by name for the standard tracker (12.6).
-9. Today's email limits and which emails are sent inside the request (15.3).
+9. Today's email limits (15.3). Which emails are sent inside the request is resolved: none today (Appendix B §5.8).
 10. Each exchange defect and each workspace-lock site (16.2, 16.3).
 11. Whether permitted response fields can express "the whole response" for services such as OpenAI (15.1).
 12. Whether ChatGPT and Claude hide `_meta` and panel-only tools from the model in their current versions (13.2).
 13. Whether the Intel service ever runs more than one instance (4).
+14. Whether the ChatGPT and the Claude host allow the nested sandboxed frames of the native runtime (12.3; phase 0).
 
 Risks:
 
@@ -1091,6 +1189,8 @@ Risks:
 | An app share accepted through a forwarded link by someone who registers the recipient's address | Today's behaviour and the house pattern; shares expire, are revocable and are logged with the accepting account; add the one-time code here if the owner wants it |
 | Calculated columns accept a subset of JavaScript | Clear plan-time errors naming what is allowed; the subset is extended on demand; apps cover anything more elaborate |
 | Development on `main` breaks the current service's deploys | Accepted by the owner (D16): not public, may stop working |
+| An assistant sends to people outside after confirming in the conversation, which the platform cannot check (D20) | External-send right of the person; recipient rule of the TrialAgents sender; daily limits; the log names the assistant and the channel; revisit if misuse is seen |
+| A large schema change pauses its workspace | Only that workspace; changes above 5 s run on the worker; copy-and-swap is added if a measured pause exceeds 60 s |
 
 ## 25. Alternatives considered
 
@@ -1104,6 +1204,7 @@ Risks:
 | Native web code in a sandboxed frame | Only the interpreted format (today) | Assistants write ordinary web code far more reliably; this is the owner's second priority. The interpreted format stays available for those who want the stricter containment |
 | Bundling on the server at publish | Bundling in the browser | A 10 MB bundler download for every author session; the server build is one short-lived child process |
 | Calculated columns compiled to SQL from a JavaScript subset | Full JavaScript evaluated in an interpreter on every save (today) | Per-row interpreter runs on saves and imports, an interpreter in a 160 MiB process, stale values and backfills; with nothing existing to stay compatible with, database evaluation is faster and always consistent |
+| One message without bind parameters, values in one JSON literal | `sql.begin` with bound parameters | Measured at 6 flights against 1 with Intel's client settings (7.1) |
 | TypeScript emitted to ESM | Hand-written `.mjs` as in sibling apps | Shared TypeScript with the reused interface; type checking across the router contract |
 | PostgreSQL for files | Object storage | Owner decision for now; the blob table is content-addressed so that moving later changes one module |
 
@@ -1127,52 +1228,37 @@ The reused interface and the appendices use older names. In new server code use 
 
 ## 27. External review of 18 December 2026
 
-An outside review of this scope returned 27 findings and one general recommendation. Each was compared with this document, with the owner's answers D1 to D17 and with the decisions of 19 November 2026. None of them reverses an owner decision.
+An outside review of this scope returned 27 findings and one general recommendation. Each was compared with this document, with the owner's answers and with the decisions of 19 November 2026. None of them reversed an owner decision. Nineteen were settled from the scope and earlier decisions; eight went to the owner, whose answers are D18 to D25 in [DECISIONS.md](DECISIONS.md). All of it is worked into the text.
 
-How to read the notes: a block that starts "Review note F…" sits directly under the text it concerns. Where it says "replaces" or "withdrawn", the note is what the builder follows. "F1.4" means finding 4 of the review's first table (1 design flaws and risks, 2 gaps and contradictions, 3 over-engineered for the first release, 4 unclear for another builder). When the owner has answered the open questions, the notes are worked into the text and the answers are recorded in [DECISIONS.md](DECISIONS.md); nothing from this review is recorded there before that.
+A comment that starts "Review F…" sits under the text it concerns and says in a line or two what changed and why. "F1.4" means finding 4 of the review's first table (1 design flaws and risks, 2 gaps and contradictions, 3 over-engineered for the first release, 4 unclear for another builder). F0 is the general recommendation.
 
-| Finding | Subject | Status | Where |
+| Finding | Subject | Outcome | Where |
 |---|---|---|---|
-| F0 | A phase 0 that proves the central assumptions before the build | Open, Q1 | 21 |
-| F1.1 | One round trip per request is not what the client does | Corrected; proof pending, Q1 | 7.1 |
-| F1.2 | A schema change can stop the whole service | Resolved | 7.1 |
-| F1.3 | Isolation between workspaces | Partly resolved; Q2 | 9.5 |
-| F1.4 | Apps can send data out through approved connectors | Partly resolved; Q3 | 15.2 |
-| F1.5 | External access can outlive expiry or mix between links | Resolved | 9.2 |
-| F1.6 | Duplicate writes | Resolved | 7.3 |
-| F1.7 | Calculated columns can be slow at 100,000 rows | Resolved (D17 kept) | 6.5 |
-| F1.8 | Access through lookups, links, totals and project scope | Resolved (decision A2) | 8.2 |
-| F1.9 | Resource protection in the shared service | Resolved | 4 |
-| F1.10 | Merge approval and restore | Partly resolved; Q4 | 11.3 |
-| F1.11 | Native app code has no execution limits | Resolved | 12.3 |
-| F2.1 | App owners approving schema changes against decisions R3 and A2 | Open, Q5 | 11.3 step 2 |
-| F2.2 | One rule for sends to people outside | Open, Q3 | 15.2 |
-| F2.3 | First sign-in creates an organization, external accounts must not get one | Resolved | 5.3 |
-| F2.4 | Link tables missing from the row audit | Resolved | 10.2 |
-| F2.5 | Bindings per app while versions are immutable | Resolved (decision A12) | 12.1 |
-| F2.6 | Verification codes: "sent in the request as today" is not today's behaviour | Resolved | 15.3 |
-| F2.7 | Permitted interface edits miss texts this document requires | Resolved (item 8) | 14.2 |
-| F3.1 | Automatic partitioning of the audit log | Accepted: deferred | 10.1 |
-| F3.2 | Fuzzy duplicate and similarity detection | Open, Q8 | 11.1 |
-| F3.3 | Second bundler as a fallback | Accepted: removed | 12.3 |
-| F3.4 | Automatic index recommendations | Accepted: deferred | 6.4 |
-| F4.1 | Default permissions | Partly resolved; Q6 | 9.1 |
-| F4.2 | What generated code may rely on | Partly resolved; Q7 | 12.3 |
-| F4.3 | How one tab learns of another's change | Resolved | 12.5 |
-| F4.4 | Performance acceptance | Resolved; where it is measured, Q1 | 20 |
-| F4.5 | Phase dependencies | Resolved | 21 |
-
-Questions with the owner:
-
-| # | Question | Findings |
-|---|---|---|
-| Q1 | Add a phase 0 that proves the single flight, the locks, isolation under load, containment inside both assistant hosts and memory, before phase 1; where it is measured; and what is acceptable if a single flight cannot be had through Intel's client | F0, F1.1, F4.4 |
-| Q2 | One database role per workspace from launch, or optional hardening as written | F1.3 |
-| Q3 | One rule for emails to addresses outside the organization and for `write` connector calls: a click in the app, a confirmation drawn by the platform, or approval on the website | F1.4, F2.2 |
-| Q4 | What restoring a merge promises once rows were edited after it | F1.10 |
-| Q5 | Which schema changes on an app's own tables an app owner may approve | F2.1 |
-| Q6 | The access a member has to a table with no rule: edit, view or none | F4.1 |
-| Q7 | The libraries native apps can import at launch | F4.2 |
-| Q8 | Whether fuzzy duplicate rows and statistical column similarity wait for a later release | F3.2 |
-
-Until Q5 is answered, treat every step other than `create_table` and `add_column` on the app's own tables as approved by an organization owner only.
+| F0 | Prove the central assumptions before the build | Phase 0 added (D18) | 21 |
+| F1.1 | One round trip per request is not what the client does | Request is one message without bind parameters; measured at one flight (D18) | 7.1 |
+| F1.2 | A schema change can stop the whole service | Locks are tried, never waited for; large changes run on the worker | 7.1, 7.2 |
+| F1.3 | Isolation between workspaces | `workspace_id` and policy on every table; a database role per workspace from launch (D19) | 9.5 |
+| F1.4 | Apps can send data out through approved connectors | Bounds stated in one place; sends to people follow one rule (D20) | 15.2, 13.2 |
+| F1.5 | External access can outlive expiry or mix between links | Grant in the cache key; expiry and revocation checked on every request | 9.2 |
+| F1.6 | Duplicate writes | The key is claimed before the write and the result stored with it | 7.3 |
+| F1.7 | Calculated columns can be slow at 100,000 rows | Limits, two budget lines, a fixed fallback; D17 kept | 6.5, 20 |
+| F1.8 | Access through lookups, links, totals and project scope | Access applies to every table a statement touches (decision A2) | 8.2 |
+| F1.9 | Resource protection in the shared service | Governor, byte budgets, worker limits, load test beside the sibling apps | 4 |
+| F1.10 | Merge approval and restore | Plan checked again at apply; full revert only while nothing was edited (D21) | 11.3 |
+| F1.11 | Native app code has no execution limits | Heartbeat, freeze marker, message limits, test inside both assistant hosts | 12.3 |
+| F2.1 | App owners approving schema changes | An app owner approves only new tables and columns of the app's own tables (D22) | 11.3 |
+| F2.2 | One rule for sends to people outside | A person's Send click, or an assistant after confirming in the conversation (D20) | 13.2 |
+| F2.3 | First sign-in creates an organization | Signing in creates nothing; creation depends on the entry | 5.3 |
+| F2.4 | Link tables missing from the row audit | Same triggers, logged against the source row | 10.2 |
+| F2.5 | Bindings per app while versions are immutable | No in-place restore of a version (decision A12); bindings stay per app | 12.1 |
+| F2.6 | Verification codes "sent in the request as today" | Immediate attempt after the response; the worker retries | 15.3 |
+| F2.7 | Permitted interface edits miss required texts | Item 8 added | 14.2 |
+| F3.1 | Automatic partitioning of the audit log | Removed from the first release; size is recorded | 10.1 |
+| F3.2 | Fuzzy duplicate and similarity detection | Exact matching after normalisation in the first release (D25) | 11.1 |
+| F3.3 | Second bundler as a fallback | Removed | 12.3 |
+| F3.4 | Automatic index recommendations | Removed from the first release; slow statements are logged | 6.4 |
+| F4.1 | Default permissions | Default `edit` (D23); app-table, shared-table and merge cases spelled out | 9.1 |
+| F4.2 | What generated code may rely on | React and a fixed library list (D24); the guide states the rest | 12.3 |
+| F4.3 | How one tab learns of another's change | A change counter on every response and on the 30-second re-check | 12.5 |
+| F4.4 | Performance acceptance | Warm and cold, 20 workspaces, end-to-end against decision P1; measured in CI and again on production before cutover (D18) | 20 |
+| F4.5 | Phase dependencies | Stubs at the end of phase 3; full app tests after phase 5 and at release | 21 |

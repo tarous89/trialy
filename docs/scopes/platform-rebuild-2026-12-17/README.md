@@ -9,7 +9,7 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 | Document | For whom | Content |
 |---|---|---|
 | [SCOPE.md](SCOPE.md) | Owner | What is built, what stays, what goes, risks, and the 14 questions with the owner's answers |
-| [DECISIONS.md](DECISIONS.md) | Owner and builder | The owner's answers D1 to D17; the builder adds deviations and resolved checks here |
+| [DECISIONS.md](DECISIONS.md) | Owner and builder | The owner's answers D1 to D25; the builder adds deviations and resolved checks here |
 | [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) | The builder (person or agent, possibly with no other context) | Architecture, data model, request protocol, access, audit, schema tools, app hosting, approvals, interface compatibility, connectors, email, exchange, assistants, budgets, phases with exit tests, items to verify |
 | [Appendix A](appendix-a-ui-operations.md) | Builder | Every server operation and endpoint the interface uses today; what is automation-only; the app frame protocol |
 | [Appendix B](appendix-b-exchange.md) | Builder | External exchange, sharing, email and documents as implemented |
@@ -20,7 +20,7 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 
 1. Say who builds it. The technical scope is written so that a different agent can start from it.
 
-2. Answer the eight questions of the external review of 18 December 2026 (TECHNICAL_SCOPE.md section 27). Its other findings are answered by review notes in the technical scope.
+No design question is open. An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index.
 
 ## How the appendices were made
 
@@ -31,3 +31,5 @@ By reading source code on 17 December 2026: this repository at commit `5a767e9` 
 Entries in `DECISIONS.md`, and:
 
 `MEASUREMENTS.md` (results against the budgets), `UI_CHANGES.md` (every edit to the reused interface source).
+
+Already present: `evidence/single-flight.mjs`, the measurement of 18 December 2026 behind TECHNICAL_SCOPE.md sections 7.1 and 9.5 (one database round trip per request, and a database role per workspace). Phase 0 turns it into a permanent test.

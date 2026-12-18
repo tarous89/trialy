@@ -1,6 +1,6 @@
 # TrialAgents Platform rebuild — product scope
 
-Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 are answered; the answers are recorded in [DECISIONS.md](DECISIONS.md) and in section 15. Eight questions from the external review of 18 December 2026 are open (TECHNICAL_SCOPE.md section 27).
+Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. No question is open: the fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md).
 Companion documents: [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) (the build specification) and appendices A to D (inventories of what exists today).
 
 This document says what the rebuilt product is, what stays, what goes and what the owner still has to decide. It avoids implementation detail; the technical scope carries that.
@@ -51,6 +51,14 @@ Set by the owner, in this order. Where two goals conflict, the earlier one wins.
 | 20 | Retention is 90 days for everything: restores of archived items and logs of a deleted workspace. | Owner, 18 Dec 2026 |
 | 21 | Only the access model of 19 November 2026 is built. | Owner, 18 Dec 2026 |
 | 22 | A document shared with an outside recipient stays readable until the share ends. | Owner, 18 Dec 2026 |
+| 23 | A short phase 0 proves the central technical assumptions before the build. There is no staging copy; a single database round trip per request is the aim, and more are accepted only after the ways to reach one were tried. | Owner, 18 Dec 2026 (D18) |
+| 24 | Each workspace gets its own database role from launch. | Owner, 18 Dec 2026 (D19) |
+| 25 | Sending to people outside: a person's click on Send is the approval, with no further confirmation; an assistant sends after confirming with the person in the conversation, with no further click. | Owner, 18 Dec 2026 (D20) |
+| 26 | A merge is reverted in full only while nothing was edited after it; later, restore brings the archived items back and leaves current data alone. | Owner, 18 Dec 2026 (D21) |
+| 27 | An app owner approves only new tables and columns for the app's own tables; every other schema change needs an organization owner. | Owner, 18 Dec 2026 (D22) |
+| 28 | A member can edit a shared table unless an owner restricts it. | Owner, 18 Dec 2026 (D23) |
+| 29 | Standard web apps can use React, a chart library, an icon set and date utilities, at fixed versions. | Owner, 18 Dec 2026 (D24) |
+| 30 | Duplicate detection starts with exact matches after normalisation; near-identical names come later. | Owner, 18 Dec 2026 (D25) |
 
 ## 4. What stays the same
 
@@ -87,10 +95,10 @@ How it is met:
 
 - An app is a set of files plus a short declaration of what it needs: which tables and columns it reads or writes, which connectors it calls, whether it sends email or uses external exchange.
 - Two kinds of app code are accepted:
-  - **Standard web code** (new): ordinary HTML, CSS and JavaScript, or TypeScript and JSX components. This is what ChatGPT and Claude write by default, so far less platform-specific instruction is needed.
+  - **Standard web code** (new): ordinary HTML, CSS and JavaScript, or TypeScript and JSX components with React and a fixed set of libraries (charts, icons, dates). This is what ChatGPT and Claude write by default, so far less platform-specific instruction is needed.
   - **Today's app format**: the 16 catalog apps and any app written against the current format keep working, in the browser instead of on the server.
 - The simple tracker, form and chart apps that are configuration only (no code) keep working as today.
-- Each saved version is kept unchanged, so any version can be restored.
+- Each saved version is kept unchanged as read-only history. An older version comes back only as a new reviewed revision made from its files (decision A12 of 19 November 2026).
 - App code runs in a locked frame in the browser. It has no network access. Everything it does with data, connectors, email or documents goes through the platform, which checks the declaration and the person's rights.
 
 Limit: an app cannot run its own code on the TrialAgents servers. Work that must happen on a server is done by calling a connector. This keeps the shared service fast and safe; running customer code on a server is a later, separate decision.
@@ -125,7 +133,7 @@ How it is met:
 - The log cannot be edited. Record history and undo read from it.
 - Reads are not logged row by row. Connector calls, emails, document downloads by external recipients and sign-ins are.
 
-Approvals: today an approval counts as "a person clicked" because a particular tool was called. In the rebuild, a click produces a one-time approval code tied to that person, that workspace and that exact change, issued where the assistant cannot read it. Changes to access, sends to outside recipients and connector credentials can only be approved on the website. A residual limit is stated openly in the technical scope: inside ChatGPT and Claude the platform relies on the host to keep panel-only messages away from the model.
+Approvals: today an approval counts as "a person clicked" because a particular tool was called. In the rebuild, a click produces a one-time approval code tied to that person, that workspace and that exact change, issued where the assistant cannot read it. Changes to access and connector credentials can only be approved on the website. A send to people outside is approved by the person's click on Send, with no further confirmation; an assistant may make such a send after it has confirmed recipients and content with the person in the conversation, under that person's right to send. A residual limit is stated openly in the technical scope: inside ChatGPT and Claude the platform relies on the host to keep panel-only messages away from the model.
 
 Proof: a removed member's next request fails; no data change exists without a log entry (checked by a test that compares tables against the log); the time targets in section 11 hold with access checks on.
 
@@ -136,14 +144,15 @@ What the team gets: one place that shows every table, its columns, which apps us
 How it is met:
 
 - **Describe**: tables, columns, links, the apps bound to each, row counts, how many rows have a value in each column, and pairs of tables or columns that look alike.
-- **Find duplicates**: rows in a table that are likely the same thing (same key, or near-identical names).
+- **Find duplicates**: rows in a table that are the same thing by key, or by name once case, spaces and punctuation are ignored. Near-identical names come in a later release.
 - **Change**: rename a table or column; change a column's type; archive and restore; merge two columns; merge two tables; merge duplicate rows.
 - Every change follows the same path: the platform prepares a plan and an impact report (rows affected, apps affected, values that would not convert), a person approves, the change is applied in one step that either completes or leaves nothing behind, and it is logged.
 - Apps stay connected: an app refers to tables and columns by permanent identifiers, so a rename never breaks an app, and a merge re-points the apps of the absorbed table to the surviving one.
-- Nothing is destroyed at once: the absorbed table or column is archived and can be restored for 90 days.
+- Nothing is destroyed at once: the absorbed table or column is archived and can be restored for 90 days. A merge can be reverted in full while nobody has edited the affected rows since. After an edit, restore brings the archived table, column or rows back as they were and leaves the current data and the apps' connections alone, with a report.
+- Who approves: an organization owner, for any change. An app owner may approve only new tables and new columns for the app's own tables.
 - An assistant may prepare any of these plans; a person approves.
 
-Proof: merge two tables that three apps use and all three still open with the merged rows; restore undoes it.
+Proof: merge two tables that three apps use and all three still open with the merged rows; restore reverts it while nothing was edited.
 
 ## 6. Connectors
 
@@ -182,7 +191,7 @@ Sharing a single app stays as today: by email (the recipient signs in with that 
 
 - Under 20 tools visible to the assistant instead of about 200, and one short guide instead of about 95 KB of mandatory reading. The tool list shrinks from 516 KB to a target under 30 KB.
 - What an assistant can do: open the workspace or an app; read the schema; query and save records; propose schema changes; read, write and preview app files; propose installing a template; call connectors; read documents; read exchange status and prepare an email; read logs; read access and propose a change.
-- What an assistant cannot do: approve its own proposals, enter credentials, change access, or send to outside recipients without a person's approval.
+- What an assistant cannot do: approve its own proposals, enter credentials or change access. It may send to outside recipients only after confirming with the person in the conversation, and only if that person has the right to send outside.
 - The panel shown inside ChatGPT and Claude is the same interface as the website.
 - Removed: the per-app "commands" (27 to 50 per catalog app) through which assistants operated an app. Assistants read and write the app's tables directly, under the same rights.
 - Scanned documents: the platform does not recognise text in images. When an assistant asks for the text of a scanned file, the answer tells it to read the file itself, recognise the text and store it with the document. Text stored this way is marked as recognised by that assistant.
@@ -198,7 +207,7 @@ Sixteen apps are switched on today and are carried over: Runway, Contracts, CRO 
 
 ## 11. Performance targets
 
-Targets to be confirmed by measurement in the first phase; the build is not accepted without the measurements.
+Targets to be confirmed by measurement in phases 0 and 1; the build is not accepted without the measurements. The single round trip was measured on 18 December 2026 with the database client the Intel service uses.
 
 | Action | Target | Today (where known) |
 |---|---|---|
@@ -218,10 +227,11 @@ Automations in every form (pages, schedules, recipes, runners, monitors, functio
 
 ## 13. Delivery phases
 
-Each phase ends with something that can be shown and measured. External exchange, email and sign-in are all inside the first release; the release is the end of phase 7.
+Each phase ends with something that can be shown and measured. External exchange, email and sign-in are all inside the first release; the release is the end of phase 7. Phase 0 is short and builds nothing of the product.
 
 | Phase | Content | Ends when |
 |---|---|---|
+| 0. Architecture validation | Tests only: the single round trip, locks during a schema change, the database role per workspace, standard web apps contained in three browsers and inside ChatGPT and Claude, memory | Each assumption is recorded as proven or replaced by its stated fallback; anything else comes back to the owner |
 | 1. Data core | Workspace tables, queries, saves, access snapshot, audit | Load test meets section 11 |
 | 2. Shell and sign-in | Hosting in Intel, shared account, Home, Apps, Database, Access, Logs on the new server | Existing browser tests pass for these screens |
 | 3. App hosting | Both app kinds, the tracker apps, catalog apps without automations | 16 catalog apps open and save |
@@ -239,8 +249,10 @@ No timeline is given: it depends on who builds it and is for the owner to set af
 3. **Shared service limits.** The Intel service has 512 MB of memory and five database connections for all apps. The design avoids long-held connections and bounds its caches; the service's memory test is the gate. The owner has agreed to raise limits for all apps if needed.
 4. **External exchange is large** (about 286 KB of code, 25 tables) and is ported, not redesigned. Seven known defects, listed in the technical scope section 16.3, are fixed during the port.
 5. **Radars without scans** are tables to fill in. They ship by owner decision; their descriptions must not promise more.
-6. **No two-step sign-in and no verified email**, by owner decision, for now. An email address therefore grants access only together with the emailed code or the emailed link, and changes to access, outside sends and connector credentials can only be approved on the website.
+6. **No two-step sign-in and no verified email**, by owner decision, for now. An email address therefore grants access only together with the emailed code or the emailed link, and changes to access and connector credentials can only be approved on the website.
 7. **One database for all TrialAgents apps.** A heavy Platform query can slow the other apps. Statement timeouts and the connection budget limit this; a separate database for the Platform is the fallback.
+8. **An assistant may send to people outside after confirming in the conversation.** The platform cannot check that the conversation took place, so a hidden instruction in a document an assistant reads could cause a send. The person's right to send outside, the daily limits, the recipient rule of the TrialAgents sender and the log bound the effect.
+9. **A large schema change pauses its workspace** while it is applied. Other workspaces and apps are not affected.
 
 ## 15. Questions and the owner's answers
 
@@ -264,6 +276,21 @@ All fourteen questions were answered on 18 December 2026; answers 2 and 9 were r
 | 14 | Shared documents stay readable by the recipient until the share ends | Yes; say so in the sharing review | 16.3 |
 
 The design chosen for question 8 (calculated columns evaluated by the database, from a defined subset of JavaScript) was confirmed by the owner on 18 December 2026 (DECISIONS.md, D17).
+
+### 15.1 Questions after the external review
+
+An outside review of this scope on 18 December 2026 returned 27 findings. Nineteen were settled from the scope and earlier decisions; eight went to the owner. The technical scope, section 27, lists all of them.
+
+| # | Question | Answer | Where it lands |
+|---|---|---|---|
+| 15 | Add a phase 0 that proves the central assumptions first | Yes. No staging copy. More than one round trip is acceptable only after trying to reach one | Technical scope 7.1, 20, 21 |
+| 16 | A database role per workspace from launch | Yes | 9.5 |
+| 17 | One rule for sends to people outside | A person's Send click with no further confirmation, or an assistant after confirming with the person, with no further click | 13.2, 15.3 |
+| 18 | What restoring a merge promises after later edits | Full revert only while nothing was edited; afterwards the archived items come back and current data stays | 11.3 |
+| 19 | Which schema changes an app owner may approve | New tables and columns of the app's own tables only | 11.3 |
+| 20 | Access to a table with no rule | Edit | 9.1 |
+| 21 | Libraries for standard web apps | React, a chart library, an icon set, date utilities, at fixed versions | 12.3 |
+| 22 | Fuzzy duplicate detection | Later release; exact matching after normalisation first | 11.1 |
 
 ## 16. Out of scope
 
