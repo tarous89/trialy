@@ -69,8 +69,7 @@ Readings by the scope's author that the owner has not corrected: 50 and 200 are 
 | D28 | Which emails the limit counts | "no, limits only apply to trialagents domain emails" | Only emails through the TrialAgents sender count. Emails through the customer's own Resend connection have no plan limit (TECHNICAL_SCOPE.md 5.4, 15.3). |
 | D29 | Storage | "add storage limits as well 1 gb for free, 10 startup, 100 bsiness" | File storage is a fourth limit: 1 GB on Free, 10 GB on Startup, 100 GB on Business, set per organization on Enterprise. Counted over stored files; refused at upload (5.4). The lines of today's Team card on connectors and support are not shown. |
 | D30 | Free sends 10 a day; upgrades in the plugins | "yes, but remove any upgrade options from plugins, link them to account settings in app instead" | Confirms the reading of D27: a free organization sends up to 10 a day and more requires an upgrade. The ChatGPT and Claude plugins offer no upgrade, price or checkout, in the panel, in tool results or in their texts; a limit message there links to account settings on the website (5.4). |
-
-Open, asked by the owner ("what is access page switch?"): whether the Access-page row "Send to people outside the workspace" is removed, as D26 is recorded, or kept as a switch that is on unless an owner turns it off. The scope is written with it removed (SCOPE.md section 15.2).
+| D31 | The Access-page row "Send to people outside the workspace" | "Remove send switch" (after asking "what is access page switch?" and reading what it does today) | Removed, confirming how D26 was recorded: no `external_send` flag, no row on the Access page. Every organization owner and member may send and share outside; the plan limits the volume (TECHNICAL_SCOPE.md 9.1 rule 6). |
 
 ## Builder entries
 

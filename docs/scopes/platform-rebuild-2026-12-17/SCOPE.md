@@ -1,6 +1,6 @@
 # TrialAgents Platform rebuild — product scope
 
-Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md). Later decisions of the same day, on sending and on plans, are worked in (section 15.2). One point is open: whether the per-person switch for sending outside stays on the Access page.
+Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md). Later decisions of the same day, on sending and on plans, are worked in (section 15.2). No question is open.
 Companion documents: [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) (the build specification) and appendices A to D (inventories of what exists today).
 
 This document says what the rebuilt product is, what stays, what goes and what the owner still has to decide. It avoids implementation detail; the technical scope carries that.
@@ -64,6 +64,7 @@ Set by the owner, in this order. Where two goals conflict, the earlier one wins.
 | 33 | The email limit applies only to emails sent from the TrialAgents domain. Emails through the customer's own Resend account are not counted. | Owner, 18 Dec 2026 (D28) |
 | 34 | Plans also limit file storage: 1 GB on Free, 10 GB on Startup, 100 GB on Business. | Owner, 18 Dec 2026 (D29) |
 | 35 | The ChatGPT and Claude plugins offer no upgrade. A limit message there links to account settings on the website. | Owner, 18 Dec 2026 (D30) |
+| 36 | The per-person switch "Send to people outside the workspace" is removed from the Access page. | Owner, 18 Dec 2026 (D31) |
 
 ## 4. What stays the same
 
@@ -89,7 +90,7 @@ These cannot be avoided under the decisions above.
 8. The Access page no longer lists rows for single columns, tracker tabs or automations, because the rules behind them are not rebuilt.
 9. The older "legacy" tabs, reachable only with a special address, are not carried over.
 10. Temporary trackers for people who are not signed in (inside ChatGPT and Claude) are not carried over.
-11. The Access page no longer shows the switch "Send to people outside the workspace". Every member may send; the plan limits how much (decision 31).
+11. The Access page no longer shows the switch "Send to people outside the workspace". Every member may send; the plan limits how much (decisions 31 and 36).
 12. The Subscription page shows the four plans of section 7.1 and today's use against their limits, in place of the single Team plan at €490 a month (decision 32).
 13. When a plan limit is reached, a message says which limit. On the website it adds that an organization owner can upgrade. Inside ChatGPT and Claude it offers no upgrade and shows no price; it links to account settings on the website (decision 35).
 
@@ -340,7 +341,7 @@ The owner's answers to the three points left open after decision 24, given the s
 | 26 | Do emails through the customer's own Resend account count | No. The limit applies only to emails from the TrialAgents domain (D28) | 5.4, 15.3 |
 | 27 | Lines of today's Team card that the plans did not mention | Storage is a limit: 1 GB, 10 GB, 100 GB (D29). The lines on connectors and support are not shown | 5.4, 14.2 |
 
-One point is open. Today the Access page has a row per person, "Send to people outside the workspace": off for members until an owner switches it on, always on for owners. Its help text reads "Lets this person create exchange links and send emails from no-reply@trialagents.com to people outside the workspace." The scope removes it as one of the lifted restrictions (D26), so every member may send and share outside. The alternative is to keep the row, switched on for everyone unless an owner switches it off.
+The last point, settled by the owner on 18 December 2026 (D31): the Access page row "Send to people outside the workspace" is removed. Today it is a switch per person, off for members until an owner switches it on and always on for owners; its help text reads "Lets this person create exchange links and send emails from no-reply@trialagents.com to people outside the workspace." In the rebuild every member may send and share outside, and the plan limits how much.
 
 Also assumed, as the plain reading of the owner's words: the limits of 50 and 200 emails are per day like the 10; prices are in US dollars (today's page charges in euro); team members include the owners.
 

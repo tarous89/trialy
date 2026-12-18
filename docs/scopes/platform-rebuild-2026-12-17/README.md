@@ -9,7 +9,7 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 | Document | For whom | Content |
 |---|---|---|
 | [SCOPE.md](SCOPE.md) | Owner | What is built, what stays, what goes, risks, and the 14 questions with the owner's answers |
-| [DECISIONS.md](DECISIONS.md) | Owner and builder | The owner's answers D1 to D30; the builder adds deviations and resolved checks here |
+| [DECISIONS.md](DECISIONS.md) | Owner and builder | The owner's answers D1 to D31; the builder adds deviations and resolved checks here |
 | [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) | The builder (person or agent, possibly with no other context) | Architecture, data model, request protocol, access, audit, schema tools, app hosting, approvals, interface compatibility, connectors, email, exchange, assistants, budgets, phases with exit tests, items to verify |
 | [Appendix A](appendix-a-ui-operations.md) | Builder | Every server operation and endpoint the interface uses today; what is automation-only; the app frame protocol |
 | [Appendix B](appendix-b-exchange.md) | Builder | External exchange, sharing, email and documents as implemented |
@@ -20,9 +20,7 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 
 1. Say who builds it. The technical scope is written so that a different agent can start from it.
 
-2. Say whether the per-person switch "Send to people outside the workspace" on the Access page is removed or kept (SCOPE.md section 15.2). The scope is written with it removed.
-
-No design question is open. An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D30).
+No design question is open. An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D31).
 
 ## How the appendices were made
 
