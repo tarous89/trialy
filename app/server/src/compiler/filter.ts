@@ -3,7 +3,7 @@
 import { invalid } from '../db/errors.js'
 import { linkTable, type Catalog } from '../catalog/types.js'
 import type { TableView } from '../access/rights.js'
-import { expression } from './columns.js'
+import { expression, type Joins } from './columns.js'
 import { isUuid, type Values } from './values.js'
 
 export const FILTER_OPS = ['equals', 'not_equals', 'contains', 'empty', 'not_empty', 'in', 'gt', 'gte', 'lt', 'lte', 'between'] as const
@@ -22,12 +22,12 @@ function checkValue(type: string, value: unknown, field: string): void {
   if (!ok) invalid(`The filter on "${field}" has a value of the wrong kind`, { field })
 }
 
-export function compileFilter(catalog: Catalog, view: TableView, filter: Filter, values: Values, alias = 't'): string {
+export function compileFilter(catalog: Catalog, view: TableView, filter: Filter, values: Values, alias = 't', joins?: Joins): string {
   const access = view.byKey.get(filter.field)
   if (!access) return invalid(`Unknown field "${filter.field}"`, { field: filter.field })
   if (!FILTER_OPS.includes(filter.op)) return invalid(`Unknown filter operator "${String(filter.op)}"`)
   const { column } = access
-  const e = expression(catalog, view.table, column, alias)
+  const e = expression(catalog, view.table, column, alias, joins)
   const one = (value: unknown) => { checkValue(e.type, value, filter.field); return values.scalar(value, e.type) }
   const many = (value: unknown) => {
     if (!Array.isArray(value) || value.length === 0 || value.length > 100) return invalid(`The filter on "${filter.field}" needs a list of 1 to 100 values`)

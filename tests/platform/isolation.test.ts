@@ -137,7 +137,7 @@ test('compiled statements name no schema but platform, and fail under another wo
     for (const statement of statements) {
       assert.doesNotMatch(statement, /ws_[0-9a-f]{32}/, 'a compiled statement names a workspace schema')
       const qualified = [...statement.matchAll(/\b([a-z_][a-z0-9_]*)\.([a-z_][a-z0-9_]*)\s*(\(|\b)/g)].map(m => m[1])
-        .filter(q => !['platform', 't', 'c', 'e', 'l', 'x', 'o', 's', 'pr', 'a', 'b', 'p', 'g', 'k', 'base', 'excluded'].includes(q) && !/^(t_|l_|i\d|u\d|x\d|y\d)/.test(q))
+        .filter(q => !['platform', 't', 'c', 'e', 'l', 'x', 'o', 's', 'pr', 'a', 'b', 'p', 'g', 'k', 'base', 'excluded', 'pick'].includes(q) && !/^(t_|l_|i\d|u\d|x\d|y\d|k\d)/.test(q))
       assert.deepEqual(qualified, [], `unexpected qualified name in: ${statement.slice(0, 200)}`)
       assert.doesNotMatch(statement, /secret|renamed/, 'a compiled statement contains a value')
       assert.doesNotMatch(statement, /\b(set|reset)\s+role\b|set_config\s*\(\s*'role'/i, 'a compiled statement changes the role')

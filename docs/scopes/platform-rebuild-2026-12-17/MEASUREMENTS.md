@@ -94,3 +94,79 @@ It is faster for rare terms and breaks the 80 ms budget for a common one; the si
 - The containment test in Firefox and WebKit on the builder's machine (CI runs them) and inside the two assistant hosts (assumption 13).
 - The Intel memory gate with the Platform enabled (phase 2, in Intel's CI).
 - End-to-end times in a browser against decision P1 (from phase 3, when there is an interface to measure).
+
+## Phase 1, data core (18 December 2026)
+
+**Where.** The same machine and PostgreSQL 16.15 as phase 0, the same ordinary login role, the same proxy adding 1 ms each way and counting flights. The client is configured like Intel's shared client, with no-delay sockets (B1).
+
+**What is measured.** The real code: `schema.sql`, provisioning, the catalog, the access snapshot, the compiler and the write path of `app/server`, called the way the router will call them (`queryRecords`, `queryMany`, `save`). Times are end to end at the web process, in ms, and include the 2 ms of added network time.
+
+**Data set.** Built by `tests/platform/bench/seed.ts` through the provisioning and schema code: 20 workspaces, each its own schema and role with 20 tables (three of 100,000 rows: a unique code, name, notes, status, amount, date, a link to a table of 200 companies; search column with trigram index), 10 apps and 50 members; one more workspace with 100 tables of 19 fields for the catalog line. The rows were filled by one statement per table with the audit triggers off; every measured write goes through the write path and its triggers.
+
+**How to repeat.** `tests/platform/bench/seed.ts`, then `MODE=queries` and `MODE=load` of `tests/platform/bench/load.ts`. The permanent tests are `tests/platform/*.test.ts` (19 tests; CI job "request protocol, data core and isolation").
+
+### Each operation alone, warm
+
+1,000 runs each (300 for the last-named slow ones), on a 100,000-row table. Flights are counted at the proxy.
+
+| Operation | Flights | p50 | p95 | max | Budget (p95) |
+|---|---|---|---|---|---|
+| Page of 25, filter and sort on indexed columns, with count | 1 | 4.9 | 6 | 11.7 | 50 |
+| Page of 25, filter by status, sort by date, with count (20,000 rows match), indexed | 1 | 5.2 | 5.7 | 11.5 | 50 |
+| The same page on a table without that index | 1 | 35.7 | 41 | 49.6 | — |
+| Default page, newest first | 1 | 3.6 | 4.1 | 7.1 | 50 |
+| One record by id | 1 | 3.1 | 3.4 | 9.5 | 50 |
+| Open an app: queryMany of four queries | 1 | 6.7 | 7.8 | 13.4 | 80 |
+| Search, term of 3 characters | 1 | 4.1 | 4.6 | 9.6 | 80 |
+| Search, term of 5 characters | 1 | 36.6 | 39.4 | 48.3 | 80 |
+| Search, a term in every row | 1 | 3.5 | 3.9 | 9.2 | 80 |
+| Sort by a lookup column | 1 | 18.2 | 19.7 | 22.7 | 400 |
+| Filter by a lookup column | 1 | 3.8 | 4.3 | 6.9 | 400 |
+| Count grouped by status | 1 | 9.9 | 10.7 | 15.2 | — |
+| Save of 1 | 1 | 3.7 | 4.1 | 6.7 | 40 |
+| Save of 5 | 1 | 4.2 | 5 | 96 | 40 |
+| Save of 50 | 1 | 9.6 | 11.9 | 69 | 40 |
+| Create of 1 | 1 | 4.2 | 4.8 | 10.3 | 40 |
+| Access snapshot rebuild | 1 | 3.3 | 3.8 | 9.5 | 25 |
+| Catalog load, 20 tables | 1 | 4 | 4.6 | 9.5 | 40 |
+| Catalog load, 100 tables | 1 | 13.6 | 17.2 | 24.8 | 40 |
+
+- **Cold** (the first page of a workspace after a process start: access snapshot, catalog, then the page): 3 flights, 20.1 ms. Recorded, not budgeted.
+- "Filter and sort on indexed columns" is measured twice: by the link and the unique code (indexes every table has), and by status and date with the index a template would declare for that screen (6.4). Without that index the same page takes 41 ms at p95, still inside the budget.
+- Sorting by a lookup first took 1,150 ms: the page statement built every row's fields before sorting, and the lookup was a sub-select that scanned the target once per row. Two changes brought it to 20 ms: the statement picks the page's ids first and builds fields only for those rows, and a lookup through a single link that a statement sorts or filters by is a left join on the target's primary key (builder entry B25).
+- Sorting or filtering by an inlined `computed` column is not measured: the translator is built with the schema tools in phase 7 (B24). The line stays open.
+- `read_account_home`, opening an app for the first time, the access re-check and `tools/list` belong to phases 2, 3 and 6.
+
+### The workload of section 20
+
+100 sessions (50 in one workspace, 50 over the other 19; each its own member with its own snapshot), 1 to 3 s between requests, 10 minutes after a 30 s warm-up, with a synthetic sibling load on the same pool of five connections, and the governor on (3 connections, 2 per workspace). Mix: 60% pages, 10% search, 10% saves (1 in 20 of 50 changes), 10% app opens; the 10% that section 20 gives to Home and the access re-check is a default page here, because those operations do not exist before phase 2.
+
+| Operation | Requests | p50 | p95 | p99 | max | Budget (p95) |
+|---|---|---|---|---|---|---|
+| Page of 25 with filter, sort and count | 18068 | 5.7 | 7.1 | 8.4 | 19.5 | 50 |
+| Search, 3 or 4 characters | 2920 | 6.6 | 14.1 | 16.3 | 21.7 | 80 |
+| Open an app (`queryMany` of four) | 2950 | 8 | 22.7 | 24.8 | 29.6 | 80 |
+| Save of 1 to 5 | 2807 | 5.4 | 6.9 | 8.5 | 219.9 | 40 |
+| Save of 50 | 154 | 11.4 | 14.6 | 90.4 | 98.8 | 40 |
+| Default page of a small table | 3017 | 3.9 | 5 | 6.2 | 11.4 | 50 |
+
+- 29,916 requests, 49.6 a second. Errors: none. `busy` from the governor: 0. No `PV008`.
+- Flights: one per request. Counted per operation in the adapter in a repeat run of 60 s: 3,010 requests, 3,010 flights (the proxy's total of 118,538 in the 10-minute run also holds the sibling load's transactions).
+- Sibling load: p95 16.8 ms, as in phase 0 (16.8 with the Platform, 17.7 alone).
+- Web process: 43.4 s CPU over 600 s, peak heap 36.3 MiB, peak resident memory 120.7 MiB, with 100 snapshots and 20 catalogs cached.
+- The longest single request was a save of 220 ms (one occurrence; p99 8.5 ms). No statement ran longer than 1 s.
+
+### Exit test of phase 1
+
+| Required (section 21) | Result |
+|---|---|
+| Section 20 numbers for read, search, save, snapshot | Inside budget, one flight each (tables above) |
+| Access-table trigger test | `access.test.ts`: every table that decides access raises the version on insert, update and delete; a request with an old version is refused and resent once |
+| Audit completeness test | `audit.test.ts`: every row change of every table has a log row with its actor; the log cannot be changed by the workspace role; a write without an actor is refused |
+| Cross-workspace fuzz test | `isolation.test.ts`: statements compiled for one workspace and sent as another are refused; compiled SQL names no schema and holds no value |
+| The log test of 7.1 rule 4 on the real write path | `protocol.test.ts`: conflict, duplicate key, refused and slow requests leave no value in the server log |
+
+### Not measured in phase 1
+
+- The Intel memory gate (phase 2, in Intel's CI).
+- Lines of section 20 that need the router, app hosting or the assistants (above).

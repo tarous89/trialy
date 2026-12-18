@@ -5,6 +5,8 @@ import { closeHost, host, newTable, newWorkspace, person } from './host.js'
 import { countFlights } from '../../app/server/src/db/database.js'
 import { aggregateRecords, queryMany, queryRecords } from '../../app/server/src/records/query.js'
 import { save } from '../../app/server/src/records/save.js'
+import { schemaChange } from '../../app/server/src/catalog/change.js'
+import { addColumns, addIndex } from '../../app/server/src/catalog/ddl.js'
 import { recordHistory } from '../../app/server/src/records/history.js'
 import { PlatformError } from '../../app/server/src/db/errors.js'
 
@@ -160,4 +162,43 @@ test('a keyed save is applied once, whether it is repeated in sequence or at the
   const both = await Promise.all([save(db, me, w.workspaceId, twin, { requestKey: 'k2' }), save(db, me, w.workspaceId, twin, { requestKey: 'k2' })])
   assert.equal(both.filter(r => r.replayed).length, 1)
   assert.equal((await queryRecords(db, me, w.workspaceId, { table: studies.id, limit: 0 })).total, 2)
+})
+
+test('a lookup is read, sorted, filtered and paged like a stored field, and follows its source', async () => {
+  const { db, w, me, companies, studies } = await setup()
+  const actor = { userId: w.owner, principal: 'person' as const }
+  await schemaChange(db, w.workspaceId, actor, change => addColumns(change, studies.id, [
+    { key: 'sponsor_name', label: 'Sponsor name', kind: 'text', derivation: { kind: 'lookup', via: studies.columnIds.sponsor, column: companies.columnIds.name, op: 'value' } },
+    { key: 'vendor_count', label: 'Vendors', kind: 'number', derivation: { kind: 'lookup', via: studies.columnIds.vendors, column: null, op: 'count' } },
+    { key: 'vendor_budget', label: 'Vendor budget', kind: 'number', derivation: { kind: 'lookup', via: studies.columnIds.vendors, column: companies.columnIds.budget, op: 'sum' } },
+  ]))
+  await schemaChange(db, w.workspaceId, actor, change => addIndex(change, studies.id, ['status', 'sites']))
+  const made = await save(db, me, w.workspaceId, ['Zeta', 'Alpha', 'Mid'].map((name, n) => ({ kind: 'create_record' as const, table: companies.id, values: { name, budget: 10 * (n + 1) } })))
+  const [zeta, alpha, mid] = made.rows.map(r => r.id)
+  await save(db, me, w.workspaceId, [
+    ...Array.from({ length: 7 }, (_, n) => ({ kind: 'create_record' as const, table: studies.id, values: { title: `S${n}`, code: `C-${n}`, status: 'active', sites: n, sponsor: [zeta, alpha, mid][n % 3], vendors: n === 0 ? [zeta, mid] : [] } })),
+    { kind: 'create_record' as const, table: studies.id, values: { title: 'No sponsor', code: 'C-none' } },
+  ])
+  const sorted = await countFlights(() => queryRecords(db, me, w.workspaceId, { table: studies.id, sort: [{ field: 'sponsor_name', direction: 'asc' }, { field: 'title', direction: 'asc' }], limit: 5 }))
+  assert.equal(sorted.flights, 1)
+  assert.deepEqual(sorted.value.rows.map(r => [r.data.sponsor_name, r.data.title]), [['Alpha', 'S1'], ['Alpha', 'S4'], ['Mid', 'S2'], ['Mid', 'S5'], ['Zeta', 'S0']])
+  const rest = await queryRecords(db, me, w.workspaceId, { table: studies.id, sort: [{ field: 'sponsor_name', direction: 'asc' }, { field: 'title', direction: 'asc' }], limit: 5, after: sorted.value.next })
+  assert.deepEqual(rest.rows.map(r => [r.data.sponsor_name, r.data.title]), [['Zeta', 'S3'], ['Zeta', 'S6'], [null, 'No sponsor']])
+  const zetas = await queryRecords(db, me, w.workspaceId, { table: studies.id, filter: [{ field: 'sponsor_name', op: 'equals', value: 'Zeta' }], count: true })
+  assert.equal(zetas.total, 3)
+  const none = await queryRecords(db, me, w.workspaceId, { table: studies.id, filter: [{ field: 'sponsor_name', op: 'empty' }], count: true })
+  assert.equal(none.total, 1)
+  const first = (await queryRecords(db, me, w.workspaceId, { table: studies.id, filter: [{ field: 'code', op: 'equals', value: 'C-0' }] })).rows[0]
+  assert.equal(first.data.vendor_count, 2)
+  assert.equal(first.data.vendor_budget, 40)
+  // the source changes: the lookup follows without any write to the studies
+  const z = (await queryRecords(db, me, w.workspaceId, { table: companies.id, ids: [zeta] })).rows[0]
+  await save(db, me, w.workspaceId, [{ kind: 'update_record', table: companies.id, id: zeta, expectedVersion: z.version, values: { name: 'Aardvark' } }])
+  const again = await queryRecords(db, me, w.workspaceId, { table: studies.id, sort: [{ field: 'sponsor_name', direction: 'asc' }, { field: 'title', direction: 'asc' }], limit: 1 })
+  assert.deepEqual([again.rows[0].data.sponsor_name, again.rows[0].data.title], ['Aardvark', 'S0'])
+  // an archived source is no longer shown
+  await save(db, me, w.workspaceId, [{ kind: 'archive_record', table: companies.id, id: zeta, expectedVersion: z.version + 1 }])
+  assert.equal((await queryRecords(db, me, w.workspaceId, { table: studies.id, filter: [{ field: 'sponsor_name', op: 'empty' }], count: true })).total, 4)
+  // lookups are never written
+  await assert.rejects(save(db, me, w.workspaceId, [{ kind: 'update_record', table: studies.id, id: first.id, expectedVersion: first.version, values: { sponsor_name: 'x' } }]), (e: unknown) => e instanceof PlatformError)
 })

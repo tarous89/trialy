@@ -5,6 +5,7 @@
 // `sql` is the host's postgres.js client (Intel's shared client in production).
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { valuesMessage } from './values.js'
+import { Governor } from './governor.js'
 
 type Rows = Record<string, unknown>[]
 type Pending = Promise<Rows | Rows[]> & { cancel?: () => void }
@@ -32,7 +33,7 @@ const flight = (n = 1) => { const store = counter.getStore(); if (store) store.f
 const DEFAULT_BUDGET_MS = 15_000
 
 export class Database {
-  constructor(private sql: Sql) {}
+  constructor(private sql: Sql, readonly governor = new Governor()) {}
 
   // A workspace request. Every statement returns one row with one json column named r.
   async request(args: RequestArgs, statements: string[]): Promise<RequestResult> {
@@ -48,7 +49,11 @@ export class Database {
     return sets.filter((_, i) => i > 0 && i % 2 === 0).map(rows => rows[0]?.r)
   }
 
-  private async flight(args: RequestArgs, work: string, begin: string): Promise<Rows[]> {
+  private flight(args: RequestArgs, work: string, begin: string): Promise<Rows[]> {
+    return this.governor.run(typeof args.workspace === 'string' ? args.workspace : null, () => this.send(args, work, begin))
+  }
+
+  private async send(args: RequestArgs, work: string, begin: string): Promise<Rows[]> {
     const connection = await this.sql.reserve()
     flight()
     let backstop: NodeJS.Timeout | undefined
@@ -71,11 +76,11 @@ export class Database {
   // A conventional transaction as the login role, for work where the number of flights
   // does not matter: schema changes, provisioning, imports, the worker.
   async transaction<T>(run: (transaction: Transaction) => Promise<T>): Promise<T> {
-    return this.sql.begin(transaction => {
+    return this.governor.run(null, () => this.sql.begin(transaction => {
       const counted: Transaction = { unsafe: (text, values) => { flight(); return transaction.unsafe(text, values) } }
       flight(2)
       return run(counted)
-    })
+    }))
   }
 
   // One statement outside any transaction, as the login role (applying schema.sql, tests).

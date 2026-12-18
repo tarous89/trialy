@@ -143,6 +143,7 @@ create table if not exists platform.tables(
   origin_app_id uuid,                  -- an app's own table follows the role on that app
   searchable uuid[] not null default '{}',
   row_count bigint not null default 0, -- kept by the write path for control-plane screens
+  indexes jsonb,                       -- field keys of each index added by an explicit step (6.4)
   archived_at timestamptz,
   version integer not null default 1,
   created_at timestamptz not null default now(),
@@ -150,6 +151,7 @@ create table if not exists platform.tables(
   unique (workspace_id, id),
   unique (workspace_id, physical_name),
   foreign key (workspace_id, origin_app_id) references platform.apps(workspace_id, id));
+alter table platform.tables add column if not exists indexes jsonb;
 
 create table if not exists platform.columns(
   id uuid primary key default gen_random_uuid(),
@@ -243,7 +245,7 @@ begin
     raise exception 'schema change in progress' using errcode = 'PV004';
   end if;
   select * into w from platform.workspaces where id = (a->>'workspace')::uuid;
-  if not found then raise exception 'workspace not found' using errcode = 'PV007'; end if;
+  if not found then raise exception 'workspace not found' using errcode = 'PV013'; end if;
   select access_version into org_version from platform.organizations where id = w.org_id;
   if ((a->>'accessVersion') is not null and w.access_version + org_version <> (a->>'accessVersion')::bigint)
      or ((a->>'schemaVersion') is not null and w.schema_version <> (a->>'schemaVersion')::bigint) then

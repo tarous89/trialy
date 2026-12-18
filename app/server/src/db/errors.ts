@@ -18,7 +18,7 @@ export const forbidden = (message = 'You do not have access to this'): never => 
 // SQLSTATE values raised by the request functions of schema.sql (7.1, 7.3, 8.2).
 export const STATE = {
   stale: 'PV001', archived: 'PV002', rows: 'PV003', schemaChange: 'PV004', replay: 'PV005', keyReused: 'PV006',
-  noWorkspace: 'PV007', deadline: 'PV008', unique: 'PV009', noActor: 'PV010', frozen: 'PV011', person: 'PV012',
+  noWorkspace: 'PV013', deadline: 'PV008', unique: 'PV009', noActor: 'PV010', frozen: 'PV011', person: 'PV012',
 } as const
 
 // Errors that mean the cached catalog no longer matches the database (7.1).

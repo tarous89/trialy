@@ -6,7 +6,25 @@ import { hasColumn, isLinkList, linkTable, sqlType, type Catalog, type Column, t
 export type Shape = 'scalar' | 'array' | 'links'
 export type Expression = { sql: string; type: string; shape: Shape }
 
-function lookup(catalog: Catalog, table: Table, column: Column, alias: string): Expression {
+// Lookups through a single link that a statement sorts or filters by are joined, not
+// sub-selected: the target's primary key makes the join at most one row, and the planner
+// can then hash it or drive the statement from the target (a sub-select runs once per row).
+export class Joins {
+  private aliases = new Map<string, string>()
+  private clauses: string[] = []
+  add(alias: string, via: Column, target: Table): string {
+    let name = this.aliases.get(via.id)
+    if (!name) {
+      name = `k${this.aliases.size}`
+      this.aliases.set(via.id, name)
+      this.clauses.push(`left join ${target.physical} ${name} on ${name}.id = ${alias}.${via.physical} and ${name}._archived_at is null`)
+    }
+    return name
+  }
+  get sql(): string { return this.clauses.length ? ' ' + this.clauses.join(' ') : '' }
+}
+
+function lookup(catalog: Catalog, table: Table, column: Column, alias: string, joins?: Joins): Expression {
   const d = column.derivation as Extract<Column['derivation'], { kind: 'lookup' }>
   const via = table.byId.get(d.via)
   const target = via?.targetTableId ? catalog.tables.get(via.targetTableId) : undefined
@@ -17,6 +35,7 @@ function lookup(catalog: Catalog, table: Table, column: Column, alias: string): 
   const type = source ? sqlType(source) : 'uuid'
   if (!via.multiple) {
     if (d.op === 'count') return { sql: `(case when ${alias}.${via.physical} is null then 0 else 1 end)`, type: 'bigint', shape: 'scalar' }
+    if (joins) return { sql: `${joins.add(alias, via, target)}.${source ? source.physical : 'id'}`, type, shape: 'scalar' }
     return { sql: `(select ${value} from ${target.physical} s where s.id = ${alias}.${via.physical} and s._archived_at is null)`, type, shape: 'scalar' }
   }
   const from = `from ${linkTable(via)} l join ${target.physical} s on s.id = l.target_id where l.source_id = ${alias}.id and s._archived_at is null`
@@ -30,8 +49,8 @@ function lookup(catalog: Catalog, table: Table, column: Column, alias: string): 
   }
 }
 
-export function expression(catalog: Catalog, table: Table, column: Column, alias = 't'): Expression {
-  if (column.derivation?.kind === 'lookup') return lookup(catalog, table, column, alias)
+export function expression(catalog: Catalog, table: Table, column: Column, alias = 't', joins?: Joins): Expression {
+  if (column.derivation?.kind === 'lookup') return lookup(catalog, table, column, alias, joins)
   if (isLinkList(column)) {
     return { sql: `(select coalesce(json_agg(l.target_id order by l.position, l.target_id), '[]'::json) from ${linkTable(column)} l where l.source_id = ${alias}.id)`, type: 'uuid', shape: 'links' }
   }

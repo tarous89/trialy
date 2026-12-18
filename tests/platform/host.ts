@@ -22,6 +22,13 @@ const noDelaySocket = ({ host, port }: { host: string[]; port: number[] }) => ne
 export function connect(url = DATABASE_URL, max = 5) {
   const sql = postgres(url, { max, idle_timeout: 20, connect_timeout: 10, prepare: false, onnotice: () => {} })
   ;(sql.options as { socket?: unknown }).socket = noDelaySocket
+  // Intel's client hands dates over as text and takes JSON as text (db/index.ts).
+  const options = sql.options as unknown as { parsers: Record<number, (x: string) => unknown>; serializers: Record<number, (x: unknown) => unknown> }
+  for (const type of [1082, 1083, 1114, 1184, 1182, 1185, 1115, 1231]) {
+    options.parsers[type] = x => x
+    options.serializers[type] = x => (x instanceof Date ? x.toISOString() : x)
+  }
+  for (const type of [114, 3802]) options.serializers[type] = x => (typeof x === 'string' ? x : JSON.stringify(x))
   return sql
 }
 

@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   database:
-    name: request protocol and isolation (PostgreSQL 16)
+    name: request protocol, data core and isolation (PostgreSQL 16)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -32,11 +32,17 @@ jobs:
           sudo -u postgres psql -c "alter system set log_min_duration_statement = 200" -c "select pg_reload_conf()"
           sudo -u postgres psql -c "create role platform_app login createrole password 'platform'" -c "create database platform_test owner platform_app"
           sudo -u postgres psql -d platform_test -c "create extension pg_trgm"
+          sudo -u postgres psql -c "create database platform_core owner platform_app"
+          sudo -u postgres psql -d platform_core -c "create extension pg_trgm"
           sudo chmod -R a+rX /var/log/postgresql
           echo "PLATFORM_TEST_PGLOG=$(sudo -u postgres psql -Atc "select pg_current_logfile()" | grep . || ls /var/log/postgresql/*.log | head -1)" >> "$GITHUB_ENV"
       - run: node --test tests/phase0/request.test.mjs
         env:
           PLATFORM_TEST_DATABASE_URL: postgres://platform_app:platform@127.0.0.1:5432/platform_test
+      - name: Data core (schema, access, compiler, write path, isolation, audit)
+        run: node --import tsx --test tests/platform/*.test.ts
+        env:
+          PLATFORM_TEST_DATABASE_URL: postgres://platform_app:platform@127.0.0.1:5432/platform_core
   containment:
     name: native app containment (Chromium, Firefox, WebKit)
     runs-on: ubuntu-24.04

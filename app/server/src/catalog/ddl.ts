@@ -177,3 +177,26 @@ export async function addColumns(change: SchemaChange, tableId: string, columns:
   await tx.unsafe('update platform.tables set version = version + 1 where id = $1', [tableId])
   return Object.fromEntries(stored.map(s => [s.column.key, s.id]))
 }
+
+const MAX_INDEXES = 8
+
+// A B-tree index over stored columns of the live rows (6.4): only by an explicit step, at
+// most eight per table. Recorded in the table's settings so the schema tools can list it.
+export async function addIndex(change: SchemaChange, tableId: string, keys: string[]): Promise<void> {
+  const { tx, schema } = change
+  if (!keys.length || keys.length > 4 || new Set(keys).size !== keys.length) invalid('An index has one to four different fields')
+  const [row] = await tx.unsafe('select physical_name, indexes from platform.tables where id = $1 and workspace_id = $2 and archived_at is null', [tableId, change.workspaceId])
+  if (!row) invalid('The table does not exist')
+  const existing = (row.indexes as string[][] | null) ?? []
+  if (existing.some(index => index.join() === keys.join())) return
+  if (existing.length >= MAX_INDEXES) invalid(`A table has at most ${MAX_INDEXES} indexes`)
+  const columns = await tx.unsafe('select key, kind, multiple, physical_name, derivation from platform.columns where table_id = $1 and archived_at is null', [tableId])
+  const physicals = keys.map(key => {
+    const c = columns.find(x => x.key === key)
+    const d = c?.derivation as Derivation | null
+    if (!c || c.multiple || d?.kind === 'lookup' || (d?.kind === 'computed' && (d.sql === null || d.inputs.length > 0))) return invalid(`Field "${key}" cannot be indexed`)
+    return String(c.physical_name)
+  })
+  await tx.unsafe(`create index on ${schema}.${row.physical_name}(${physicals.join(', ')}, id) where _archived_at is null`)
+  await tx.unsafe('update platform.tables set indexes = $1::jsonb, version = version + 1 where id = $2', [JSON.stringify([...existing, keys]), tableId])
+}

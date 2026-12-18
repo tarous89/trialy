@@ -4,7 +4,7 @@
 import { invalid } from '../db/errors.js'
 import type { Catalog } from '../catalog/types.js'
 import type { TableView } from '../access/rights.js'
-import { expression, wire } from './columns.js'
+import { expression, Joins, wire } from './columns.js'
 import { compileFilter, type Filter } from './filter.js'
 import { ARGS, intLiteral, isUuid, uuidLiteral, Values } from './values.js'
 
@@ -25,7 +25,7 @@ type Key = { sql: string; type: string; desc: boolean }
 
 // The conditions every statement on a table shares: live or archived rows, the caller's
 // project, the filters and the search term.
-export function conditions(catalog: Catalog, view: TableView, query: Pick<Query, 'filter' | 'search' | 'archived' | 'ids'>, values: Values, alias = 't'): string[] {
+export function conditions(catalog: Catalog, view: TableView, query: Pick<Query, 'filter' | 'search' | 'archived' | 'ids'>, values: Values, alias = 't', joins?: Joins): string[] {
   const where: string[] = []
   if (query.ids) {
     if (query.ids.length > 100 || !query.ids.every(isUuid)) invalid('ids must be up to 100 record ids')
@@ -38,7 +38,7 @@ export function conditions(catalog: Catalog, view: TableView, query: Pick<Query,
     where.push(`exists (select 1 from _project_rows pr where pr.project_id = ${uuidLiteral(view.projectId)} and pr.table_id = ${uuidLiteral(view.table.id)} and pr.row_id = ${alias}.id)`)
   }
   if ((query.filter?.length ?? 0) > LIMITS.filters) invalid(`A query has at most ${LIMITS.filters} filters`)
-  for (const filter of query.filter ?? []) where.push(compileFilter(catalog, view, filter, values, alias))
+  for (const filter of query.filter ?? []) where.push(compileFilter(catalog, view, filter, values, alias, joins))
   const term = query.search?.trim()
   if (term) {
     if (term.length > LIMITS.search) invalid(`A search term has at most ${LIMITS.search} characters`)
@@ -49,12 +49,12 @@ export function conditions(catalog: Catalog, view: TableView, query: Pick<Query,
   return where
 }
 
-function sortKeys(catalog: Catalog, view: TableView, sort: Sort[] | undefined): Key[] {
+function sortKeys(catalog: Catalog, view: TableView, sort: Sort[] | undefined, joins: Joins): Key[] {
   if ((sort?.length ?? 0) > LIMITS.sorts) invalid(`A query has at most ${LIMITS.sorts} sort fields`)
   const keys: Key[] = (sort ?? []).map(s => {
     const access = view.byKey.get(s.field)
     if (!access) return invalid(`Unknown field "${s.field}"`, { field: s.field })
-    const e = expression(catalog, view.table, access.column)
+    const e = expression(catalog, view.table, access.column, 't', joins)
     if (e.shape !== 'scalar') return invalid(`"${s.field}" holds a list and cannot be sorted by`, { field: s.field })
     return { sql: e.sql, type: e.type, desc: s.direction === 'desc' }
   })
@@ -84,22 +84,29 @@ export function compileQuery(catalog: Catalog, view: TableView, query: Query, pa
   const selected = query.select
     ? query.select.map(key => view.byKey.get(key) ?? invalid(`Unknown field "${key}"`, { field: key }))
     : view.fields
-  const where = conditions(catalog, view, query, values)
+  const joins = new Joins()
+  const where = conditions(catalog, view, query, values, 't', joins)
   const condition = where.length ? where.join(' and ') : 'true'
-  const from = `${view.table.physical} t`
   const statements: string[] = []
-  const keys = sortKeys(catalog, view, query.sort)
+  const keys = sortKeys(catalog, view, query.sort, joins)
+  const from = `${view.table.physical} t${joins.sql}`
 
   if (limit > 0) {
     const data = selected.length
       ? `(select to_json(d) from (select ${selected.map(f => `${wire(expression(catalog, view.table, f.column))} as "${f.key}"`).join(', ')}) d)`
       : `'{}'::json`
     const paged = query.after ? `${condition} and ${afterCursor(keys, query.after, values)}` : condition
-    statements.push(`with ${ARGS}, page as (
+    // The page's rows are chosen first, by id and sort key; their fields (which may hold
+    // lookups) are then built for those rows only, never for the rows the sort discards.
+    const order = keys.map(k => `${k.sql}${k.desc ? ' desc' : ''}`).join(', ')
+    statements.push(`with ${ARGS}, pick as (
+  select t.id${keys.map((k, n) => `, ${k.sql} as k${n}`).join('')} from ${from} where ${paged}
+  order by ${order} limit ${intLiteral(limit)}${offset ? ` offset ${intLiteral(offset)}` : ''}),
+page as (
   select t.id, t._version as version, ${data} as data, t._created_at as "createdAt", t._updated_at as "updatedAt", t._archived_at is not null as archived,
-    json_build_array(${keys.map(k => k.sql).join(', ')}) as k
-  from ${from} where ${paged}
-  order by ${keys.map(k => `${k.sql}${k.desc ? ' desc' : ''}`).join(', ')} limit ${intLiteral(limit)}${offset ? ` offset ${intLiteral(offset)}` : ''})
+    json_build_array(${keys.map((_, n) => `pick.k${n}`).join(', ')}) as k
+  from pick join ${view.table.physical} t on t.id = pick.id
+  order by ${keys.map((k, n) => `pick.k${n}${k.desc ? ' desc' : ''}`).join(', ')})
 select json_build_object('rows', coalesce((select json_agg(p) from page p), '[]'::json)) as r`)
   }
   const counted = query.count ?? false
