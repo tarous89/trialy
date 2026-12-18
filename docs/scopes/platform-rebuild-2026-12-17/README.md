@@ -19,8 +19,9 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 ## What is still needed from the owner
 
 1. Say who builds it. The technical scope is written so that a different agent can start from it.
+2. Confirm or correct two rules set after the second review: who can read a document, and how an email sent by an app is shown (SCOPE.md section 15.3).
 
-No design question is open. An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D31).
+No design question is open. An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D31). A second external review of the merged scope is worked in as well (TECHNICAL_SCOPE.md section 28).
 
 ## How the appendices were made
 
@@ -32,4 +33,4 @@ Entries in `DECISIONS.md`, and:
 
 `MEASUREMENTS.md` (results against the budgets), `UI_CHANGES.md` (every edit to the reused interface source).
 
-Already present: `evidence/single-flight.mjs`, the measurement of 18 December 2026 behind TECHNICAL_SCOPE.md sections 7.1 and 9.5 (one database round trip per request, and a database role per workspace). Phase 0 turns it into a permanent test.
+Already present: `evidence/single-flight.mjs`, the measurement of 18 December 2026 behind TECHNICAL_SCOPE.md sections 7.1 and 9.5 (one database round trip per request, and a database role per workspace), and `evidence/log-and-deadline.mjs`, the measurement behind the request form of section 7.1 (which forms leave record values in the database log, and the deadline for a whole request). Phase 0 turns both into permanent tests.

@@ -71,6 +71,15 @@ Readings by the scope's author that the owner has not corrected: 50 and 200 are 
 | D30 | Free sends 10 a day; upgrades in the plugins | "yes, but remove any upgrade options from plugins, link them to account settings in app instead" | Confirms the reading of D27: a free organization sends up to 10 a day and more requires an upgrade. The ChatGPT and Claude plugins offer no upgrade, price or checkout, in the panel, in tool results or in their texts; a limit message there links to account settings on the website (5.4). |
 | D31 | The Access-page row "Send to people outside the workspace" | "Remove send switch" (after asking "what is access page switch?" and reading what it does today) | Removed, confirming how D26 was recorded: no `external_send` flag, no row on the Access page. Every organization owner and member may send and share outside; the plan limits the volume (TECHNICAL_SCOPE.md 9.1 rule 6). |
 
+## Second external review, 18 December 2026
+
+A second outside review of the merged scope returned 24 findings and a general concern. All were worked into TECHNICAL_SCOPE.md (section 28) without a new owner decision, because none touches one, except the two below. Two claims were tested on PostgreSQL 16 (`evidence/log-and-deadline.mjs`): with the request form of D18's first result, every refused or slow request wrote its record values into the database log; the split form now specified wrote none and still makes one flight. `statement_timeout` did not bound a request of several statements; the request deadline now specified did.
+
+Set by the scope's author, **for the owner to confirm or correct** (SCOPE.md section 15.3):
+
+1. Document access: a document follows the records it is attached to; one attached to nothing is open to every member; assistants read only documents marked readable by assistants; per-document and per-folder lists of people are not rebuilt (TECHNICAL_SCOPE.md 9.6).
+2. An email sent by an app is shown by the platform with a Cancel button for 10 seconds; no confirmation is added (15.2). The alternative of a platform send dialog was not chosen, because the owner decided that one click sends (D20) and that an assistant's send is trusted (D26).
+
 ## Builder entries
 
 None yet.
