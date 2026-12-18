@@ -1,7 +1,7 @@
 # TrialAgents Platform rebuild — technical scope
 
 Status: scope of 17 December 2026 with the owner's answers of 18 December 2026 worked in ([DECISIONS.md](DECISIONS.md)). Nothing described here has been built.
-External review of 18 December 2026: its findings and the owner's answers to them (D18 to D25) are worked into the text, and so are the two decisions that followed the same day (D26 on sends, D27 on plans; marked "Owner D26" and "Owner D27"). A short "Review F…" comment marks each place and says what changed and why; section 27 is the index.
+External review of 18 December 2026: its findings and the owner's answers to them (D18 to D25) are worked into the text, and so are the two decisions that followed the same day (D26 on sends, D27 to D30 on plans; marked "Owner D26" and so on). A short "Review F…" comment marks each place and says what changed and why; section 27 is the index.
 Audience: the engineer or agent who builds it, who may have no other context. Read [SCOPE.md](SCOPE.md) first for the product intent, then this document, then the appendices as each phase needs them.
 
 | Appendix | Content | Needed in phase |
@@ -204,40 +204,50 @@ Consequences to handle:
 
 ### 5.4 Plans and limits
 
-Owner decision D27. A plan belongs to an organization.
+Owner decisions D27 to D30. A plan belongs to an organization.
 
-| Plan | Price | Emails to people outside, per day | Apps | Team members |
-|---|---|---|---|---|
-| Free | none | 10 | 5 | 3 |
-| Startup | $195 a month | 50 | 20 | 10 |
-| Business | $495 a month | 200 | 100 | 99 |
-| Enterprise | agreed with each customer | set per organization | set per organization | set per organization |
+| Plan | Price | Emails to people outside through the TrialAgents sender, per day | Apps | Team members | File storage |
+|---|---|---|---|---|---|
+| Free | none | 10 | 5 | 3 | 1 GB |
+| Startup | $195 a month | 50 | 20 | 10 | 10 GB |
+| Business | $495 a month | 200 | 100 | 99 | 100 GB |
+| Enterprise | agreed with each customer | set per organization | set per organization | set per organization | set per organization |
 
-These three numbers are the only differences between plans in the first release. Every function is available on every plan.
+These four numbers are the only differences between plans in the first release. Every function is available on every plan. 1 GB is 2^30 bytes.
 
 ```sql
 platform.plans(id text pk, name, price_cents int, currency text,
-               external_emails_per_day int, max_apps int, max_members int)   -- seeded: free, startup, business, enterprise
+               external_emails_per_day int, max_apps int, max_members int,
+               storage_bytes bigint)                                         -- seeded: free, startup, business, enterprise
 platform.organizations(…, plan text not null default 'free' → platform.plans,
-               plan_limits jsonb)                                            -- Enterprise only: the agreed numbers
+               plan_limits jsonb,                                            -- Enterprise only: the agreed numbers
+               storage_used bigint not null default 0)
 platform.org_usage(org_id, day date, external_emails int not null default 0, pk(org_id, day))
 ```
 
 What is counted:
 
-- **Emails to people outside.** One for each recipient address of each message, when the address is not the account address of a member of the organization. Every email the platform queues for the organization counts: `send_email` through either sender (15.3), exchange invitations, reminders, updates, digests and notices (16), and app-share invitations (17.2). Not counted: emails to members, one-time codes (they keep their own limit of 5 an hour) and invitations to join the organization (a link, no email; 5.3). A day is a calendar day in UTC.
+- **Emails to people outside.** Only emails that leave through the TrialAgents sender, that is, from the TrialAgents domain (owner decision D28). One for each recipient address of each message, when the address is not the account address of a member of the organization: `send_email` with sender `trialagents` (15.3), exchange invitations, reminders, updates, digests and notices (16), and app-share invitations (17.2). Not counted: anything sent through the customer's own Resend connection, emails to members, one-time codes (they keep their own limit of 5 an hour) and invitations to join the organization (a link, no email; 5.3). A day is a calendar day in UTC.
 - **Apps.** Rows of `platform.apps` that are not archived, over all workspaces of the organization. The draft of a new app counts.
 - **Team members.** Rows of `platform.org_members`, owners included. Guests, link visitors and exchange recipients are not members and do not count.
+- **File storage.** The sum of `size` over the rows of `platform.blobs` in all workspaces of the organization (owner decision D29): documents and their versions, files uploaded by exchange recipients, and app files. A file is counted once per workspace however many versions point to it. Archived files count until they are removed after 90 days (D11), because they are still stored. Table rows, the log and extracted text do not count.
 
 Enforcement is in the database, inside the one message of the request (7.1), so it adds no round trip:
 
-1. `platform.claim_external_emails(n)` runs in the statement that writes the outbox rows. It adds `n` to today's row of `org_usage` (`insert … on conflict … do update … returning`) and raises `PV007` when the sum passes the limit. The transaction rolls back: the send is refused whole, nothing is queued and the counter is unchanged.
+1. `platform.claim_external_emails(n)` runs in the statement that writes outbox rows for the TrialAgents sender. It adds `n` to today's row of `org_usage` (`insert … on conflict … do update … returning`) and raises `PV007` when the sum passes the limit. The transaction rolls back: the send is refused whole, nothing is queued and the counter is unchanged.
 2. `platform.claim_app_slot()` runs when an app row is created (draft of a new app, installation, duplicate) or restored from the archive. It locks the organization row, counts and raises `PV007` at the limit.
 3. `platform.claim_member_slot()` runs when an invitation is created (check only) and when it is accepted (lock, count, insert).
-4. All three are `security definer`: the workspace role cannot read rows of other workspaces (9.5). The limit is `plan_limits` when set, else the row of `platform.plans`.
-5. The router maps `PV007` to the error `plan_limit` with `{limit: 'external_emails' | 'apps' | 'members', max, used, plan}`. The interface shows it through the shared notice (14.2 item 8), for example: "Your Free plan allows 10 emails a day to people outside your organization. An organization owner can upgrade on the Subscription page." Assistants receive the same code and text.
-6. Emails the worker creates (scheduled reminders, digests, notices; 16.4) claim in the same way when they are queued. Without quota the item stays scheduled and is tried again after the next 00:00 UTC; a reminder or notice whose date has passed by then is dropped. One `org_audit` row per organization and day records that the limit was reached.
-7. Usage above the limit of the current plan (a subscription ended, a lower plan chosen): nothing is archived, removed or blocked. New apps, new members and further sends are refused until usage is under the limit.
+4. `platform.claim_storage(bytes)` runs in the transaction that inserts a new row of `platform.blobs`: it adds to `organizations.storage_used` and raises `PV007` past the limit. The first request of an upload (6.6) compares the declared size with the room left and refuses at once, so that nobody sends 25 MB to learn it. The clean-up job (22) subtracts when it removes a file, and the daily size job recomputes the counter from `platform.blobs`. An upload by an exchange recipient into a full organization is refused with a neutral message ("this organization cannot receive files at the moment") and logged as in item 7.
+5. All four are `security definer`: the workspace role cannot read rows of other workspaces (9.5). The limit is `plan_limits` when set, else the row of `platform.plans`.
+6. The router maps `PV007` to the error `plan_limit` with `{limit: 'external_emails' | 'apps' | 'members' | 'storage', max, used, plan}`. The interface shows it through the shared notice (14.2 item 8). On the website, for example: "Your Free plan allows 10 emails a day to people outside your organization. An organization owner can upgrade on the Subscription page." Inside ChatGPT and Claude the rule below applies.
+7. Emails the worker creates (scheduled reminders, digests, notices; 16.4) claim in the same way when they are queued. Without quota the item stays scheduled and is tried again after the next 00:00 UTC; a reminder or notice whose date has passed by then is dropped. One `org_audit` row per organization and day records that the limit was reached.
+8. Usage above the limit of the current plan (a subscription ended, a lower plan chosen): nothing is archived, removed or blocked. New apps, new members, further sends and further uploads are refused until usage is under the limit.
+
+No upgrade inside ChatGPT and Claude (owner decision D30). The plugins offer no upgrade: no button, no price, no plan comparison and no checkout, neither in the panel nor in a tool result, a tool description, the guide or the plugin listing.
+
+- In the panel the `plan_limit` notice names the limit and carries one link, "Open account settings", to Settings on the website (`/?tab=access&settings=account`), opened the way the panel opens the connector review link today. Example: "Your organization's plan allows 10 emails a day to people outside. Plans are managed in account settings on the website."
+- A tool result with `plan_limit` carries the same sentence and the same address, and nothing else about plans.
+- The Subscription tab exists on the website only, as today (`src/web/main.tsx`; the panel has no Settings). Checkout and the billing portal are refused for every caller except a person on the website, as today (`origin !== 'human'` → 403).
 
 Billing:
 
@@ -248,6 +258,8 @@ Billing:
 - Today's subscription is not carried over: one product, "TrialAgents Team" at €490 a month, with the Stripe ids kept on the user row (`src/server/subscription.ts`). The rebuild starts with no subscribers.
 
 The Subscription page changes only as far as 14.2 item 9 allows.
+
+> **Owner D28 to D30 (18 Dec 2026).** Emails through the customer's own Resend connection are not counted; file storage is a fourth limit; the plugins offer no upgrade and link to account settings on the website. *Why:* the owner's answers to the points left open after D27. The limit on emails protects the TrialAgents domain, so it applies only there.
 
 > **Owner D27 (18 Dec 2026).** This section is new. It replaces "the Subscription page keeps its appearance" of D10 and backlog decision K1 of 19 November 2026, which had left plans, seats and quotas open. *Why:* the owner replaced the send restrictions with limits by plan and named the plans, prices and limits.
 
@@ -412,7 +424,7 @@ Field renderers of kind `code` (display code that receives `input.value`; `docs/
 
 ### 6.6 Documents
 
-- Bytes in `platform.blobs`, 25 MB per file. PostgreSQL stores `bytea` out of line (TOAST); never select `bytes` in a statement that also returns other rows.
+- Bytes in `platform.blobs`, 25 MB per file, within the organization's storage limit (section 5.4). PostgreSQL stores `bytea` out of line (TOAST); never select `bytes` in a statement that also returns other rows.
 - Upload: the interface sends base64 in JSON today (`preview_document_upload`). Through Intel's 24 MiB JSON limit that carries about 17 MB. To keep 25 MB, the upload helper streams to `POST /api/platform/upload` in 1 MB parts (Fundraise precedent, Appendix D10) and then calls the unchanged operation with a reference instead of base64. This is a transport edit (section 14.2).
 - Download and viewing stream from the database in chunks through `GET /api/platform/file/document/<versionId>`, after an access check, with `private, no-store`.
 - Text extraction runs in the worker (pdfjs, mammoth, jszip) and fills `platform.document_text` with a `tsvector` per page for `documents.search` and `documents.quote`.
@@ -937,7 +949,7 @@ Only these. Log each in `docs/scopes/platform-rebuild-2026-12-17/UI_CHANGES.md` 
 7. Wording that names automations in kept dialogs (archive, duplicate, remove member, assistant level descriptions; Appendix A §4b) is shortened by removing the automation clause only.
 
 8. Wording that an owner decision or this document requires, using existing components and with no change of layout: the help text of "JavaScript calculation" in the field editor (D17, section 6.5); one sentence in the sharing review saying that a shared document stays readable until the share ends (D14, section 16.3); the extraction label "recognised by ChatGPT" or "recognised by Claude" if no label exists (D4, section 6.6); the "applying" state of a schema change in the existing review (11.3); and the messages for new error codes (`busy`, `user_action_required`, `plan_limit`, workspace being updated, app stopped responding), shown through the shared notice or the existing "app unavailable" state.
-9. The Subscription page (`src/web/Subscription.tsx`), for the plans of section 5.4, with the existing cards, list and button styles and no new layout: "Current subscription" shows the plan name (Free, Startup, Business or Enterprise) in place of Personal or Team, and three more rows in its existing details list with today's use against the limits (emails to people outside, apps, team members); the single "Team subscription" card becomes one card each for Startup, Business and Enterprise, listing the price and the three limits; the Enterprise card has a contact link in place of the upgrade button. The server returns the plans and the usage, so the page holds no prices. The lines of today's Team card that section 5.4 does not define (storage, connectors, support) are not shown.
+9. The Subscription page (`src/web/Subscription.tsx`), for the plans of section 5.4, with the existing cards, list and button styles and no new layout: "Current subscription" shows the plan name (Free, Startup, Business or Enterprise) in place of Personal or Team, and four more rows in its existing details list with the current use against the limits (emails to people outside today, apps, team members, file storage); the single "Team subscription" card becomes one card each for Startup, Business and Enterprise, listing the price and the four limits; the Enterprise card has a contact link in place of the upgrade button. The server returns the plans and the usage, so the page holds no prices. The lines of today's Team card that section 5.4 does not define (connectors, support) are not shown. The page stays on the website only; nothing like it is added to the panel (5.4, D30).
 
 > **Review F2.7 (18 Dec 2026).** Item 8 is new. *Why:* sections 6.5, 6.6, 11.3 and 16.3 already require these texts, while rule 4 of section 0 forbids any edit that is not in this list.
 
@@ -1000,12 +1012,12 @@ send_email({sender: 'trialagents' | <connector id>, to: string[1..20], subject, 
 |---|---|---|
 | Transport | Intel's Resend account (`app/lib/email.ts`), display name "<organization> via TrialAgents", reply-to the acting person | A `generic_https` connector with base `https://api.resend.com`, bearer credential and an operation `POST /emails`; the platform recognises that base address as an email sender, builds the request and adds `Idempotency-Key` |
 | Recipients | Any address | Any address |
-| Limits | The organization's plan limit of emails to people outside per day (section 5.4); the suppression and unsubscribe lists | The same plan limit; the connector's own per-minute limits; the customer's Resend account bears the reputation |
+| Limits | The organization's plan limit of emails to people outside per day (section 5.4); the suppression and unsubscribe lists | No plan limit (owner decision D28); the connector's own per-minute limits; the customer's Resend account bears the reputation |
 | Set-up | none | An assistant prepares the connector from a built-in recipe with `prepare_connector`; an owner approves it and enters the key and the sending address on the website |
 
-Rules for both: from an app, a send must follow a user action (as in 15.2), and that click is the approval; an assistant's send is taken as the person's request (section 13.2 item 6, owner decision D26); the sender is an organization owner or member, or an assistant acting for one (9.1 rule 6). The plan limit is claimed in the transaction that writes the email to the outbox (`platform.claim_external_emails`, section 5.4); over the limit the send is refused whole with `plan_limit`. Every send is written to the outbox in the same transaction as its audit row and delivered by the worker (section 22).
+Rules for both: from an app, a send must follow a user action (as in 15.2), and that click is the approval; an assistant's send is taken as the person's request (section 13.2 item 6, owner decision D26); the sender is an organization owner or member, or an assistant acting for one (9.1 rule 6). For the TrialAgents sender the plan limit is claimed in the transaction that writes the email to the outbox (`platform.claim_external_emails`, section 5.4); over the limit the send is refused whole with `plan_limit`. Every send is written to the outbox in the same transaction as its audit row and delivered by the worker (section 22).
 
-> **Owner D26 and D27 (18 Dec 2026).** The TrialAgents sender reaches any address; the limits of 200 emails per workspace and 20 per recipient in 24 hours (Appendix B §5.6) are not rebuilt; the plan limit replaces them and counts both senders. *Why:* the owner lifted the restrictions and limits sending by plan. Counting the customer's own Resend account as well is the scope author's reading, recorded as open in SCOPE.md section 15.2.
+> **Owner D26 and D27 (18 Dec 2026).** The TrialAgents sender reaches any address; the limits of 200 emails per workspace and 20 per recipient in 24 hours (Appendix B §5.6) are not rebuilt; the plan limit replaces them. It counts the TrialAgents sender only (D28). *Why:* the owner lifted the restrictions and limits sending by plan, to protect the TrialAgents domain.
 
 Verification codes must not wait for the worker's 15 s loop. The code email is written to the outbox and committed; the request answers at once; the web process then makes one delivery attempt straight away, holding no database connection (10 s timeout, `Idempotency-Key` = the email id, the row leased so that the worker does not send it as well). If the attempt fails the row stays queued and the worker retries with the normal backoff. The recipient page keeps its "send again" action under the existing limit of 5 codes per hour.
 
@@ -1046,7 +1058,7 @@ From Appendix B (verify each against the code before changing behaviour):
 1. `current_exchange()` assumes the group owner is the organization owner.
 2. `EXCHANGE_EXPOSE_CODES` returns the one-time code in the response; the rebuilt service must have no such switch outside tests.
 3. `extend_exchange` with notification skips the send rule; it must follow section 13.2 item 6.
-4. Scheduled email batches skip the sending-budget check at send time. In the rebuild the budget is the plan limit, claimed when the batch is queued (section 5.4 item 6).
+4. Scheduled email batches skip the sending-budget check at send time. In the rebuild the budget is the plan limit, claimed when the batch is queued (section 5.4 item 7).
 5. The `/report-abuse` link in emails has no handler.
 6. Dead edit branches in `/public-app/call` (public edit mode was removed by migration 096).
 7. Access to a shared document is not re-checked after sharing: once shared, a version stays readable by the recipient whatever happens to the document's own rules. Owner decision D14: keep this behaviour, and say so in the sharing review.
@@ -1117,7 +1129,7 @@ Fewer than 20, with a `tools/list` response under 30 KB (today about 200 tools a
 | `documents` | Search, list, read text, check a quote; for scanned files, fetch the original and store recognised text (section 6.6) |
 | `exchange` | Reads groups, recipients, submissions, messages |
 | `prepare_exchange` | Prepares exchange changes for a person's approval. Emails to recipients (invitations, reminders, published updates) are sent at the person's request and count against the plan limit (sections 13.2 item 6 and 5.4) |
-| `send_email` | Section 15.3; sends at the person's request, with no further click; counts against the plan limit (sections 13.2 item 6 and 5.4) |
+| `send_email` | Section 15.3; sends at the person's request, with no further click; through the TrialAgents sender it counts against the plan limit (sections 13.2 item 6 and 5.4) |
 | `read_logs` | Section 10.3 under the person's rights (never the full owner view) |
 | `access` | Reads effective access; prepares a change for approval on the website |
 | `read_guide` | One guide, under 8 KB, on building apps: manifest, SDK, vendored libraries, limits |
@@ -1130,7 +1142,7 @@ One self-contained HTML document per host at `ui://trialagents-platform/<host>-w
 
 ### 19.4 Plugins
 
-`plugins/claude` and `plugins/chatgpt` are rewritten: one short skill each (today's skill text and guides total about 95 KB), new endpoints, version reset. Publishing them is an owner action.
+`plugins/claude` and `plugins/chatgpt` are rewritten: one short skill each (today's skill text and guides total about 95 KB), new endpoints, version reset. Publishing them is an owner action. Neither plugin, its listing nor its skill mentions prices or offers an upgrade (section 5.4, D30).
 
 ## 20. Budgets and measurement
 
@@ -1178,9 +1190,9 @@ External exchange, email and sign-in are part of the first release; the release 
 | 1. Data core | `schema.sql`; workspace schemas; catalog; compiler; write path; `begin_request`; access snapshot and triggers; audit triggers; round-trip counter; load script | Section 20 numbers for read, search, save, snapshot; access-table trigger test; audit completeness test (every row change has a log row); cross-workspace fuzz test |
 | 2. Shell and sign-in | Staging into Intel; adapter; router; `me`, organizations, invitations, members; plans, limits and the Subscription page (5.4); Home, Apps list, Database, Access, Logs; previews; fixtures recorded from the current server | Fixture comparison for the operations of these screens; a fourth person cannot join a Free organization; a Stripe test subscription moves an organization to Startup and its end moves it back to Free; their Playwright and screenshot tests; Intel memory gate |
 | 3. App hosting | Three runtimes; frame shells; SDK; build; publish and drafts; installation with table connection; catalog apps stripped of automations | 16 catalog apps open, read and save with no server run; a sixth app in a Free organization is refused with `plan_limit`; containment test in three browsers; a new native app built from files and published |
-| 4. Connectors, email, worker | Section 15; worker thread; outbox; Resend webhook; documents and extraction | An app calls an HTTPS test service through a connector with no connection held during the call; both email senders deliver to a test inbox; the eleventh email to an outside address on one day from a Free organization is refused with `plan_limit` and nothing is queued; a 25 MB document uploads, extracts and is found by search |
+| 4. Connectors, email, worker | Section 15; worker thread; outbox; Resend webhook; documents and extraction | An app calls an HTTPS test service through a connector with no connection held during the call; both email senders deliver to a test inbox; the eleventh email to an outside address on one day from a Free organization is refused with `plan_limit` and nothing is queued; a 25 MB document uploads, extracts and is found by search; an email through the customer's own Resend connection is not counted; an upload that would pass 1 GB in a Free organization is refused before its bytes are sent |
 | 5. External exchange | Section 16 and 17 | Carried-over exchange tests pass; recipient pages pass their browser tests; an external account claims an address and opens a room without a code; "Shared with me" lists it; revocation takes effect on the next request |
-| 6. Assistants | Section 19; approval tokens | From a clean conversation in each host: build and publish an app in three tool calls or fewer plus one approval; ChatGPT runs a `read` connector call directly; a model-visible tool cannot confirm any preview (test); an assistant's `send_email` is queued with no click and logged with its conversation channel (test); for a scanned document the assistant receives `text_unavailable`, stores recognised text, and the document is then found by search |
+| 6. Assistants | Section 19; approval tokens | From a clean conversation in each host: build and publish an app in three tool calls or fewer plus one approval; ChatGPT runs a `read` connector call directly; a model-visible tool cannot confirm any preview (test); an assistant's `send_email` is queued with no click and logged with its conversation channel (test); a `plan_limit` answer in the panel and in a tool result links to account settings on the website and holds no price, upgrade button or checkout (test); for a scanned document the assistant receives `text_unavailable`, stores recognised text, and the document is then found by search |
 | 7. Schema tools | Section 11 | Merge two tables used by three apps: all three open with merged rows; restore reverts it while nothing was edited, and after an edit the full revert is refused and the archived table comes back; merge columns and merge rows likewise; a plan against a stale `schema_version` is refused |
 
 Catalog apps across phases. The exit test of phase 3 is: all 16 catalog apps open, read and save records with no server run, while `documents.*`, `exchange.*`, `connectors.*` and `email.*` answer `capability_unavailable` from a stub. Screens that need those are not part of this exit. Phase 4 runs again the apps that use documents, connectors or email. Phase 5 runs again the apps that use exchange and ends with the complete test suites of all 16 apps. The release test after phase 7 runs them once more.
@@ -1203,7 +1215,7 @@ One worker thread, `scripts/platform-worker.mjs`, added to the `deferred` list o
 | Text extraction of uploaded and accepted documents | Section 6.6 |
 | `background` connector operations | Section 15.2 |
 | Long schema changes | Section 11.3 |
-| Daily row count and size of every `_audit` | Section 10.1 |
+| Daily row count and size of every `_audit`; stored file bytes per organization and in total, correcting `storage_used` | Sections 10.1 and 5.4 |
 | Clean-up: expired previews, approval tokens, request keys, verification codes; archived tables, columns, absorbed rows and deleted workspaces after 90 days (owner decision D11) | new (today nothing is purged; Appendix B §6.2 last row) |
 
 Every job claims rows with `for update skip locked`, sets principal `system` with the person who authorised the action recorded where there is one, and is safe to run in two instances.
@@ -1232,6 +1244,7 @@ Verify before relying on (each marked "verify" above is repeated here):
 12. Whether ChatGPT and Claude hide `_meta` and panel-only tools from the model in their current versions (13.2).
 13. Whether the Intel service ever runs more than one instance (4).
 14. Whether the ChatGPT and the Claude host allow the nested sandboxed frames of the native runtime (12.3; phase 0).
+15. The disk size of the production database against the storage the plans promise (5.4): one Business organization may store 100 GB in PostgreSQL.
 
 Risks:
 
@@ -1250,6 +1263,7 @@ Risks:
 | Calculated columns accept a subset of JavaScript | Clear plan-time errors naming what is allowed; the subset is extended on demand; apps cover anything more elaborate |
 | Development on `main` breaks the current service's deploys | Accepted by the owner (D16): not public, may stop working |
 | An assistant's send is trusted as the person's request, and the TrialAgents sender reaches any address (D26). The shared sending domain carries the reputation of every organization, free ones included | Plan limit per organization and day (10 on Free); suppression list fed by the Resend webhook; every send logged with person, assistant and channel; revisit if bounce or complaint rates rise |
+| Plans promise up to 100 GB of files for each Business organization, and files are stored in the shared PostgreSQL database (D29; the earlier decision that files stay in PostgreSQL) | Verify item 15 before launch; the daily size job (22) records stored bytes per organization and in total; moving `platform.blobs` to object storage changes one module (25) and becomes necessary once the total nears the database's disk |
 | A large schema change pauses its workspace | Only that workspace; changes above 5 s run on the worker; copy-and-swap is added if a measured pause exceeds 60 s |
 
 ## 25. Alternatives considered
@@ -1323,4 +1337,4 @@ A comment that starts "Review F…" sits under the text it concerns and says in 
 | F4.4 | Performance acceptance | Warm and cold, 20 workspaces, end-to-end against decision P1; measured in CI and again on production before cutover (D18) | 20 |
 | F4.5 | Phase dependencies | Stubs at the end of phase 3; full app tests after phase 5 and at release | 21 |
 
-After the review, on the same day, the owner changed the outcome of F2.2 and added plans (D26, D27): an assistant's send is trusted as the person's request, the restrictions on sending are lifted, and sending is limited by plan only. Comments that start "Owner D26" or "Owner D27" mark those places: 5.4, 9.1, 13.2, 14.2 and 15.3.
+After the review, on the same day, the owner changed the outcome of F2.2 and added plans (D26 to D30): an assistant's send is trusted as the person's request, the restrictions on sending are lifted, and sending through the TrialAgents sender is limited by plan only; plans also limit apps, team members and file storage; the plugins offer no upgrade. Comments that start "Owner D26" and so on mark those places: 5.4, 9.1, 13.2, 14.2 and 15.3.

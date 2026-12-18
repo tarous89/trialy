@@ -1,6 +1,6 @@
 # TrialAgents Platform rebuild — product scope
 
-Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md). Two later decisions of the same day, on sending and on plans, are worked in (section 15.2); three points of detail about them are open, each with a working assumption.
+Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md). Later decisions of the same day, on sending and on plans, are worked in (section 15.2). One point is open: whether the per-person switch for sending outside stays on the Access page.
 Companion documents: [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) (the build specification) and appendices A to D (inventories of what exists today).
 
 This document says what the rebuilt product is, what stays, what goes and what the owner still has to decide. It avoids implementation detail; the technical scope carries that.
@@ -61,6 +61,9 @@ Set by the owner, in this order. Where two goals conflict, the earlier one wins.
 | 30 | Duplicate detection starts with exact matches after normalisation; near-identical names come later. | Owner, 18 Dec 2026 (D25) |
 | 31 | An assistant's send is trusted as the person's request. The restrictions on sending are lifted: no per-person right, no recipient rule, no limits per workspace or per recipient. Sending is limited by plan only. | Owner, 18 Dec 2026 (D26) |
 | 32 | Four plans: Free, Startup at $195 a month, Business at $495 a month, Enterprise at a custom price, with limits on emails to people outside per day, apps and team members (section 7.1). | Owner, 18 Dec 2026 (D27) |
+| 33 | The email limit applies only to emails sent from the TrialAgents domain. Emails through the customer's own Resend account are not counted. | Owner, 18 Dec 2026 (D28) |
+| 34 | Plans also limit file storage: 1 GB on Free, 10 GB on Startup, 100 GB on Business. | Owner, 18 Dec 2026 (D29) |
+| 35 | The ChatGPT and Claude plugins offer no upgrade. A limit message there links to account settings on the website. | Owner, 18 Dec 2026 (D30) |
 
 ## 4. What stays the same
 
@@ -88,7 +91,7 @@ These cannot be avoided under the decisions above.
 10. Temporary trackers for people who are not signed in (inside ChatGPT and Claude) are not carried over.
 11. The Access page no longer shows the switch "Send to people outside the workspace". Every member may send; the plan limits how much (decision 31).
 12. The Subscription page shows the four plans of section 7.1 and today's use against their limits, in place of the single Team plan at €490 a month (decision 32).
-13. When a plan limit is reached, a message says which limit and that an organization owner can upgrade.
+13. When a plan limit is reached, a message says which limit. On the website it adds that an organization owner can upgrade. Inside ChatGPT and Claude it offers no upgrade and shows no price; it links to account settings on the website (decision 35).
 
 ## 5. The four functions
 
@@ -175,7 +178,7 @@ Changed:
 Two ways to send, both available to apps and to assistants:
 
 1. **Through TrialAgents**: the shared sender, to any address. The message shows "<organization> via TrialAgents" and replies go to the person who sent it.
-2. **Through the customer's own Resend account**: the customer connects their Resend key and sending domain. Messages go from their address to any recipient, under their own account and reputation.
+2. **Through the customer's own Resend account**: the customer connects their Resend key and sending domain. Messages go from their address to any recipient, under their own account and reputation. They are not counted towards the plan limit (decision 33).
 
 External exchange messages (invitations, reminders, verification codes) keep using the TrialAgents sender.
 
@@ -183,22 +186,23 @@ Who may send: every member of the organization, and an assistant acting for a me
 
 ### 7.1 Plans and limits
 
-The amount of sending is limited by the organization's plan, to avoid spam. The same plans limit apps and team members (decision 32).
+The amount of sending from the TrialAgents domain is limited by the organization's plan, to avoid spam. The same plans limit apps, team members and file storage (decisions 32 to 34).
 
-| Plan | Price | Emails to people outside, per day | Apps | Team members |
-|---|---|---|---|---|
-| Free | none | 10 | 5 | 3 |
-| Startup | $195 a month | 50 | 20 | 10 |
-| Business | $495 a month | 200 | 100 | 99 |
-| Enterprise | custom | agreed per customer | agreed per customer | agreed per customer |
+| Plan | Price | Emails to people outside, per day | Apps | Team members | File storage |
+|---|---|---|---|---|---|
+| Free | none | 10 | 5 | 3 | 1 GB |
+| Startup | $195 a month | 50 | 20 | 10 | 10 GB |
+| Business | $495 a month | 200 | 100 | 99 | 100 GB |
+| Enterprise | custom | agreed per customer | agreed per customer | agreed per customer | agreed per customer |
 
-- **Emails to people outside** are counted per recipient, for the whole organization, per calendar day (UTC). Everything the platform sends for the organization to someone who is not a member counts: emails from apps and assistants through either sender, exchange invitations, reminders, updates and digests, and invitations to a shared app. Emails to members and one-time codes do not count.
+- **Emails to people outside** are counted per recipient, for the whole organization, per calendar day (UTC). Only emails sent from the TrialAgents domain count: emails from apps and assistants through the TrialAgents sender, exchange invitations, reminders, updates and digests, and invitations to a shared app. Emails through the customer's own Resend account, emails to members and one-time codes do not count.
 - **Apps** are counted over all workspaces of the organization; archived apps do not count.
 - **Team members** include the owners. Outside recipients and guests of a shared app do not count.
-- At a limit the action is refused with a message that names the limit and points to the Subscription page. Automatic reminders wait for the next day.
-- Nothing is removed when an organization is above a limit after moving to a lower plan. New apps, members and sends are refused until it is under the limit again.
-- Apart from these three limits every function is available on every plan.
-- Startup and Business are bought on the Subscription page through Stripe. Enterprise is set up by TrialAgents.
+- **File storage** is the size of all stored files of the organization: documents and their versions, files received from outside recipients, and app files. Archived files count until they are removed after 90 days. Table data does not count.
+- At a limit the action is refused with a message that names the limit. On the website it points to the Subscription page. Inside ChatGPT and Claude nothing offers an upgrade or shows a price: the message links to account settings on the website (decision 35). Automatic reminders wait for the next day.
+- Nothing is removed when an organization is above a limit after moving to a lower plan. New apps, members, sends and uploads are refused until it is under the limit again.
+- Apart from these four limits every function is available on every plan.
+- Startup and Business are bought on the Subscription page of the website through Stripe, and nowhere else. Enterprise is set up by TrialAgents.
 
 ## 8. External exchange and external accounts
 
@@ -279,6 +283,7 @@ No timeline is given: it depends on who builds it and is for the owner to set af
 7. **One database for all TrialAgents apps.** A heavy Platform query can slow the other apps. Statement timeouts and the connection budget limit this; a separate database for the Platform is the fallback.
 8. **Sending is limited by plan only.** An assistant's send counts as the person's request, and the shared TrialAgents sender reaches any address (owner decisions D26 and D27). The plan limit bounds the volume, from 10 emails a day for a free organization, and every send is logged. The shared sending domain carries the reputation of all organizations, so bounce and complaint rates need watching after launch.
 9. **A large schema change pauses its workspace** while it is applied. Other workspaces and apps are not affected.
+10. **Storage sold against one shared database.** A Business organization may store 100 GB of files, and files stay in the PostgreSQL database shared with the other TrialAgents apps (decision 8). The database's disk has to be checked against this before launch; moving files to separate storage is the prepared fallback.
 
 ## 15. Questions and the owner's answers
 
@@ -327,15 +332,17 @@ Given by the owner on 18 December 2026, after reading how answer 17 had been rec
 | 23 | Trust in an assistant's send, and the restrictions on sending | An assistant's send is trusted as the person's request. The restrictions on sending are lifted; sending is limited by plan only (D26) | Technical scope 9.1, 13.2, 15.3 |
 | 24 | Plans | Free, Startup at $195 a month, Business at $495 a month, Enterprise at a custom price, with the limits of section 7.1 (D27) | 5.4, 14.2 |
 
-Three points of detail are open. The scope is written with the working assumption in each case; a different answer changes a few lines, not the design.
+The owner's answers to the three points left open after decision 24, given the same day:
 
-| # | Open point | Working assumption |
-|---|---|---|
-| a | The owner wrote both "sharing emails outside organization require upgrade to premium" and "free: max 10 external emails a day" | A free organization sends up to 10 a day; more requires an upgrade |
-| b | Whether emails sent through the customer's own Resend account count towards the plan limit | They count: the limit belongs to the plan, whichever sender is used |
-| c | The lines of today's Team card that the new plans do not mention: 100 GB storage, advanced connectors, onboarding and support | Not shown, and no storage limit by plan in the first release |
+| # | Point | Answer | Where it lands |
+|---|---|---|---|
+| 25 | "Require upgrade to premium" next to "free: max 10" | A free organization sends up to 10 a day; more requires an upgrade. The plugins offer no upgrade and link to account settings on the website (D30) | 5.4 |
+| 26 | Do emails through the customer's own Resend account count | No. The limit applies only to emails from the TrialAgents domain (D28) | 5.4, 15.3 |
+| 27 | Lines of today's Team card that the plans did not mention | Storage is a limit: 1 GB, 10 GB, 100 GB (D29). The lines on connectors and support are not shown | 5.4, 14.2 |
 
-Also assumed, as the plain reading of the owner's words: the limits of 50 and 200 emails are per day like the 10; prices are in US dollars (today's page charges in euro); the "Send to people outside the workspace" switch on the Access page is one of the lifted restrictions and is removed; team members include the owners.
+One point is open. Today the Access page has a row per person, "Send to people outside the workspace": off for members until an owner switches it on, always on for owners. Its help text reads "Lets this person create exchange links and send emails from no-reply@trialagents.com to people outside the workspace." The scope removes it as one of the lifted restrictions (D26), so every member may send and share outside. The alternative is to keep the row, switched on for everyone unless an owner switches it off.
+
+Also assumed, as the plain reading of the owner's words: the limits of 50 and 200 emails are per day like the 10; prices are in US dollars (today's page charges in euro); team members include the owners.
 
 ## 16. Out of scope
 

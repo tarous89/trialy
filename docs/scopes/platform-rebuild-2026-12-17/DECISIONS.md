@@ -60,12 +60,17 @@ Given after the owner read how D20 had been recorded, with its limits and its st
 | D26 | Trust in an assistant's send; restrictions on sending (replaces part of D20) | "no, if assistant approves, we trust it was based on user's request. lets lift these restrictions on sending emails. just limit sending based on subscription to avoid spam." | An assistant's send is taken as the person's request: no confirmation flag on the send tools, no click, and no statement that the conversation cannot be checked beyond one line in the risk table. Lifted: the per-person right to send outside (the `external_send` flag and its row on the Access page), the rule that the TrialAgents sender reaches only members and current exchange addresses, and the limits of 200 emails per workspace and 20 per recipient in 24 hours. Kept: a send from an app follows a click; the assistant's Data dial must be on edit; guests, link visitors and recipients do not send for the organization; the suppression and unsubscribe lists; the log. From D20 stays: a person's click on Send is the approval, and the rule covers every send to people outside. Applies to sends only; other approvals are unchanged (TECHNICAL_SCOPE.md 9.1 rule 6, 13.2 item 6, 15.3). |
 | D27 | Plans and limits (replaces "the Subscription page keeps its appearance" of D10, and backlog decision K1 of 19 November 2026) | "sharing emails outside organization require upgrade to premium / free: max 10 external emails a day, max 5 apps and 3 team members. / startup is 195 $ a month. max 50 external emails, 20 apps and 10 team members / business 495 $ a month. max 200 external emails, 100 apps and 99 team members / enterprise custom pricing" | Four plans per organization: Free (10 emails to people outside a day, 5 apps, 3 team members); Startup, $195 a month (50, 20, 10); Business, $495 a month (200, 100, 99); Enterprise, custom price and limits. Enforced in the database inside the request; at a limit the action is refused with `plan_limit` (TECHNICAL_SCOPE.md 5.4). The Subscription page shows the four plans (14.2 item 9). |
 
-Read by the scope's author, **for the owner to confirm or correct** (SCOPE.md section 15.2):
+Readings by the scope's author that the owner has not corrected: 50 and 200 are per day; a day is a calendar day in UTC; prices are in US dollars; team members include owners; the limit counts each outside recipient of each message.
 
-1. "require upgrade to premium" next to "free: max 10": a free organization sends up to 10 a day; more requires an upgrade.
-2. Emails through the customer's own Resend account count towards the limit.
-3. The lines of today's Team card that the plans do not mention (100 GB storage, advanced connectors, onboarding and support) are not shown; no storage limit by plan in the first release.
-4. Plain readings: 50 and 200 are per day; a day is a calendar day in UTC; prices are in US dollars; team members include owners; the limit counts each outside recipient of each message.
+## Owner answers, 18 December 2026 (fifth round, on the points left open by D27)
+
+| # | Subject | Owner's words | Recorded decision |
+|---|---|---|---|
+| D28 | Which emails the limit counts | "no, limits only apply to trialagents domain emails" | Only emails through the TrialAgents sender count. Emails through the customer's own Resend connection have no plan limit (TECHNICAL_SCOPE.md 5.4, 15.3). |
+| D29 | Storage | "add storage limits as well 1 gb for free, 10 startup, 100 bsiness" | File storage is a fourth limit: 1 GB on Free, 10 GB on Startup, 100 GB on Business, set per organization on Enterprise. Counted over stored files; refused at upload (5.4). The lines of today's Team card on connectors and support are not shown. |
+| D30 | Free sends 10 a day; upgrades in the plugins | "yes, but remove any upgrade options from plugins, link them to account settings in app instead" | Confirms the reading of D27: a free organization sends up to 10 a day and more requires an upgrade. The ChatGPT and Claude plugins offer no upgrade, price or checkout, in the panel, in tool results or in their texts; a limit message there links to account settings on the website (5.4). |
+
+Open, asked by the owner ("what is access page switch?"): whether the Access-page row "Send to people outside the workspace" is removed, as D26 is recorded, or kept as a switch that is on unless an owner turns it off. The scope is written with it removed (SCOPE.md section 15.2).
 
 ## Builder entries
 
