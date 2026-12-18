@@ -1,0 +1,169 @@
+// Previews (13.1): almost every write that is not a record edit is prepared, shown to the
+// person and confirmed. One table, platform.previews; one registry of change kinds. The
+// digest binds a preview to the operation, to the access and schema versions it was
+// prepared against and to the acting principal: when any of them changed, confirmation
+// answers the interface's "changed since review" error and nothing is applied.
+import crypto from 'node:crypto'
+import { fail, invalid, notFound } from '../db/errors.js'
+import { runInWorkspace } from '../records/context.js'
+import type { Context } from '../router/types.js'
+
+export type Family = 'data' | 'workspace'
+type Json = Record<string, unknown>
+export type Prepared = { operation: Json; shown?: Json; appId?: string | null }
+export type PreviewKind = {
+  family: Family
+  ttlMinutes?: number        // 7 days unless given (connector and exchange reviews: 15 minutes)
+  panel?: boolean            // false: approved on the website only (13.2 item 3)
+  // Checks the change, saves nothing, and returns the operation as it will be applied and
+  // what the review shows beside it.
+  prepare: (context: Context, operation: Json) => Promise<Prepared>
+  // Applies a confirmed change. Checks access again: a preview is not a permission.
+  apply: (context: Context, operation: Json, preview: { id: string; appId: string | null }) => Promise<Json>
+}
+
+const kinds = new Map<string, PreviewKind>()
+export function definePreviews(family: Family, defined: Record<string, Omit<PreviewKind, 'family'>>): void {
+  for (const [name, kind] of Object.entries(defined)) {
+    if (kinds.has(name)) throw new Error(`preview kind ${name} is defined twice`)
+    kinds.set(name, { ...kind, family })
+  }
+}
+export const previewKinds = (): string[] => [...kinds.keys()].sort()
+
+const WEEK_MINUTES = 7 * 24 * 60
+const HEX64 = /^[0-9a-f]{64}$/
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+// Keys in a fixed order, so that the same operation always has the same digest.
+const canonical = (value: unknown): string =>
+  value === null || typeof value !== 'object' ? JSON.stringify(value ?? null)
+    : Array.isArray(value) ? `[${value.map(canonical).join(',')}]`
+    : `{${Object.keys(value as Json).sort().map(key => `${JSON.stringify(key)}:${canonical((value as Json)[key])}`).join(',')}}`
+
+const digestOf = (operation: Json, versions: { access: number; schema: number }, context: Context): string =>
+  crypto.createHash('sha256').update(canonical({ operation, access: versions.access, schema: versions.schema, principal: context.caller.principal, user: context.caller.userId })).digest('hex')
+
+type Stored = {
+  id: string; kind: string; operation: Json; digest: string; appId: string | null; shown: Json | null; result: Json | null
+  expiresAt: string; expired: boolean; consumed: boolean; discarded: boolean; access: number; schema: number
+}
+const ROW = `json_build_object('id', p.id, 'kind', p.kind, 'operation', p.operation, 'digest', p.digest, 'appId', p.app_id, 'shown', p.impact, 'result', p.result,
+  'expiresAt', to_char(p.expires_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'), 'expired', p.expires_at <= now(), 'consumed', p.consumed_at is not null, 'discarded', p.discarded_at is not null,
+  'access', (platform.request_workspace()->>'accessVersion')::bigint, 'schema', (platform.request_workspace()->>'schemaVersion')::bigint)`
+const MINE = "p.id = (platform.args()->>'preview')::uuid and p.workspace_id = (platform.args()->>'workspace')::uuid and p.user_id = platform.args()->>'user'"
+
+// What the two families answer (Appendix A §2; recorded fixtures previews-*.json).
+function shownPreview(family: Family, context: Context, stored: Pick<Stored, 'id' | 'kind' | 'operation' | 'digest' | 'shown' | 'expiresAt'>): Json {
+  const shown = stored.shown ?? {}
+  if (family === 'data') {
+    const { review = '', ...summary } = shown as { review?: string }
+    return { id: stored.id, digest: stored.digest, workspaceId: context.workspaceId, expiresAt: stored.expiresAt, status: 'preview', summary: { ...stored.operation, ...summary }, review }
+  }
+  return { id: stored.id, workspaceId: context.workspaceId, workspaceFoundation: true, temporary: true, reviewState: 'ready', body: stored.operation, fieldChanges: [], ...shown, digest: stored.digest }
+}
+
+export async function preparePreview(family: Family, context: Context, operation: unknown): Promise<Json> {
+  if (!operation || typeof operation !== 'object' || Array.isArray(operation)) invalid('operation: expected an object')
+  const kind = kinds.get(String((operation as Json).kind))
+  if (!kind || kind.family !== family) invalid('kind: this change is not available')
+  const prepared = await kind!.prepare(context, operation as Json)
+  const id = crypto.randomUUID()
+  return runInWorkspace(context.db, context.session, context.workspaceId, { write: true }, open => {
+    const digest = digestOf(prepared.operation, { access: open.access.accessVersion, schema: open.catalog.schemaVersion }, context)
+    return {
+      args: { preview: { id, kind: (operation as Json).kind, operation: prepared.operation, shown: prepared.shown ?? null, appId: prepared.appId ?? null, digest, minutes: kind!.ttlMinutes ?? WEEK_MINUTES } },
+      statements: [`with p as (insert into platform.previews(id, workspace_id, user_id, principal, app_id, kind, operation, digest, access_version, schema_version, impact, expires_at)
+        select (a->>'id')::uuid, (platform.args()->>'workspace')::uuid, platform.args()->>'user', platform.args()->>'principal', (a->>'appId')::uuid, a->>'kind', a->'operation', a->>'digest',
+          (platform.request_workspace()->>'accessVersion')::bigint, (platform.request_workspace()->>'schemaVersion')::bigint, nullif(a->'shown', 'null'), now() + make_interval(mins => (a->>'minutes')::int)
+        from (select platform.args()->'preview' as a) x returning *) select ${ROW} as r from p`],
+      read: results => shownPreview(family, context, results[0] as Stored),
+    }
+  })
+}
+
+async function load(context: Context, previewId: unknown, claim: boolean): Promise<Stored | undefined> {
+  if (typeof previewId !== 'string' || !UUID.test(previewId)) invalid('previewId: Invalid UUID')
+  return runInWorkspace(context.db, context.session, context.workspaceId, { write: claim }, () => ({
+    args: { preview: previewId },
+    // Claiming marks the preview used in the flight that reads it, so two confirmations
+    // at once apply the change once.
+    statements: [claim
+      ? `with claimed as (update platform.previews p set consumed_at = now() where ${MINE} and p.consumed_at is null and p.discarded_at is null and p.expires_at > now() returning p.id)
+         select ${ROW}::jsonb || jsonb_build_object('claimed', exists (select 1 from claimed), 'consumed', p.consumed_at is not null) as r from platform.previews p where ${MINE}`
+      : `select ${ROW} as r from platform.previews p where ${MINE}`],
+    read: results => results[0] as Stored | undefined,
+  }))
+}
+
+const gone = (family: Family): never => family === 'data' ? fail(410, 'preview_expired', 'Preview expired; prepare it again') : fail(409, 'preview_expired', 'Preview unavailable')
+
+// A person approves on the website (session and CSRF, checked by the router) or in the
+// panel with an approval token; a model-visible tool never confirms (13.2).
+function mayApprove(context: Context, kind: PreviewKind): void {
+  const { channel } = context.caller
+  if (channel === 'website') return
+  if (channel === 'conversation-chatgpt' || channel === 'conversation-claude') fail(403, 'human_required', 'A person approves this change in TrialAgents')
+  if (kind.panel === false) fail(403, 'website_required', 'Approve this change on the TrialAgents website', { reviewUrl: context.platform.origin })
+  if (!context.approval) fail(403, 'approval_required', 'Approve this change in TrialAgents')
+}
+
+export async function confirmPreview(family: Family, context: Context, input: { previewId?: unknown; digest?: unknown; confirmed?: unknown }): Promise<Json> {
+  if (input.confirmed !== true) invalid('confirmed: Invalid input: expected true')
+  if (typeof input.digest !== 'string' || !HEX64.test(input.digest)) invalid('digest: expected 64 hexadecimal characters')
+  const stored = await load(context, input.previewId, true) as (Stored & { claimed?: boolean }) | undefined
+  if (!stored) return family === 'data' ? notFound('Preview not found') : gone(family)
+  const kind = kinds.get(stored.kind)
+  if (!kind || kind.family !== family) return gone(family)
+  const release = () => context.db.request({ workspace: context.workspaceId, user: context.caller.userId, principal: context.caller.principal, preview: stored.id },
+    [`with u as (update platform.previews p set consumed_at = null where ${MINE} returning 1) select to_json(count(*)) as r from u`])
+  if (!stored.claimed) {
+    // confirmed before: the same answer again, so a repeated click is harmless
+    if (stored.consumed && stored.result && stored.digest === input.digest) return stored.result
+    return gone(family)
+  }
+  try {
+    mayApprove(context, kind)
+    const now = digestOf(stored.operation, { access: Number(stored.access), schema: Number(stored.schema) }, context)
+    if (now !== stored.digest || input.digest !== stored.digest) {
+      fail(409, family === 'data' ? 'preview_mismatch' : 'preview_changed', family === 'data' ? 'Preview changed; review it again' : 'This changed since it was reviewed. Review it again.')
+    }
+    const applied = await kind.apply(context, stored.operation, { id: stored.id, appId: stored.appId })
+    const result: Json = family === 'data'
+      ? { status: 'saved', previewId: stored.id, ...applied, savedAt: new Date().toISOString() }
+      : { workspaceId: context.workspaceId, workspaceFoundation: true, status: 'saved', ...applied }
+    await context.db.request({ workspace: context.workspaceId, user: context.caller.userId, principal: context.caller.principal, preview: stored.id, result, write: true },
+      [`with u as (update platform.previews p set result = platform.args()->'result' where ${MINE} returning 1) select to_json(count(*)) as r from u`])
+    return result
+  } catch (error) {
+    // not applied: the preview can be confirmed again (or was refused for good)
+    await release().catch(() => undefined)
+    throw error
+  }
+}
+
+export async function discardPreview(family: Family, context: Context, input: { previewId?: unknown }): Promise<Json> {
+  if (typeof input.previewId !== 'string' || !UUID.test(input.previewId)) invalid('previewId: Invalid UUID')
+  const discarded = await runInWorkspace(context.db, context.session, context.workspaceId, { write: true }, () => ({
+    args: { preview: input.previewId },
+    statements: [`with u as (update platform.previews p set discarded_at = now() where ${MINE} and p.consumed_at is null and p.discarded_at is null returning 1) select to_json(count(*)) as r from u`],
+    read: results => Number(results[0]) > 0,
+  }))
+  if (family === 'data') return discarded ? { status: 'discarded' } : notFound('Preview not found')
+  return { discarded }
+}
+
+// One stored preview, for the screens that show a review again (installation, waiting reviews).
+export async function readPreview(context: Context, previewId: unknown): Promise<(Stored & { family: Family }) | undefined> {
+  const stored = await load(context, previewId, false)
+  const kind = stored && kinds.get(stored.kind)
+  return stored && kind ? { ...stored, family: kind.family } : undefined
+}
+
+// The workspace of a data preview: /api/previews/:id carries no workspace (Appendix A §3b).
+export async function previewWorkspace(context: Context, previewId: unknown): Promise<string> {
+  if (typeof previewId !== 'string' || !UUID.test(previewId)) invalid('previewId: Invalid UUID')
+  const [workspaceId] = await context.db.control({ user: context.caller.userId, principal: context.caller.principal, preview: previewId },
+    ["select to_json(p.workspace_id) as r from platform.previews p where p.id = (platform.args()->>'preview')::uuid and p.user_id = platform.args()->>'user' and p.workspace_id = any(platform.visible_workspaces())"])
+  return typeof workspaceId === 'string' ? workspaceId : notFound('Preview not found')
+}

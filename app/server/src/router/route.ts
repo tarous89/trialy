@@ -48,7 +48,7 @@ export async function route(platform: Platform, caller: Caller | null, request: 
     }
     const session = { userId: caller.userId, principal: caller.principal, requestId }
     const body = await found.run({ platform, db: platform.db, caller, session, workspaceId, requestId }, input as Record<string, any>)
-    return { status: 200, body: body === undefined ? null : body }
+    return { status: found.status ?? 200, body: body === undefined ? null : body }
   } catch (error) {
     const response = errorResponse(error)
     if (response.status >= 500) onError?.(error, requestId)

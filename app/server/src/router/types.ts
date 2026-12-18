@@ -45,6 +45,7 @@ export type Context = {
   session: Session         // the caller as the data core knows it
   workspaceId: string      // '' for account operations
   requestId: string
+  approval?: { tokenId: string }   // a panel approval token that was presented and is valid (13.2 item 2)
 }
 
 export type Operation = {
@@ -52,5 +53,6 @@ export type Operation = {
   write?: boolean          // needs the CSRF token on the website
   website?: boolean        // refused for every caller but a person on the website
   public?: boolean         // answers without a signed-in caller
+  status?: number          // the status of a successful answer when it is not 200
   run: (context: Context, input: Record<string, any>) => Promise<unknown>
 }
