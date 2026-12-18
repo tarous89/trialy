@@ -263,9 +263,7 @@ All fourteen questions were answered on 18 December 2026; answers 2 and 9 were r
 | 13 | Remove the code lab and app functions | Yes | 23 |
 | 14 | Shared documents stay readable by the recipient until the share ends | Yes; say so in the sharing review | 16.3 |
 
-One point that follows from the answers and still needs the owner's confirmation:
-
-- **Question 8.** The answer left the design open. The chosen design limits the JavaScript of a calculated column to what the database can evaluate. If full JavaScript is wanted instead, say so before phase 1; the cost is an interpreter on the server and calculated values that are stored on save.
+The design chosen for question 8 (calculated columns evaluated by the database, from a defined subset of JavaScript) was confirmed by the owner on 18 December 2026 (DECISIONS.md, D17).
 
 ## 16. Out of scope
 

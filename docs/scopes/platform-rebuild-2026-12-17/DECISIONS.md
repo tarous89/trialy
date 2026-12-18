@@ -32,6 +32,8 @@ Also stated by the owner on 18 December 2026: there are no existing users or tab
 | D15 | Verified email (replaces D2) | "not approved. no need for email verification for now" | The shared TrialAgents account is not changed: no email verification and no two-step sign-in. D2 is withdrawn. Inside the Platform an address grants access only with proof the Platform already has a mechanism for: the one-time exchange code, entered once per account and address, or the emailed link of an app share (TECHNICAL_SCOPE.md 5.2, 17.1, 17.2). |
 | D16 | Current service during the rebuild (completes D9) | "fine to stop working , not public yet." | The current service may stop working while the rebuild lands on `main`. No step to protect it is required. The builder still does not suspend or delete it; that stays with the owner. |
 
+| D17 | Calculated-columns design (confirms D8) | "calculated columns design is fine" | Confirmed: the database evaluates every calculated column; the field editor accepts the JavaScript subset of TECHNICAL_SCOPE.md 6.5. No interpreter on the server. |
+
 ## Builder entries
 
 None yet.

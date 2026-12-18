@@ -18,7 +18,7 @@ The appendices describe the current implementation at commit `5a767e9` of this r
 2. **This document fixes the architecture and the contracts.** It does not fix names of internal functions or file-level structure beyond section 3. Where it says "verify", check the stated assumption in code before building on it.
 3. **Do not reuse the current server code** (`src/server`, `src/domain`, `src/workspace`, `src/foundation`, `src/app-services`, `src/connectors` as a whole, `migrations/`). Its foundations are what is being replaced. Exceptions, which are ported: the items listed in section 3.3.
 4. **Do reuse the interface source** (`src/web`, `src/shared`, `src/embed`, `src/frame-engine`, style sheets). Permitted edits to it are listed in section 14.2 and nowhere else.
-5. **Record deviations.** Keep `docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md`: one dated entry per deviation from this document, per resolved "verify" item and per owner answer. It already holds the owner's answers D1 to D16 of 18 December 2026.
+5. **Record deviations.** Keep `docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md`: one dated entry per deviation from this document, per resolved "verify" item and per owner answer. It already holds the owner's answers D1 to D17 of 18 December 2026.
 6. **No secrets in the repository**, in environment variables documented in files, or in setup scripts. Keys are named, never given.
 7. **Readable code.** Normal formatting, one concern per module, no module above roughly 400 lines. The current source packs whole functions on single lines and has files of 100 to 200 KB; do not carry that style over.
 8. **Each phase has an exit test** (section 21). A phase is not done until its test passes and its measurements are written into `docs/scopes/platform-rebuild-2026-12-17/MEASUREMENTS.md`.
@@ -316,7 +316,7 @@ Created automatically, never chosen by the user:
 
 ### 6.5 Calculated columns
 
-Owner decision D8: calculated columns must be supported; there is nothing existing to stay compatible with. No catalog app declares one (checked: no `computed`, `lookup` or `formula` in `templates/`); they are created on the Database page through the field editor, which is kept as it is ("Entered value", the four fixed formulas, "JavaScript calculation" with input field keys and a JavaScript body, "Linked field lookup").
+Owner decisions D8 and D17: calculated columns must be supported, there is nothing existing to stay compatible with, and the design below is confirmed. No catalog app declares one (checked: no `computed`, `lookup` or `formula` in `templates/`); they are created on the Database page through the field editor, which is kept as it is ("Entered value", the four fixed formulas, "JavaScript calculation" with input field keys and a JavaScript body, "Linked field lookup").
 
 Design: **every calculated column is evaluated by the database.** No interpreter runs on the server.
 
