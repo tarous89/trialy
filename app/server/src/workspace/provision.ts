@@ -32,6 +32,9 @@ export async function applySchema(db: Database, schemaDirectory?: string): Promi
     await db.transaction(async tx => {
       await tx.unsafe("select pg_advisory_xact_lock(hashtext('platform.schema.v1'))")
       if (await current(t => tx.unsafe(t)) === digest) return
+      // The files are idempotent, so a re-apply raises a notice per existing object; the host
+      // application prints notices, and these say nothing.
+      await tx.unsafe('set local client_min_messages = warning')
       await tx.unsafe(text)
       await tx.unsafe('insert into platform.schema_applied(digest) values ($1) on conflict (one) do update set digest = excluded.digest, at = now()', [digest])
     })
