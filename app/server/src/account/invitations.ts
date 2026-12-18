@@ -73,12 +73,45 @@ export async function revokeInvitation(db: Database, userId: string, workspaceId
 
 // What the person holding a link sees before accepting: nothing but the label, the
 // organization's name and whether the link still works.
-export async function readInvitation(db: Database, token: string): Promise<{ label: string; organization: string; role: OrgRole; state: Invitation['state'] }> {
-  const [row] = await db.transaction(tx => tx.unsafe(`select i.label, o.name as organization, i.role,
+export async function readInvitation(db: Database, token: string): Promise<{ label: string; organization: string; role: OrgRole; general: string | null; state: Invitation['state']; acceptedBy: string | null }> {
+  const [row] = await db.transaction(tx => tx.unsafe(`select i.label, o.name as organization, i.role, i.grants->>'general' as general, i.accepted_by as "acceptedBy",
       case when i.accepted_at is not null then 'accepted' when i.revoked_at is not null then 'revoked' when i.expires_at <= now() then 'expired' else 'pending' end as state
     from platform.invitations i join platform.organizations o on o.id = i.org_id where i.token_hash = $1`, [hash(String(token ?? ''))]))
   if (!row) return notFound('This invitation link is not valid')
   return row as never
+}
+
+// The grants of an invitation, in the terms of 9.1: "general access" Viewer or Inspector
+// is view on every table that is not an app's own; a rule that denies reading a table or
+// an app is no access to it, one that denies writing is view. Workspace roles and
+// per-column rules are not rebuilt, so nothing else can be granted here.
+type Rule = { kind?: string; resourceId?: string; read?: string; write?: string }
+async function applyGrants(tx: Transaction, workspaceId: string, userId: string, grantedBy: string, grants: { general?: string; rules?: Rule[] }): Promise<void> {
+  const tables = new Map<string | null, 'none' | 'view'>()
+  const apps = new Map<string, 'none' | 'viewer'>()
+  if (grants.general === 'viewer' || grants.general === 'inspector') tables.set(null, 'view')
+  for (const rule of Array.isArray(grants.rules) ? grants.rules.slice(0, 200) : []) {
+    const level = rule.read === 'deny' ? 'none' : rule.write === 'deny' ? 'view' : null
+    if (!level || typeof rule.resourceId !== 'string') continue
+    if (rule.kind === 'database') tables.set(null, level)
+    else if (rule.kind === 'table') tables.set(rule.resourceId, level)
+    else if (rule.kind === 'tool') apps.set(rule.resourceId, level === 'none' ? 'none' : 'viewer')
+    else if (rule.kind === 'project') {
+      const rows = await tx.unsafe('select id from platform.apps where workspace_id = $1 and project_id = $2', [workspaceId, rule.resourceId])
+      for (const row of rows) if (!apps.has(String(row.id))) apps.set(String(row.id), level === 'none' ? 'none' : 'viewer')
+    }
+  }
+  for (const [tableId, level] of tables) {
+    // a table of another workspace, or an app's own table, is skipped by the sub-select
+    await tx.unsafe(`insert into platform.table_access(workspace_id, table_id, subject_kind, user_id, level)
+      select $1, $2::uuid, 'user', $3, $4 where $2::uuid is null or exists (select 1 from platform.tables where workspace_id = $1 and id = $2::uuid and origin_app_id is null)`,
+      [workspaceId, tableId, userId, level])
+  }
+  for (const [appId, role] of apps) {
+    await tx.unsafe(`insert into platform.app_members(workspace_id, app_id, user_id, role, granted_by)
+      select $1, id, $3, $4, $5 from platform.apps where workspace_id = $1 and id = $2::uuid on conflict (app_id, user_id) do nothing`,
+      [workspaceId, appId, userId, role, grantedBy])
+  }
 }
 
 // Accepting makes the signed-in account a member with the invitation's role, gives it
@@ -89,6 +122,7 @@ export async function acceptInvitation(db: Database, userId: string, token: stri
       const [i] = await tx.unsafe('select * from platform.invitations where token_hash = $1 for update', [hash(String(token ?? ''))])
       if (!i) return notFound('This invitation link is not valid')
       if (i.revoked_at) fail(410, 'invitation_revoked', 'This invitation was withdrawn')
+      if (i.accepted_at && i.accepted_by === userId) return { orgId: String(i.org_id), workspaceId: String(i.home_workspace_id), role: i.role as OrgRole, alreadyMember: true }
       if (i.accepted_at) fail(410, 'invitation_used', 'This invitation was already used')
       if (new Date(String(i.expires_at)).getTime() <= Date.now()) fail(410, 'invitation_expired', 'This invitation has expired')
       const orgId = String(i.org_id), workspaceId = String(i.home_workspace_id)
@@ -98,7 +132,11 @@ export async function acceptInvitation(db: Database, userId: string, token: stri
         await tx.unsafe('select platform.claim_member_slot($1, 1)', [orgId])
         await tx.unsafe('insert into platform.org_members(org_id, user_id, role) values ($1, $2, $3)', [orgId, userId, i.role])
       }
+      const [had] = await tx.unsafe('select 1 from platform.workspace_members where workspace_id = $1 and user_id = $2', [workspaceId, userId])
       await tx.unsafe('insert into platform.workspace_members(workspace_id, user_id) values ($1, $2) on conflict do nothing', [workspaceId, userId])
+      // Grants only narrow, so they apply to someone new to the workspace, never to a
+      // person who already works in it.
+      if (!had && member?.role !== 'owner') await applyGrants(tx, workspaceId, userId, String(i.created_by), (i.grants ?? {}) as { general?: string; rules?: Rule[] })
       await tx.unsafe('update platform.invitations set accepted_at = now(), accepted_by = $2 where id = $1', [i.id, userId])
       await tx.unsafe("insert into platform.org_audit(org_id, user_id, principal, action, detail) values ($1, $2, 'person', 'invitation.accept', $3::jsonb)",
         [orgId, userId, JSON.stringify({ invitation: i.id, role: i.role, alreadyMember: !!member })])

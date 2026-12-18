@@ -55,11 +55,12 @@ export const person = (userId: string, extra: Partial<Session> = {}): Session =>
 export const newUser = (name = 'user') => `${name}_${crypto.randomBytes(5).toString('hex')}`
 
 // An account in Intel's shared table.
-export async function newAccount(db: Database, name = 'person'): Promise<{ userId: string; email: string }> {
+export async function newAccount(db: Database, name = 'person'): Promise<{ userId: string; email: string; firstName: string; lastName: string }> {
   const userId = newUser(name)
   const email = `${userId}@example.invalid`
-  await db.run('insert into public.users(id, email, first_name, last_name) values ($1, $2, $3, $4)', [userId, email, name[0].toUpperCase() + name.slice(1), 'Test'])
-  return { userId, email }
+  const firstName = name[0].toUpperCase() + name.slice(1)
+  await db.run('insert into public.users(id, email, first_name, last_name) values ($1, $2, $3, $4)', [userId, email, firstName, 'Test'])
+  return { userId, email, firstName, lastName: 'Test' }
 }
 
 // An organization with its owner and one workspace.

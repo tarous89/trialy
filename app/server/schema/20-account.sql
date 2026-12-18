@@ -255,3 +255,13 @@ begin
   into result;
   return result;
 end $$;
+
+-- A person's own role on an app may be "No access" (Appendix C §D.3, "People and roles"):
+-- it overrides the team default for that person.
+do $$ begin
+  if exists (select 1 from pg_constraint where conrelid = 'platform.app_members'::regclass and conname = 'app_members_role_check'
+             and pg_get_constraintdef(oid) not like '%none%') then
+    alter table platform.app_members drop constraint app_members_role_check;
+    alter table platform.app_members add constraint app_members_role_check check (role in ('owner', 'editor', 'viewer', 'none'));
+  end if;
+end $$;

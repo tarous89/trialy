@@ -38,7 +38,7 @@ type Loaded = {
   member: boolean
   limits: Record<string, { data: AssistantLevel; apps: AssistantLevel }> | null
   apps: { id: string; team_default_role: 'editor' | 'viewer' | 'none'; project_id: string | null }[]
-  appRoles: { app_id: string; role: AppRole }[]
+  appRoles: { app_id: string; role: AppRole | 'none' }[]
   tables: { id: string; origin_app_id: string | null }[]
   tableAccess: { table_id: string | null; subject_kind: 'team' | 'user'; level: 'none' | Level }[]
 }
@@ -56,7 +56,9 @@ export function compute(workspaceId: string, session: Session, loaded: Loaded): 
   const apps = new Map<string, { role: AppRole; projectId: string | null }>()
   const own = new Map(loaded.appRoles.map(r => [r.app_id, r.role]))
   for (const app of loaded.apps) {
-    const role: AppRole | null = all ? 'owner' : own.get(app.id) ?? (app.team_default_role === 'none' ? null : app.team_default_role)
+    // A person's own row wins over the team default; `none` is a row too ("No access").
+    const given = all ? 'owner' : own.get(app.id) ?? app.team_default_role
+    const role: AppRole | null = given === 'none' ? null : given
     if (role) apps.set(app.id, { role, projectId: app.project_id })
   }
 

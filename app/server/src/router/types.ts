@@ -15,7 +15,14 @@ export type Caller = {
   lastName: string
   principal: 'person' | 'chatgpt' | 'claude'
   channel: Channel
+  organization?: string | null   // the organization name the account was created with
   csrf?: string            // website: the token of this session, compared on writes
+}
+
+// What the host does with the shared account system (5.2): the Platform never writes it.
+export type Accounts = {
+  saveName: (userId: string, firstName: string, lastName: string) => Promise<void>
+  support: (caller: Caller, subject: string, message: string) => Promise<string>
 }
 
 // What the host provides (integration/intel-app/adapter.ts).
@@ -23,6 +30,8 @@ export type Platform = {
   db: Database
   origin: string           // https://platform.trialagents.com
   brand: string
+  frameUrl: string         // the app frame document (12.3), under /api/platform/file/
+  accounts: Accounts
   billing?: Billing
 }
 
@@ -32,7 +41,7 @@ export type Response = { status: number; body: unknown }
 export type Context = {
   platform: Platform
   db: Database
-  caller: Caller
+  caller: Caller           // for a public operation without a session: the anonymous caller
   session: Session         // the caller as the data core knows it
   workspaceId: string      // '' for account operations
   requestId: string
@@ -42,5 +51,6 @@ export type Operation = {
   scope: 'account' | 'workspace'
   write?: boolean          // needs the CSRF token on the website
   website?: boolean        // refused for every caller but a person on the website
+  public?: boolean         // answers without a signed-in caller
   run: (context: Context, input: Record<string, any>) => Promise<unknown>
 }

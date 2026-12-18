@@ -1,12 +1,13 @@
 // Dispatch of one operation. The error shape is the interface's contract (Appendix A §1
 // item 4): {error: <code>, message, details?}, with the HTTP status beside it.
 import crypto from 'node:crypto'
-import { fail, PlatformError } from '../db/errors.js'
+import { fail, PlatformError, translate } from '../db/errors.js'
 import { refuseForPlan } from '../account/plans.js'
 import type { Caller, Operation, Platform, Request, Response } from './types.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const registry = new Map<string, Operation>()
+const ANONYMOUS: Caller = { userId: '', email: '', firstName: '', lastName: '', principal: 'person', channel: 'website' }
 
 export function define(operations: Record<string, Operation>): void {
   for (const [name, operation] of Object.entries(operations)) {
@@ -18,7 +19,7 @@ export const operationNames = (): string[] => [...registry.keys()].sort()
 export const operation = (name: string): Operation | undefined => registry.get(name)
 
 export function errorResponse(error: unknown): Response {
-  let known = error
+  let known = translate(error)
   if (!(known instanceof PlatformError)) {
     try { refuseForPlan(error) } catch (mapped) { known = mapped }
   }
@@ -34,7 +35,8 @@ export async function route(platform: Platform, caller: Caller | null, request: 
   try {
     const found = typeof request.op === 'string' ? registry.get(request.op) : undefined
     if (!found) return fail(404, 'not_found', 'Unknown operation')
-    if (!caller) return fail(401, 'unauthenticated', 'Sign in required')
+    if (!caller && !found.public) return fail(401, 'unauthenticated', 'Sign in to TrialAgents')
+    caller ??= ANONYMOUS
     if (found.website && caller.channel !== 'website') return fail(403, 'forbidden', 'This is done on the website')
     if (found.write && caller.channel === 'website' && (!caller.csrf || request.csrf !== caller.csrf)) return fail(403, 'csrf', 'Refresh and retry')
     const input = request.input ?? {}
