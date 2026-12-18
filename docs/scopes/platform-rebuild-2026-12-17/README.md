@@ -9,7 +9,7 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 | Document | For whom | Content |
 |---|---|---|
 | [SCOPE.md](SCOPE.md) | Owner | What is built, what stays, what goes, risks, and the 14 questions with the owner's answers |
-| [DECISIONS.md](DECISIONS.md) | Owner and builder | The owner's answers D1 to D14; the builder adds deviations and resolved checks here |
+| [DECISIONS.md](DECISIONS.md) | Owner and builder | The owner's answers D1 to D16; the builder adds deviations and resolved checks here |
 | [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) | The builder (person or agent, possibly with no other context) | Architecture, data model, request protocol, access, audit, schema tools, app hosting, approvals, interface compatibility, connectors, email, exchange, assistants, budgets, phases with exit tests, items to verify |
 | [Appendix A](appendix-a-ui-operations.md) | Builder | Every server operation and endpoint the interface uses today; what is automation-only; the app frame protocol |
 | [Appendix B](appendix-b-exchange.md) | Builder | External exchange, sharing, email and documents as implemented |
@@ -18,9 +18,8 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 
 ## What is still needed from the owner
 
-1. Before the first change to the interface source lands on `main`: switch off automatic deploys of the current service, or confirm that it may stop working (DECISIONS.md, D9).
-2. Confirm or change the design chosen for calculated columns (DECISIONS.md, D8) before phase 1 starts.
-3. Say who builds it. The technical scope is written so that a different agent can start from it.
+1. Confirm or change the design chosen for calculated columns (DECISIONS.md, D8) before phase 1 starts.
+2. Say who builds it. The technical scope is written so that a different agent can start from it.
 
 ## How the appendices were made
 

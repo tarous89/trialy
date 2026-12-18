@@ -40,13 +40,13 @@ Set by the owner, in this order. Where two goals conflict, the earlier one wins.
 | 9 | Older apps are dropped. The new build starts empty; the current catalog apps are carried over in their newest form. | Owner |
 | 10 | The scope lives in this repository and may be built by a different agent. | Owner |
 | 11 | ChatGPT and Claude connect through `mcp.trialagents.com/platform/...`; both plugins are republished. | Owner, 18 Dec 2026 |
-| 12 | Verified email is added to the shared TrialAgents account. Two-step sign-in is not offered for now. | Owner, 18 Dec 2026 |
+| 12 | The shared TrialAgents account is not changed: no email verification and no two-step sign-in for now. | Owner, 18 Dec 2026 |
 | 13 | Per-app assistant commands, the code lab and app functions are removed. | Owner, 18 Dec 2026 |
 | 14 | No text recognition on the server. An assistant that meets a scanned file is told to recognise the text itself and store it. | Owner, 18 Dec 2026 |
 | 15 | External accounts use the website only in the first release. | Owner, 18 Dec 2026 |
 | 16 | All 16 catalog apps launch in their newest form, including the eight Radars without scheduled scans. | Owner, 18 Dec 2026 |
 | 17 | Calculated columns are supported. Nothing existing has to stay compatible. | Owner, 18 Dec 2026 |
-| 18 | The rebuild is developed on `main`. | Owner, 18 Dec 2026 |
+| 18 | The rebuild is developed on `main`. The current service is not public and may stop working meanwhile. | Owner, 18 Dec 2026 |
 | 19 | Billing uses the shared Stripe set-up. | Owner, 18 Dec 2026 |
 | 20 | Retention is 90 days for everything: restores of archived items and logs of a deleted workspace. | Owner, 18 Dec 2026 |
 | 21 | Only the access model of 19 November 2026 is built. | Owner, 18 Dec 2026 |
@@ -68,7 +68,7 @@ These cannot be avoided under the decisions above.
 
 1. The Automations page, its sidebar entry, the automation rows in the install dialog, the "Automations" filter in Logs and on Home, the "Include automations" checkbox when duplicating an app, and the two "background research" cards on the Connectors page are gone. Appendix A section 4b lists about 60 places in kept screens where an automation element is removed. The rule is to remove the element, not to leave it empty.
 2. Sign-in, sign-up, password reset and the consent page shown when connecting ChatGPT or Claude become the shared TrialAgents pages used by the other apps. One account then works across all TrialAgents apps.
-3. Two-step sign-in is no longer offered; its settings screen is removed. New: accounts verify their email address through an emailed link. This applies to the shared TrialAgents account, so to all apps.
+3. Two-step sign-in is no longer offered; its settings screen is removed.
 4. One new screen is added: "Shared with me", a list for external recipients who signed in (section 8).
 5. The ChatGPT and Claude plugins are republished with new connection addresses under `mcp.trialagents.com/platform/`. Existing connections have to be made again.
 6. Catalog apps lose their research, summary, digest and alert features (section 10).
@@ -172,7 +172,7 @@ External exchange is carried over whole: data rooms, document requests, updates 
 New in this scope: a recipient may create a TrialAgents account.
 
 - Without an account everything works as today: the emailed link plus a one-time code.
-- With an account: once the account's email address is verified, signing in replaces the code for everything sent to that address. Something sent to a different address is claimed once through the emailed link or code. A "Shared with me" list shows every room and request shared with that address across organizations.
+- With an account: the first time, the recipient enters the usual emailed code once while signed in; from then on signing in replaces the code for everything sent to that address. Accounts are not otherwise verified, so this one code is what proves the address. A "Shared with me" list shows every room and request shared with that address across organizations.
 - An external account is never a member of the workspace. It sees only what was shared, at the level set by the sender, and it loses access when the share expires or is revoked.
 - In the first release external accounts use the website only, not ChatGPT or Claude.
 
@@ -223,7 +223,7 @@ Each phase ends with something that can be shown and measured. External exchange
 | Phase | Content | Ends when |
 |---|---|---|
 | 1. Data core | Workspace tables, queries, saves, access snapshot, audit | Load test meets section 11 |
-| 2. Shell and sign-in | Hosting in Intel, shared account with verified email, Home, Apps, Database, Access, Logs on the new server | Existing browser tests pass for these screens |
+| 2. Shell and sign-in | Hosting in Intel, shared account, Home, Apps, Database, Access, Logs on the new server | Existing browser tests pass for these screens |
 | 3. App hosting | Both app kinds, the tracker apps, catalog apps without automations | 16 catalog apps open and save |
 | 4. Connectors, email, worker | Direct calls, both email senders, background delivery | An app calls OpenAI through a connector and sends an email |
 | 5. External exchange | Rooms, requests, updates, recipient pages, external accounts, "Shared with me" | Existing exchange tests pass; an external account opens a room |
@@ -239,33 +239,32 @@ No timeline is given: it depends on who builds it and is for the owner to set af
 3. **Shared service limits.** The Intel service has 512 MB of memory and five database connections for all apps. The design avoids long-held connections and bounds its caches; the service's memory test is the gate. The owner has agreed to raise limits for all apps if needed.
 4. **External exchange is large** (about 286 KB of code, 25 tables) and is ported, not redesigned. Seven known defects, listed in the technical scope section 16.3, are fixed during the port.
 5. **Radars without scans** are tables to fill in. They ship by owner decision; their descriptions must not promise more.
-6. **No two-step sign-in** for now, by owner decision. Verified email is required wherever an address grants access, and changes to access, outside sends and connector credentials can only be approved on the website.
+6. **No two-step sign-in and no verified email**, by owner decision, for now. An email address therefore grants access only together with the emailed code or the emailed link, and changes to access, outside sends and connector credentials can only be approved on the website.
 7. **One database for all TrialAgents apps.** A heavy Platform query can slow the other apps. Statement timeouts and the connection budget limit this; a separate database for the Platform is the fallback.
 
 ## 15. Questions and the owner's answers
 
-All fourteen questions were answered on 18 December 2026. None is open.
+All fourteen questions were answered on 18 December 2026; answers 2 and 9 were revised and completed later the same day. None is open.
 
 | # | Question | Answer | Where it lands |
 |---|---|---|---|
 | 1 | Connection addresses for ChatGPT and Claude | Move to `mcp.trialagents.com/platform/...`; republish both plugins | Technical scope 19.1 |
-| 2 | Two-step sign-in and verified email in the shared account | Add verified email only, for now | 5.2, 17.1 |
+| 2 | Two-step sign-in and verified email in the shared account | Neither for now; the shared account is not changed | 5.2, 17.1 |
 | 3 | Drop per-app assistant commands | Yes | 12.4 |
 | 4 | Text recognition for scanned documents | Not on the server. Assistants do it: the error message tells the assistant to recognise the text and store it with the file | 6.6, 19.2 |
 | 5 | External accounts in ChatGPT and Claude | Website only in the first release | 17.1 |
 | 6 | Which catalog apps launch in their newest form | All 16 | 18 |
 | 7 | Do the eight Radars stay without scheduled scans | Yes | 18 |
 | 8 | Calculated columns | Must be supported; nothing existing needs to stay compatible. Design chosen on that basis: the database evaluates them, from a defined subset of JavaScript entered in the unchanged field editor | 6.5 |
-| 9 | Where the rebuild is developed | `main` | 3.1 |
+| 9 | Where the rebuild is developed | `main`; the current service is not public and may stop working | 3.1 |
 | 10 | Billing | Shared Stripe set-up; the page keeps its appearance | 4 |
 | 11 | Retention | 90 days for everything | 10.1, 11.3, 22 |
 | 12 | Build only the access model of 19 November 2026 | Yes | 9.1 |
 | 13 | Remove the code lab and app functions | Yes | 23 |
 | 14 | Shared documents stay readable by the recipient until the share ends | Yes; say so in the sharing review | 16.3 |
 
-Two points that follow from the answers and need the owner's attention before work starts:
+One point that follows from the answers and still needs the owner's confirmation:
 
-- **Question 9.** `main` presumably still deploys the current service, and the rebuild changes the interface source that service is built from. Before the first such change, the owner switches off automatic deploys of the current service or confirms it may stop working. The owner has said there are no existing users or data to keep.
 - **Question 8.** The answer left the design open. The chosen design limits the JavaScript of a calculated column to what the database can evaluate. If full JavaScript is wanted instead, say so before phase 1; the cost is an interpreter on the server and calculated values that are stored on save.
 
 ## 16. Out of scope

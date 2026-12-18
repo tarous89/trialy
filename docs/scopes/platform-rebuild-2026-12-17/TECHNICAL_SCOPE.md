@@ -18,7 +18,7 @@ The appendices describe the current implementation at commit `5a767e9` of this r
 2. **This document fixes the architecture and the contracts.** It does not fix names of internal functions or file-level structure beyond section 3. Where it says "verify", check the stated assumption in code before building on it.
 3. **Do not reuse the current server code** (`src/server`, `src/domain`, `src/workspace`, `src/foundation`, `src/app-services`, `src/connectors` as a whole, `migrations/`). Its foundations are what is being replaced. Exceptions, which are ported: the items listed in section 3.3.
 4. **Do reuse the interface source** (`src/web`, `src/shared`, `src/embed`, `src/frame-engine`, style sheets). Permitted edits to it are listed in section 14.2 and nowhere else.
-5. **Record deviations.** Keep `docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md`: one dated entry per deviation from this document, per resolved "verify" item and per owner answer. It already holds the owner's answers D1 to D14 of 18 December 2026.
+5. **Record deviations.** Keep `docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md`: one dated entry per deviation from this document, per resolved "verify" item and per owner answer. It already holds the owner's answers D1 to D16 of 18 December 2026.
 6. **No secrets in the repository**, in environment variables documented in files, or in setup scripts. Keys are named, never given.
 7. **Readable code.** Normal formatting, one concern per module, no module above roughly 400 lines. The current source packs whole functions on single lines and has files of 100 to 200 KB; do not carry that style over.
 8. **Each phase has an exit test** (section 21). A phase is not done until its test passes and its measurements are written into `docs/scopes/platform-rebuild-2026-12-17/MEASUREMENTS.md`.
@@ -82,9 +82,9 @@ Principles:
 
 ### 3.1 Branch
 
-The rebuild is developed on `main` of this repository, through pull requests (owner decision D9). There are no existing users or data to protect (owner, 18 December 2026), but `main` presumably still deploys the current service (`render.yaml`: `trialy-web`, `trialy-worker`; verify), and the rebuild edits the interface source that service is built from. Therefore:
+The rebuild is developed on `main` of this repository, through pull requests (owner decision D9). The current service is not public and may stop working (owner decision D16), so nothing has to be kept running while the interface source and the build change:
 
-- Before the first pull request that edits `src/web`, `src/shared`, `src/embed` or the build, ask the owner to switch off automatic deploys of the two current services, or to confirm that the current service may stop working.
+- If `main` deploys the current service automatically (`render.yaml`: `trialy-web`, `trialy-worker`), its deploys will start failing during the rebuild. That is accepted. Tell the owner when it first happens so the two services can be suspended; do not suspend or delete them yourself (rule 9).
 - New code goes into the new directories of 3.2. The old server directories are deleted in the phase that replaces them, together with their tests, so that the test run on `main` never contains two servers for longer than one phase.
 - The existing CI job (about 40 minutes) is split: the old suite runs only while its code exists.
 
@@ -176,7 +176,7 @@ The Platform uses Intel's shared accounts (`public.users`, `sessions`; Appendix 
 Consequences to handle:
 
 - **CSRF.** The interface expects `GET /api/me` to return `{user, csrf, workspaces}` and sends `X-CSRF-Token` on writes (Appendix A §1). Intel's sibling apps check `Origin` instead. Implement both: the `me` operation returns a per-session token derived by HMAC from the session id, and the route checks `Origin` and the token.
-- **Verified email is added to the shared account system; two-step sign-in is not** (owner decision D2). Intel has neither today (`email_verified` exists as a column and is never set). Add: a verification link emailed at sign-up and on request, which sets `email_verified`; a "resend" action; and a re-verification when the address changes. Existing accounts stay unverified until they use the link. This is a change to Intel shared code that affects every app's sign-up; make it a separate, reviewed pull request in `intel_agent_app` and ask the owner before merging. The Platform requires a verified address for: accepting an organization invitation, accepting an app share, and opening an exchange without a code (section 17.1). Two-step sign-in is not offered: the `MfaSettings` screen and its entry in `AccountSecurity` are removed as a listed interface edit (section 14.2 item 4).
+- **The shared account system is not changed** (owner decision D15, which replaces D2): no email verification and no two-step sign-in for now. Intel has neither (`email_verified` exists as a column and is never set). Consequences inside the Platform: an account's email address proves nothing by itself, so wherever an address grants access the Platform asks for proof it already has a mechanism for (section 17.1); the `MfaSettings` screen and its entry in `AccountSecurity` are removed as a listed interface edit (section 14.2 item 4).
 - **Session lookup cost.** `authenticatedUser(request)` is one query. The adapter may cache the result in process for at most 30 seconds, keyed by the hash of the session token. A sign-out or password change therefore takes effect within 30 seconds on the Platform. Record the chosen value.
 - **OAuth introspection** (`introspectAccessToken`, then the user row) may be cached the same way for at most 60 seconds; access tokens live 15 minutes.
 - **Return addresses.** Add the Platform host and its paths (`/apps/...`, `/join`, `/join-app`, `/shared-app`, `/exchange`, `/collect`) to the allowed `?return=` targets in `app/auth/page.tsx`, and the product label to `app/lib/email.ts`.
@@ -185,7 +185,7 @@ Consequences to handle:
 
 - `platform.organizations` and `platform.org_members(role: owner | member)`. At least one owner always (enforced by trigger).
 - `platform.workspaces` belong to one organization. A person's first sign-in creates an organization and a workspace (`initialize_account`).
-- Invitations to an organization are kept (`W/invitations`, Appendix A §3b) and use Intel accounts: accepting requires a signed-in account whose email equals the invited address.
+- Invitations to an organization are kept as today (`W/invitations`, Appendix A §3b; Appendix B §4.4): the owner creates a link with a label, a role and grants, valid 1 to 30 days; the platform sends no email; whoever opens the link while signed in to an Intel account and accepts becomes a member. The link is the credential, so no address check applies.
 
 ## 6. Data plane
 
@@ -204,7 +204,7 @@ Types and constraints are indicative; names are fixed unless there is a reason r
 -- organizations and people
 platform.organizations(id uuid pk, name, created_at, billing jsonb)
 platform.org_members(org_id, user_id text → public.users, role text check (role in ('owner','member')), created_at, pk(org_id,user_id))
-platform.invitations(id, org_id, email, role, grants jsonb, token_hash, expires_at, accepted_at, revoked_at, created_by)
+platform.invitations(id, org_id, label, role, grants jsonb, token_hash, expires_at, accepted_at, revoked_at, created_by)
 
 -- workspaces
 platform.workspaces(
@@ -759,7 +759,7 @@ Only these. Log each in `docs/scopes/platform-rebuild-2026-12-17/UI_CHANGES.md` 
 1. Transport: `src/web/foundation-client.ts`, the `api()` helper and start-up reads in `src/web/main.tsx` and `public/start.js`, URL builders, the bridge wiring in `src/embed/main.tsx`, the upload helper (section 6.6).
 2. Removal of automation elements: exactly the files of Appendix A §4a and the places of §4b. Rule: remove the element; do not leave an empty shell fed by an empty response.
 3. Removal of legacy mode: the branches behind `simpleApps === false` and `?legacy=1` (older record, document and activity tabs) and the four unimported files (Appendix A §3f). The rebuild always runs with `simpleApps` on. Before removing an operation marked "legacy" in Appendix A, verify that no screen reachable with `simpleApps` on calls it.
-4. Sign-in: links to `/auth/login`, `/auth/logout`, `/auth/security`, `/auth/connections` point to the Intel equivalents (section 5.2). The two-step sign-in screen (`src/web/MfaSettings.tsx`) and its entry are removed (owner decision D2). A "verify your email" notice uses the existing notice component.
+4. Sign-in: links to `/auth/login`, `/auth/logout`, `/auth/security`, `/auth/connections` point to the Intel equivalents (section 5.2). The two-step sign-in screen (`src/web/MfaSettings.tsx`) and its entry are removed (owner decision D15).
 5. One addition: the "Shared with me" list (section 17.1), built from existing components and styles.
 6. The app frame host (`FrontendCodeRuntime.tsx`): the changes of section 12.4 and the native shell. No visual change.
 7. Wording that names automations in kept dialogs (archive, duplicate, remove member, assistant level descriptions; Appendix A §4b) is shortened by removing the automation clause only.
@@ -873,7 +873,7 @@ The scheduled parts of exchange are kept: pre-approved reminders, the pre-approv
 Requirement (owner): a recipient may sign up to TrialAgents to reach what was shared with them.
 
 - Access without an account is unchanged: link plus one-time code (Appendix B §3.2).
-- **Claim.** A signed-in account reaches what was sent to an address only after it has proved control of that address. With verified email added to the shared account (section 5.2, owner decision D2), the account's own verified address counts. For any other address, `platform.external_identities(user_id, email, verified_at, method)` records the proof: entering the emailed one-time code while signed in on an exchange link sent to that address, or opening a claim link emailed to it. An unverified account gets the code step, as a visitor without an account does.
+- **Claim.** Sign-up does not verify addresses (owner decision D15), so a signed-in account reaches what was sent to an address only after it has proved control of that address once, with the mechanism exchange already has: the one-time code emailed to that address, entered while signed in on an exchange link. `platform.external_identities(user_id, email, verified_at, method)` records the proof. An emailed link alone is not proof: a forwarded link plus a new account registered with the recipient's address would otherwise open everything sent to that person. Until the claim, an account gets the code step exactly as a visitor without an account does.
 - **After the claim:** for every exchange or app share addressed to a claimed address, the signed-in session replaces the code step. Gates, levels, expiry, revocation and acknowledgement apply exactly as for a code session; the exchange module's per-request check stays.
 - **"Shared with me":** operation `list_shared_with_me` returns, across organizations, the exchanges and app shares addressed to the account's claimed addresses: organization, title, kind (room, request, update, app), state, end date, link. One new screen at `/shared`, built from existing list components; a signed-in account with no organization lands there.
 - An external account is never a row in `org_members` or `workspace_members`, is not billed, cannot create a workspace from this path (creating its own organization is the normal sign-up and is separate), and has principal `recipient` or `guest` with no assistant access in the first release (owner decision D5): an OAuth token of an account without an organization gets "no workspace" from `open_workspace`.
@@ -883,7 +883,7 @@ Requirement (owner): a recipient may sign up to TrialAgents to reach what was sh
 
 Kept as today (Appendix B §4.3; operations `prepare_app_sharing`, `list_app_shares`, `revoke_app_share`, `/join-app`, `/shared-app`):
 
-- **By email:** the recipient signs in or signs up with exactly that address and accepts; they become principal `guest` with the shared role on that app and the app's bound data only. Today this creates a membership of kind `guest`; in the rebuild it is a row in `app_shares` with `accepted_by`, and no membership.
+- **By email:** the recipient opens the emailed link, signs in or signs up with exactly that address and accepts (as today, and as Outsource and Feasibility do; the emailed link is the proof of address here, and a forwarded link is the known weakness of this pattern); they become principal `guest` with the shared role on that app and the app's bound data only. Today this creates a membership of kind `guest`; in the rebuild it is a row in `app_shares` with `accepted_by`, and no membership.
 - **Public link:** read-only, anonymous, principal `link`. Today the server creates a synthetic user and runs the app on the server; in the rebuild the frame runs in the visitor's browser and reads through `/api/platform/external` with the link token, 60 requests per minute as today.
 - Only an app owner shares; guests never receive the team default; revocation bumps `access_version`.
 
@@ -973,7 +973,7 @@ External exchange, email and sign-in are part of the first release; the release 
 | Phase | Build | Exit test |
 |---|---|---|
 | 1. Data core | `schema.sql`; workspace schemas; catalog; compiler; write path; `begin_request`; access snapshot and triggers; audit triggers; round-trip counter; load script | Section 20 numbers for read, search, save, snapshot; access-table trigger test; audit completeness test (every row change has a log row); cross-workspace fuzz test |
-| 2. Shell and sign-in | Staging into Intel; adapter; router; verified email in the shared account (separate pull request in `intel_agent_app`); `me`, organizations, invitations, members; Home, Apps list, Database, Access, Logs; previews; fixtures recorded from the current server | Fixture comparison for the operations of these screens; their Playwright and screenshot tests; Intel memory gate |
+| 2. Shell and sign-in | Staging into Intel; adapter; router; `me`, organizations, invitations, members; Home, Apps list, Database, Access, Logs; previews; fixtures recorded from the current server | Fixture comparison for the operations of these screens; their Playwright and screenshot tests; Intel memory gate |
 | 3. App hosting | Three runtimes; frame shells; SDK; build; publish and drafts; installation with table connection; catalog apps stripped of automations | 16 catalog apps open, read and save with no server run; containment test in three browsers; a new native app built from files and published |
 | 4. Connectors, email, worker | Section 15; worker thread; outbox; Resend webhook; documents and extraction | An app calls an HTTPS test service through a connector with no connection held during the call; both email senders deliver to a test inbox; a 25 MB document uploads, extracts and is found by search |
 | 5. External exchange | Section 16 and 17 | Carried-over exchange tests pass; recipient pages pass their browser tests; an external account claims an address and opens a room without a code; "Shared with me" lists it; revocation takes effect on the next request |
@@ -1010,7 +1010,7 @@ Not rebuilt, and no data kept for them: automations (definitions, schedules, rec
 
 Verify before relying on (each marked "verify" above is repeated here):
 
-1. Whether `main` of this repository automatically deploys the current service, and that the owner has switched that off before the first interface edit (3.1).
+1. Whether `main` of this repository automatically deploys the current service; tell the owner when its deploys start failing (3.1).
 2. PostgreSQL version in production; right to create schemas and `pg_trgm`; the role is not superuser or `BYPASSRLS` (4, 9.5).
 3. Pipelined transaction semantics with Intel's client settings (7.1).
 4. Default table access for members when no rule exists (9.1).
@@ -1036,10 +1036,10 @@ Risks:
 | Exchange port relied on row-level security and the workspace lock | Simple forced policy kept; each lock site reviewed; its tests carried over |
 | Many relations as workspaces grow | Boundary stated in 6.1; workspaces can move to another database |
 | DDL at run time from the web process | Only through the schema tools, in one transaction, under the exclusive workspace lock, with `lock_timeout` |
-| No two-step sign-in (owner decision D2: verified email only for now) | Verified email is required for invitations, shares and code-free exchange access; high-risk approvals are website-only; revisit two-step sign-in after launch |
-| Adding verified email changes sign-up for every TrialAgents app | Separate reviewed pull request in `intel_agent_app`; existing accounts are not locked out, only asked to verify when a Platform action needs it |
+| No two-step sign-in and no verified email in the shared account (owner decision D15) | An address grants access only after the one-time code (exchange) or through the emailed link (app share); organization invitations are bearer links as today; high-risk approvals are website-only; revisit both after launch |
+| An app share accepted through a forwarded link by someone who registers the recipient's address | Today's behaviour and the house pattern; shares expire, are revocable and are logged with the accepting account; add the one-time code here if the owner wants it |
 | Calculated columns accept a subset of JavaScript | Clear plan-time errors naming what is allowed; the subset is extended on demand; apps cover anything more elaborate |
-| Development on `main` while `main` may deploy the current service | Owner switches off its automatic deploys before the first interface edit (3.1) |
+| Development on `main` breaks the current service's deploys | Accepted by the owner (D16): not public, may stop working |
 
 ## 25. Alternatives considered
 
