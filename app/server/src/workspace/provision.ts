@@ -7,12 +7,14 @@ import type { Database } from '../db/database.js'
 
 export type Actor = { userId: string; principal: string; requestId?: string }
 
-// Applies schema.sql: idempotent and additive, serialised by an advisory lock. A version
-// that is already applied costs one small read, so the first request of a process may
-// call this (house convention) without touching anything.
+// Applies the files of schema/ in name order as one unit: idempotent and additive,
+// serialised by an advisory lock. A version that is already applied costs one small read,
+// so the first request of a process may call this (house convention) without touching
+// anything.
 let appliedDigest: string | undefined
 export async function applySchema(db: Database): Promise<void> {
-  const text = fs.readFileSync(fileURLToPath(new URL('../../schema.sql', import.meta.url)), 'utf8')
+  const directory = fileURLToPath(new URL('../../schema/', import.meta.url))
+  const text = fs.readdirSync(directory).filter(name => name.endsWith('.sql')).sort().map(name => fs.readFileSync(directory + name, 'utf8')).join('\n')
   const digest = crypto.createHash('sha256').update(text).digest('hex')
   if (appliedDigest === digest) return
   const current = async (run: (text: string) => Promise<Record<string, unknown>[]>) =>

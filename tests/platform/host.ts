@@ -32,12 +32,19 @@ export function connect(url = DATABASE_URL, max = 5) {
   return sql
 }
 
+// The part of Intel's shared account table the Platform reads (Appendix D3).
+const USERS = `create table if not exists public.users(id text primary key, email text not null unique, first_name text not null default '',
+  last_name text not null default '', organization text, password_hash text, email_verified boolean not null default false, created_at timestamptz not null default now())`
+
 let shared: { sql: ReturnType<typeof connect>; db: Database } | undefined
 let applied: Promise<void> | undefined
 
 export async function host() {
   shared ??= (() => { const sql = connect(); return { sql, db: new Database(sql as unknown as Sql) } })()
-  applied ??= applySchema(shared.db)
+  applied ??= shared.db.transaction(async tx => {
+    await tx.unsafe("select pg_advisory_xact_lock(hashtext('platform.test.users'))")
+    await tx.unsafe(USERS)
+  }).then(() => applySchema(shared!.db))
   await applied
   return shared
 }
@@ -46,6 +53,14 @@ export async function closeHost() { await shared?.sql.end({ timeout: 2 }); share
 
 export const person = (userId: string, extra: Partial<Session> = {}): Session => ({ userId, principal: 'person', ...extra })
 export const newUser = (name = 'user') => `${name}_${crypto.randomBytes(5).toString('hex')}`
+
+// An account in Intel's shared table.
+export async function newAccount(db: Database, name = 'person'): Promise<{ userId: string; email: string }> {
+  const userId = newUser(name)
+  const email = `${userId}@example.invalid`
+  await db.run('insert into public.users(id, email, first_name, last_name) values ($1, $2, $3, $4)', [userId, email, name[0].toUpperCase() + name.slice(1), 'Test'])
+  return { userId, email }
+}
 
 // An organization with its owner and one workspace.
 export async function newWorkspace(db: Database, name = 'Test workspace') {
