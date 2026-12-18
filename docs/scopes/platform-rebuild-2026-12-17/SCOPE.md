@@ -1,6 +1,6 @@
 # TrialAgents Platform rebuild — product scope
 
-Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md). Later decisions of the same day, on sending and on plans, are worked in (section 15.2). No question is open.
+Status: scope of 17 December 2026, with the owner's answers of 18 December 2026 worked in. Nothing described here has been built. The fourteen questions of section 15 and the eight questions that followed the external review of 18 December 2026 (section 15.1) are answered, and the answers are recorded in [DECISIONS.md](DECISIONS.md). Later decisions of the same day, on sending and on plans, are worked in (section 15.2). A second external review, made on the merged scope, is worked in as well (section 15.3), with the owner's answers to it (D32 to D34). No question is open.
 Companion documents: [TECHNICAL_SCOPE.md](TECHNICAL_SCOPE.md) (the build specification) and appendices A to D (inventories of what exists today).
 
 This document says what the rebuilt product is, what stays, what goes and what the owner still has to decide. It avoids implementation detail; the technical scope carries that.
@@ -65,6 +65,9 @@ Set by the owner, in this order. Where two goals conflict, the earlier one wins.
 | 34 | Plans also limit file storage: 1 GB on Free, 10 GB on Startup, 100 GB on Business. | Owner, 18 Dec 2026 (D29) |
 | 35 | The ChatGPT and Claude plugins offer no upgrade. A limit message there links to account settings on the website. | Owner, 18 Dec 2026 (D30) |
 | 36 | The per-person switch "Send to people outside the workspace" is removed from the Access page. | Owner, 18 Dec 2026 (D31) |
+| 37 | A document follows the records it is attached to; one attached to nothing is open to every member; assistants read only documents marked readable by assistants. The old per-document and per-folder lists of people are not rebuilt. | Owner, 18 Dec 2026 (D32) |
+| 38 | An email sent by an app is shown by the platform with a Cancel button for 10 seconds. One click sends; no confirmation is added. | Owner, 18 Dec 2026 (D33) |
+| 39 | An unpublished app version may read data and call read-only connector operations. It cannot save, send email or change anything outside. | Owner, 18 Dec 2026 (D34) |
 
 ## 4. What stays the same
 
@@ -141,6 +144,9 @@ How it is met:
 - Every change to data is recorded by the database itself, in the same transaction as the change: who, through what (person, ChatGPT, Claude, external recipient, system), through which app, which fields, old and new values. Application code cannot skip it. Changes to tables, access, connectors, apps and exchange are recorded the same way.
 - The log cannot be edited. Record history and undo read from it.
 - Reads are not logged row by row. Connector calls, emails, document downloads by external recipients and sign-ins are.
+- Documents follow the data they are attached to: a person who cannot read a table cannot read the documents attached to its records, also not through search. A document attached to nothing is open to every member. Assistants read only documents marked as readable by assistants. Today's per-document and per-folder lists of people are not rebuilt. This rule is new (decision 37).
+- Two outside recipients in the same workspace, for example two vendors answering one request, are kept apart by the database itself, as today.
+- Record values are kept out of the database's own log, and a permanent test checks it.
 
 Approvals: today an approval counts as "a person clicked" because a particular tool was called. In the rebuild, a click produces a one-time approval code tied to that person, that workspace and that exact change, issued where the assistant cannot read it. Changes to access and connector credentials can only be approved on the website. A send to people outside is approved by the person's click on Send, with no further confirmation; an assistant's send is taken as the person's request and needs no click (decisions 25 and 31). A residual limit is stated openly in the technical scope: inside ChatGPT and Claude the platform relies on the host to keep panel-only messages away from the model.
 
@@ -183,7 +189,7 @@ Two ways to send, both available to apps and to assistants:
 
 External exchange messages (invitations, reminders, verification codes) keep using the TrialAgents sender.
 
-Who may send: every member of the organization, and an assistant acting for a member. A person's click on Send is the approval. An assistant's send is taken as the person's request and needs no click (decisions 25 and 31). There is no per-person right to send, no rule about who may receive, and no limit per workspace or per recipient. Addresses that bounced, complained or unsubscribed are still skipped. Every send is logged.
+Who may send: every member of the organization, and an assistant acting for a member. A person's click on Send is the approval. When an app sends an email, the platform shows a notice of its own with the recipients and a Cancel button for 10 seconds, so that a send caused by a click meant for something else is seen and can be stopped; no confirmation is added (decision 38). An assistant's send is taken as the person's request and needs no click (decisions 25 and 31). There is no per-person right to send, no rule about who may receive, and no limit per workspace or per recipient. Addresses that bounced, complained or unsubscribed are still skipped. Every send is logged.
 
 ### 7.1 Plans and limits
 
@@ -238,7 +244,7 @@ Sixteen apps are switched on today and are carried over: Runway, Contracts, CRO 
 
 ## 11. Performance targets
 
-Targets to be confirmed by measurement in phases 0 and 1; the build is not accepted without the measurements. The single round trip was measured on 18 December 2026 with the database client the Intel service uses.
+Targets to be confirmed by measurement in phases 0 and 1; the build is not accepted without the measurements. The single round trip was measured on 18 December 2026 with the database client the Intel service uses, in a form that also keeps record values out of the database log. Phase 0 compares it with two simpler forms on the full workload and builds the fastest one that passes the log test.
 
 | Action | Target | Today (where known) |
 |---|---|---|
@@ -262,7 +268,7 @@ Each phase ends with something that can be shown and measured. External exchange
 
 | Phase | Content | Ends when |
 |---|---|---|
-| 0. Architecture validation | Tests only: the single round trip, locks during a schema change, the database role per workspace, standard web apps contained in three browsers and inside ChatGPT and Claude, memory | Each assumption is recorded as proven or replaced by its stated fallback; anything else comes back to the owner |
+| 0. Architecture validation | Tests only: the single round trip compared with two simpler forms, no record values in the database log, the database's logging settings at the provider, locks during a schema change, the database role per workspace, standard web apps contained in three browsers and inside ChatGPT and Claude, memory | Each assumption is recorded as proven or replaced by its stated fallback; anything else comes back to the owner |
 | 1. Data core | Workspace tables, queries, saves, access snapshot, audit | Load test meets section 11 |
 | 2. Shell and sign-in | Hosting in Intel, shared account, Home, Apps, Database, Access, Logs on the new server | Existing browser tests pass for these screens |
 | 3. App hosting | Both app kinds, the tracker apps, catalog apps without automations | 16 catalog apps open and save |
@@ -285,6 +291,8 @@ No timeline is given: it depends on who builds it and is for the owner to set af
 8. **Sending is limited by plan only.** An assistant's send counts as the person's request, and the shared TrialAgents sender reaches any address (owner decisions D26 and D27). The plan limit bounds the volume, from 10 emails a day for a free organization, and every send is logged. The shared sending domain carries the reputation of all organizations, so bounce and complaint rates need watching after launch.
 9. **A large schema change pauses its workspace** while it is applied. Other workspaces and apps are not affected.
 10. **Storage sold against one shared database.** A Business organization may store 100 GB of files, and files stay in the PostgreSQL database shared with the other TrialAgents apps (decision 8). The database's disk has to be checked against this before launch; moving files to separate storage is the prepared fallback.
+11. **An app can act on a click meant for something else.** The browser tells the platform that the person clicked, not what for. Every outward action of an app is therefore shown by the platform itself, an email can be cancelled for 10 seconds, and unpublished app versions cannot send, save or change anything outside; they may only read, including read-only connector calls.
+12. **The database's own log.** Record values no longer reach it in normal operation. One case is left that every way of using this database shares: when a save breaks a uniqueness rule, the database writes the offending value into its log. The provider's logging settings are checked in phase 0.
 
 ## 15. Questions and the owner's answers
 
@@ -344,6 +352,29 @@ The owner's answers to the three points left open after decision 24, given the s
 The last point, settled by the owner on 18 December 2026 (D31): the Access page row "Send to people outside the workspace" is removed. Today it is a switch per person, off for members until an owner switches it on and always on for owners; its help text reads "Lets this person create exchange links and send emails from no-reply@trialagents.com to people outside the workspace." In the rebuild every member may send and share outside, and the plan limits how much.
 
 Also assumed, as the plain reading of the owner's words: the limits of 50 and 200 emails are per day like the 10; prices are in US dollars (today's page charges in euro); team members include the owners.
+
+### 15.3 Second external review
+
+A second outside review read the merged scope on 18 December 2026. It advised going ahead with phase 0 and resolving its critical findings before phase 1. All 24 findings were right at least in part, none reversed a decision, and all are worked in; the technical scope, section 28, lists each with its outcome. The main ones:
+
+| Finding | What changed |
+|---|---|
+| Record values would have been written to the database log on every refused or slow request (confirmed by measurement) | The values now travel separately, in a way the database never logs. Still one round trip |
+| Two outside recipients in one workspace were separated only by application code | Separation by the database itself is kept, as today |
+| Documents had no access rule | New rule, to be confirmed (below) |
+| An app could use a click on anything to send an email | The platform shows every such action and an email can be cancelled for 10 seconds (below) |
+| One request could hold a database connection for minutes | Every request has a total time limit |
+| One background worker for everything | Email delivery no longer waits behind long jobs |
+| Files received from outside were not counted towards storage | They count from arrival |
+| Performance test and its pass rules were ambiguous | Workload defined; which limits block and which the owner may except |
+
+Two points set a product rule and went to the owner, who accepted both on 18 December 2026 and changed a third:
+
+| # | Point | Decision |
+|---|---|---|
+| 28 | Who can read a document | Accepted (D32): it follows the records it is attached to; a document attached to nothing is open to every member; assistants read only documents marked readable by assistants; the old per-document and per-folder lists of people are not rebuilt |
+| 29 | An email sent by an app | Accepted (D33): one click sends, and the platform shows the recipients with a Cancel button for 10 seconds. The platform-drawn send dialog is not built |
+| 30 | What an unpublished app version may do | Changed (D34): besides reading data it may call read-only connector operations, so that an app built on an outside service can be tried before publication. Saving, sending and anything that changes something outside stay off |
 
 ## 16. Out of scope
 
