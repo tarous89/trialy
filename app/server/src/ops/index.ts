@@ -3,3 +3,5 @@
 import './account.js'
 import './previews.js'
 import './projects.js'
+import './database.js'
+import './database-changes.js'

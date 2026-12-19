@@ -1,0 +1,190 @@
+// What the Database screens read, against the recorded behaviour of the current server.
+import test, { after } from 'node:test'
+import assert from 'node:assert/strict'
+import { countFlights } from '../../app/server/src/db/database.js'
+import { tablePage } from '../../app/server/src/database/reads.js'
+import { closeHost } from './host.js'
+import { assertRecorded } from './fixtures.js'
+import { seed, type Scenario } from './ops-database-scenario.js'
+
+after(closeHost)
+const AREA = 'database'
+let made: Promise<Scenario> | undefined
+const scenario = () => (made ??= seed())
+type Json = Record<string, any>
+// A field of the table editor carries a key only when it is set (unique, options, …): the
+// recording's first field is not the model of the others for those keys.
+// The recorded first study holds a stored document; documents belong to another area.
+const PROTOCOL = /data\.protocol$/
+const OPTIONAL = /fields\[\d*\]\.(unique|options|range|format|multiple|targetTypeId|description|uniqueWith|normalize|renderer)$/
+
+test('database: tables across the account and schema catalogs', async () => {
+  const { op, owner, member, outsider, tables } = await scenario()
+  const all = await op(owner, 'read_account_schema', { offset: 0, limit: 25 }, undefined)
+  assertRecorded(AREA, 'tables across the account (owner)', all)
+  assert.deepEqual((all.body as Json).tables.map((t: Json) => t.name), ['Companies', 'Contacts', 'Salaries', 'Studies'])
+  const mine = await op(member, 'read_account_schema', { offset: 0, limit: 25 }, undefined)
+  assertRecorded(AREA, 'tables across the account (member, one table hidden)', mine)
+  const seen = Object.fromEntries((mine.body as Json).tables.map((t: Json) => [t.name, [t.readable, t.fields[0].writable]]))
+  assert.deepEqual(seen, { Companies: [true, true], Contacts: [true, false], Salaries: [false, false], Studies: [true, true] })
+  const second = await op(owner, 'read_account_schema', { offset: 2, limit: 2 }, undefined)
+  assertRecorded(AREA, 'tables across the account, second page', second)
+  assert.equal((second.body as Json).tables.length, 2)
+  assertRecorded(AREA, 'tables across the account, page too large', await op(owner, 'read_account_schema', { offset: 0, limit: 26 }, undefined))
+  assertRecorded(AREA, 'tables across the account, signed out', await op(null, 'read_account_schema', {}, undefined))
+  assert.equal((await countFlights(() => op(owner, 'read_account_schema', { offset: 0, limit: 25 }, undefined))).flights, 1)
+
+  assertRecorded(AREA, 'schema catalog (owner)', await op(owner, 'read_workspace_schema', { offset: 0, limit: 10 }))
+  assertRecorded(AREA, 'schema catalog (member)', await op(member, 'read_workspace_schema', { offset: 0, limit: 10 }))
+  assertRecorded(AREA, 'schema catalog, one table', await op(owner, 'read_workspace_schema', { typeId: tables.studies }))
+  const page = await op(owner, 'read_workspace_schema', { offset: 3, limit: 2 })
+  assertRecorded(AREA, 'schema catalog, second page', page)
+  assert.deepEqual((page.body as Json).tables.map((t: Json) => t.name), ['Studies'])
+  const hidden = await op(member, 'read_workspace_schema', { typeId: tables.salaries })
+  assertRecorded(AREA, 'schema catalog, hidden table asked by the member', hidden)
+  assert.equal((hidden.body as Json).tables[0].readable, false)
+  assertRecorded(AREA, 'schema catalog, no access to the organization', await op(outsider, 'read_workspace_schema', {}))
+
+  assertRecorded(AREA, 'tables and fields (owner)', await op(owner, 'list_tables'), { ignore: [OPTIONAL] })
+  const visible = await op(member, 'list_tables')
+  assertRecorded(AREA, 'tables and fields (member)', visible, { ignore: [OPTIONAL] })
+  assert.deepEqual((visible.body as Json[]).map(t => t.name), ['Companies', 'Contacts', 'Studies'])
+  assertRecorded(AREA, 'tables and fields, no access to the organization', await op(outsider, 'list_tables'))
+  const theirs = await op(outsider, 'list_tables', {}, (await scenario()).w2)
+  assertRecorded(AREA, 'tables and fields, other organization', theirs, { ignore: [OPTIONAL] })
+  assert.deepEqual((theirs.body as Json[]).map(t => t.name), ['Vendors'])
+})
+
+test('database: one table page', async () => {
+  const { db, op, owner, member, outsider, tables, w, project, accounts } = await scenario()
+  const page = (typeId: string, more: Json = {}) => ({ typeId, offset: 0, limit: 25, query: '', descending: false, ...more })
+  const read = (who: typeof owner, input: Json) => op(who, 'read_database_table', input)
+  const rows = await read(owner, page(tables.studies))
+  assertRecorded(AREA, 'table rows (owner)', rows, { ignore: [PROTOCOL] })
+  assert.equal((rows.body as Json).total, 9)
+  assertRecorded(AREA, 'table rows (member)', await read(member, page(tables.studies)), { ignore: [PROTOCOL] })
+  const found = await read(owner, page(tables.companies, { query: 'Company 0' }))
+  assertRecorded(AREA, 'table rows, search', found)
+  assert.equal((found.body as Json).total, 9)
+  const sorted = await read(owner, page(tables.companies, { sortField: 'funding', descending: true, limit: 5 }))
+  assertRecorded(AREA, 'table rows, sorted descending', sorted)
+  assert.deepEqual((sorted.body as Json).rows.map((r: Json) => r.data.funding), [3250000, 3000000, 2750000, 2500000, 2250000])
+  assert.equal((sorted.body as Json).nextOffset, 5)
+  assertRecorded(AREA, 'table rows, second page', await read(owner, page(tables.companies, { offset: 5, limit: 5 })))
+  assertRecorded(AREA, 'table rows, within a project', await read(owner, page(tables.studies, { projectId: project })))
+  assertRecorded(AREA, 'table rows, nothing found', await read(owner, page(tables.contacts, { query: 'zzzz' })))
+  assertRecorded(AREA, 'table rows, unknown sort field', await read(owner, page(tables.companies, { sortField: 'missing' })))
+  const hidden = await read(member, page(tables.salaries))
+  assertRecorded(AREA, 'table rows, table hidden from the member', hidden)
+  assert.deepEqual([(hidden.body as Json).schemaOnly, (hidden.body as Json).rows, (hidden.body as Json).total], [true, [], null])
+  assertRecorded(AREA, 'table rows, table hidden from the member (owner sees it)', await read(owner, page(tables.salaries)))
+  assertRecorded(AREA, 'table rows, unknown table', await read(owner, page(w)))
+  assertRecorded(AREA, 'table rows, page too large', await read(owner, page(tables.companies, { limit: 101 })))
+  assertRecorded(AREA, 'table rows, no access to the organization', await read(outsider, page(tables.companies)))
+  const readOnly = (await read(member, page(tables.contacts))).body as Json
+  assert.deepEqual([readOnly.canEdit, readOnly.canDelete, readOnly.table.fields[0].writable], [false, false, false])
+
+  // budget (section 20): a table page is one flight
+  const counted = await countFlights(() => tablePage(db, { userId: accounts.owner.userId, principal: 'person' }, w, page(tables.companies, { query: 'Company 0', sortField: 'funding' })))
+  assert.equal(counted.flights, 1)
+})
+
+test('database: reference options, records, aggregates, versions, views', async () => {
+  const { op, owner, member, outsider, tables, records, w, w2, view } = await scenario()
+  const options = (typeId: string, field: string, more: Json = {}) => ({ typeId, field, query: '', offset: 0, ...more })
+  const single = await op(owner, 'reference_options', options(tables.contacts, 'company'))
+  assertRecorded(AREA, 'reference options, single relationship', single)
+  assert.equal((single.body as Json).options[0].label, 'Synthetic Company 01')
+  assert.equal((single.body as Json).options.length, 13, 'archived rows are not offered')
+  const searched = await op(owner, 'reference_options', options(tables.studies, 'sites', { query: 'Company 1' }))
+  assertRecorded(AREA, 'reference options, search', searched)
+  assert.equal((searched.body as Json).options.length, 4)
+  assertRecorded(AREA, 'reference options, next page', await op(owner, 'reference_options', options(tables.studies, 'sponsor', { offset: 10 })))
+  const people = await op(owner, 'reference_options', options(tables.studies, 'lead'))
+  assertRecorded(AREA, 'reference options, person field', people)
+  assert.equal((people.body as Json).options.length, 3)
+  assertRecorded(AREA, 'reference options, document field', await op(owner, 'reference_options', options(tables.studies, 'protocol')))
+  assertRecorded(AREA, 'reference options (member)', await op(member, 'reference_options', options(tables.contacts, 'company')))
+  assertRecorded(AREA, 'reference options, not a reference field', await op(owner, 'reference_options', options(tables.studies, 'title')))
+  assertRecorded(AREA, 'reference options, unknown field', await op(owner, 'reference_options', options(tables.studies, 'missing')))
+  assertRecorded(AREA, 'reference options, direct', await op(owner, 'reference_options', { typeId: tables.contacts, field: 'company', q: 'Synthetic', offset: 0 }))
+  assert.equal((await countFlights(() => op(owner, 'reference_options', options(tables.contacts, 'company')))).flights, 1)
+
+  const saved = await op(owner, 'list_views')
+  assertRecorded(AREA, 'saved views (owner)', saved)
+  assert.equal((saved.body as Json[])[0].name, 'Recruiting studies')
+  assertRecorded(AREA, 'saved views (member)', await op(member, 'list_views'))
+  assertRecorded(AREA, 'saved views, none', await op(outsider, 'list_views', {}, w2))
+
+  const list = (who: typeof owner, more: Json = {}, typeId = tables.studies) => op(who, 'read_records', { typeId, ...more })
+  const firstPage = await list(owner)
+  assertRecorded(AREA, 'records, first page (owner)', firstPage, { ignore: [PROTOCOL] })
+  assert.equal((firstPage.body as Json).total, 9)
+  assertRecorded(AREA, 'records, first page (member)', await list(member), { ignore: [PROTOCOL] })
+  const archived = await list(owner, { state: 'archived' })
+  assertRecorded(AREA, 'records, archived only', archived)
+  assert.deepEqual((archived.body as Json).rows.map((r: Json) => [r.data.title, r.state]), [['SYN-109 synthetic study', 'archived']])
+  const paged = await list(owner, { state: 'all', q: 'SYN-10', limit: 3, offset: 1 })
+  assertRecorded(AREA, 'records, all states with search and paging', paged)
+  assert.deepEqual([(paged.body as Json).total, (paged.body as Json).rows.length], [10, 3])
+  const through = await list(owner, { viewId: view })
+  assertRecorded(AREA, 'records, through a saved view', through)
+  assert.deepEqual((through.body as Json).rows.map((r: Json) => r.data.title), ['SYN-101 synthetic study', 'SYN-104 synthetic study', 'SYN-107 synthetic study'])
+  const month = await list(owner, { dateField: 'start_date', month: '2027-03' })
+  assertRecorded(AREA, 'records, by month of a date field', month)
+  assert.deepEqual((month.body as Json).rows.map((r: Json) => r.data.start_date), ['2027-03-01'])
+  const due = await list(owner, { dateField: 'start_date', dueBefore: '2027-04-01' })
+  assertRecorded(AREA, 'records, due before a date', due, { ignore: [PROTOCOL] })
+  assert.equal((due.body as Json).total, 4, 'on or before the date, as before')
+  const invalid = await list(owner, { limit: 500, month: 'March' })
+  assertRecorded(AREA, 'records, invalid query', invalid)
+  assertRecorded(AREA, 'records, table hidden from the member', await list(member, {}, tables.salaries))
+  assertRecorded(AREA, 'records, unknown table', await list(owner, {}, w))
+  assert.equal((await countFlights(() => list(owner))).flights, 1)
+  assert.equal((await countFlights(() => list(owner, { viewId: view }))).flights, 2, 'the saved view is read first')
+
+  const sum = (who: typeof owner, more: Json = {}) => op(who, 'summarize_records', { typeId: tables.studies, ...more })
+  const counts = await sum(owner, { groupBy: 'status' })
+  assertRecorded(AREA, 'aggregate, counts by a select field', counts)
+  assert.deepEqual((counts.body as Json).groups.map((g: Json) => [g.label, g.count]), [['Closed', 3], ['Planned', 3], ['Recruiting', 3]])
+  const budget = await sum(owner, { groupBy: 'phase', metric: 'budget' })
+  assertRecorded(AREA, 'aggregate, sum of a money field by group', budget)
+  assert.deepEqual([(budget.body as Json).totals.count, Number((budget.body as Json).totals.sum), Number((budget.body as Json).totals.minimum)], [9, 9000000, 500000])
+  assertRecorded(AREA, 'aggregate, totals only', await sum(owner))
+  assertRecorded(AREA, 'aggregate (member)', await sum(member, { groupBy: 'status' }))
+  assertRecorded(AREA, 'aggregate, unknown group field', await sum(owner, { groupBy: 'missing' }))
+  assert.equal((await countFlights(() => sum(owner, { groupBy: 'phase', metric: 'budget' }))).flights, 1)
+
+  const versions = (who: typeof owner, recordId: string, more: Json = {}) => op(who, 'record_versions', { recordId, ...more })
+  const edited = await versions(owner, records.companies[0])
+  assertRecorded(AREA, 'record versions, edited record', edited, { ignore: [OPTIONAL] })
+  const revisions = (edited.body as Json).revisions
+  assert.deepEqual(revisions.map((r: Json) => [r.version, r.data.headcount, r.data.stage]), [[2, 42, 'Series A'], [1, 10, 'Seed']])
+  assertRecorded(AREA, 'record versions, with offset', await versions(owner, records.companies[0], { offset: 1 }), { ignore: [OPTIONAL] })
+  assertRecorded(AREA, 'record versions (member)', await versions(member, records.studies[0]), { ignore: [OPTIONAL, PROTOCOL] })
+  assertRecorded(AREA, 'record versions, record hidden from the member', await versions(member, records.salaries[0]))
+  assertRecorded(AREA, 'record versions, unknown record', await versions(owner, w))
+  assert.equal((await countFlights(() => versions(owner, records.companies[0]))).flights, 1)
+})
+
+test('database: import check', async () => {
+  const { op, owner, member, tables } = await scenario()
+  const headers = ['Name', 'Stage', 'Funding', 'Founded', 'Active']
+  const check = (who: typeof owner, input: Json) => op(who, 'check_import', input)
+  const clean = await check(owner, { typeId: tables.companies, headers, rows: [['Imported Company A', 'Seed', '100000', '2020-01-31', 'true'], ['Imported Company B', 'Public', '2500000', '2018-06-01', 'false']] })
+  assertRecorded(AREA, 'import check, clean rows', clean)
+  assert.deepEqual((clean.body as Json).summary, { ready: 2, problem: 0, duplicate: 0, conflict: 0, total: 2 })
+  assert.deepEqual((clean.body as Json).rows[0].data, { name: 'Imported Company A', stage: 'Seed', funding: 100000, founded: '2020-01-31', active: true })
+  const problems = await check(owner, { typeId: tables.companies, headers: [...headers, 'Unknown column'], rows: [['', 'Series Z', 'a lot', '31/01/2020', 'maybe', 'x'], ['Synthetic Company 01', 'Seed', '1', '2020-01-01', 'true', 'y']] })
+  assertRecorded(AREA, 'import check, rows with problems', problems)
+  assert.equal((problems.body as Json).headerIssues[0].code, 'unknown_column')
+  assertRecorded(AREA, 'import check (member)', await check(member, { typeId: tables.companies, headers, rows: [['Imported Company C', 'Seed', '1', '2020-01-31', 'true']] }))
+  assertRecorded(AREA, 'import check, invalid body', await check(owner, { typeId: tables.companies }))
+  assertRecorded(AREA, 'import check, table hidden from the member', await check(member, { typeId: tables.salaries, headers: ['Employee'], rows: [['Employee 9']] }))
+  // rows that do not pass, a repeat inside the file and a repeat of a saved record
+  const mixed = await countFlights(() => check(owner, { typeId: tables.companies, headers, rows: [['', 'Series Z', 'a lot', '31/01/2020', 'maybe'], ['Twice', 'Seed', '1', '2020-01-01', 'true'], ['Twice', 'Seed', '1', '2020-01-01', 'true'], ['Synthetic Company 02', 'Seed', '1', '2020-01-01', 'true']] }))
+  assert.deepEqual((mixed.value.body as Json).rows.map((r: Json) => r.status), ['problem', 'ready', 'duplicate', 'conflict'], JSON.stringify(mixed.value.body))
+  assert.equal((mixed.value.body as Json).rows[0].issues.length, 5)
+  assert.equal(mixed.flights, 2, 'the saved records that rows repeat are read to say what differs')
+  assert.equal((await countFlights(() => check(owner, { typeId: tables.companies, headers, rows: [['Imported Company D', 'Seed', '1', '2020-01-31', 'true']] }))).flights, 1)
+})
