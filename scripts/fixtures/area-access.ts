@@ -69,6 +69,7 @@ export const access:Area=async(h,sc)=>{
  await h.op('set role (editor grants beyond their own role)',member,'set_app_role',{workspaceId:w,appId:apps.tracker,userId:colleague.actor.userId,role:'owner'});
  await h.op('set role, person outside the organization',owner,'set_app_role',{workspaceId:w,appId:apps.tracker,userId:outsider.actor.userId,role:'viewer'});
  await h.op('set role, unknown role',owner,'set_app_role',{workspaceId:w,appId:apps.tracker,userId:colleague.actor.userId,role:'admin'});
+ await h.op('set role: give a removed person a role again',owner,'set_app_role',{workspaceId:w,appId:apps.tracker,userId:colleague.actor.userId,role:'editor'});
  await h.op('team default: viewer',owner,'set_app_team_default',{workspaceId:w,appId:apps.directory,role:'viewer'});
  await h.op('team default: none',owner,'set_app_team_default',{workspaceId:w,appId:apps.directory,role:'none'});
  await h.op('team default (member, not allowed)',member,'set_app_team_default',{workspaceId:w,appId:apps.tracker,role:'editor'});

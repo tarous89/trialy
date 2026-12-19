@@ -20,12 +20,15 @@ import {previewsLegacy} from './fixtures/area-previews-legacy.js';
 import {peopleAccount} from './fixtures/area-people-account.js';
 import {appRuntime} from './fixtures/area-app-runtime.js';
 import {templatesInstall} from './fixtures/area-templates-install.js';
+import {documents} from './fixtures/area-documents.js';
+import {connectors} from './fixtures/area-connectors.js';
+import {exchange} from './fixtures/area-exchange.js';
 
 // The rebuild always runs with simple apps on. The rest keeps the old server quiet and offline.
 Object.assign(process.env,{SIMPLE_APPS_ENABLED:'true',NODE_ENV:'test',APP_DESIGN_CHECKS:'off',APP_NOTIFICATION_EMAILS_ENABLED:'false'});
 const OUT='tests/fixtures/platform/recorded';
 // In the order of priority of the task: each area sees the state the earlier ones left behind.
-const AREAS:[string,Area][]=[['apps-home',appsHome],['database',database],['access',access],['logs',logs],['assistant-plumbing',assistantPlumbing],['previews-data',previewsData],['previews-workspace',previewsWorkspace],['previews-legacy',previewsLegacy],['people-account',peopleAccount],['app-runtime',appRuntime],['templates-install',templatesInstall]];
+const AREAS:[string,Area][]=[['apps-home',appsHome],['database',database],['access',access],['logs',logs],['assistant-plumbing',assistantPlumbing],['previews-data',previewsData],['previews-workspace',previewsWorkspace],['previews-legacy',previewsLegacy],['people-account',peopleAccount],['app-runtime',appRuntime],['templates-install',templatesInstall],['documents',documents],['connectors',connectors],['exchange',exchange]];
 
 const only=process.env.FIXTURE_AREAS?.split(',');
 const h=await createHarness(),scenario=await seedScenario(h);
