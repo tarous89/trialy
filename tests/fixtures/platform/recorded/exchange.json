@@ -1,0 +1,305 @@
+[
+ {
+  "case": "shared links and responses, none",
+  "op": "list_collection_responses",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/collection-responses?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "links": [],
+   "responses": [],
+   "nextOffset": null,
+   "interpretation": "Unverified external statements. Acceptance requires human review. Original attachments are reviewed separately in standalone Access settings."
+  }
+ },
+ {
+  "case": "exchanges, none",
+  "op": "list_exchanges",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "groups": [],
+   "nextOffset": null,
+   "interpretation": "Per-recipient exchanges with their current status. Links are shown to signed-in people only; assistants prepare emails with prepare_exchange_email instead of handling links."
+  }
+ },
+ {
+  "case": "shared links and responses, none (member with limited access)",
+  "op": "list_collection_responses",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/collection-responses?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 403,
+  "response": {
+   "error": "owner_required",
+   "message": "Owner required"
+  }
+ },
+ {
+  "case": "exchanges, none (member with limited access)",
+  "op": "list_exchanges",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "groups": [],
+   "nextOffset": null,
+   "interpretation": "Per-recipient exchanges with their current status. Links are shown to signed-in people only; assistants prepare emails with prepare_exchange_email instead of handling links."
+  }
+ },
+ {
+  "case": "shared links and responses, none, no access to the organization",
+  "op": "list_collection_responses",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/collection-responses?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "exchanges, none, no access to the organization",
+  "op": "list_exchanges",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "groups": [],
+   "nextOffset": null,
+   "interpretation": "Per-recipient exchanges with their current status. Links are shown to signed-in people only; assistants prepare emails with prepare_exchange_email instead of handling links."
+  }
+ },
+ {
+  "case": "exchanges of one app, none",
+  "op": "list_exchanges",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges?offset=0&appId=4a20d525-aab0-4b20-84c6-ad2b3a687e90",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0,
+   "appId": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
+  },
+  "status": 200,
+  "response": {
+   "groups": [],
+   "nextOffset": null,
+   "interpretation": "Per-recipient exchanges with their current status. Links are shown to signed-in people only; assistants prepare emails with prepare_exchange_email instead of handling links."
+  }
+ },
+ {
+  "case": "exchange submissions, none",
+  "op": "list_exchange_submissions",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges/submissions?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "submissions": [],
+   "nextOffset": null,
+   "interpretation": "Unverified external statements until accepted. Files stay out of AI reach until accepted as documents."
+  }
+ },
+ {
+  "case": "exchange messages, none",
+  "op": "list_exchange_messages",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges/messages?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "messages": [],
+   "nextOffset": null
+  }
+ },
+ {
+  "case": "exchange emails, none",
+  "op": "list_exchange_emails",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges/emails?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "emails": [],
+   "nextOffset": null
+  }
+ },
+ {
+  "case": "exchange notifications, none",
+  "op": "list_exchange_notifications",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges/notifications",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
+  },
+  "status": 200,
+  "response": {
+   "notifications": []
+  }
+ },
+ {
+  "case": "default invitation email",
+  "op": "read_exchange_email_default",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges/email-default?emailType=invitation",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "emailType": "invitation"
+  },
+  "status": 200,
+  "response": {
+   "emailType": "invitation",
+   "subject": "{title} — your response is requested by {deadline}",
+   "body": "Dear {recipient_name},\n\n{sender_name} from {sender_company} has invited {recipient_company} to respond to \"{title}\".\n\nOpen your page to read the brief, download the documents and submit your response by {deadline}:\n{link}\n\nYou can save a draft and come back until the deadline.",
+   "source": "platform",
+   "platformDefault": {
+    "subject": "{title} — your response is requested by {deadline}",
+    "body": "Dear {recipient_name},\n\n{sender_name} from {sender_company} has invited {recipient_company} to respond to \"{title}\".\n\nOpen your page to read the brief, download the documents and submit your response by {deadline}:\n{link}\n\nYou can save a draft and come back until the deadline."
+   },
+   "placeholders": [
+    "{recipient_name}",
+    "{recipient_company}",
+    "{sender_name}",
+    "{sender_company}",
+    "{title}",
+    "{deadline}",
+    "{link}",
+    "{message}",
+    "{levels}",
+    "{documents}"
+   ]
+  }
+ },
+ {
+  "case": "default reminder email",
+  "op": "read_exchange_email_default",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges/email-default?emailType=reminder",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "emailType": "reminder"
+  },
+  "status": 200,
+  "response": {
+   "emailType": "reminder",
+   "subject": "Reminder: {title} is due {deadline}",
+   "body": "Dear {recipient_name},\n\nThis is a reminder that your response to \"{title}\" is due by {deadline}.\n\nOpen your page to review or submit your response:\n{link}",
+   "source": "platform",
+   "platformDefault": {
+    "subject": "Reminder: {title} is due {deadline}",
+    "body": "Dear {recipient_name},\n\nThis is a reminder that your response to \"{title}\" is due by {deadline}.\n\nOpen your page to review or submit your response:\n{link}"
+   },
+   "placeholders": [
+    "{recipient_name}",
+    "{recipient_company}",
+    "{sender_name}",
+    "{sender_company}",
+    "{title}",
+    "{deadline}",
+    "{link}",
+    "{message}",
+    "{levels}",
+    "{documents}"
+   ]
+  }
+ },
+ {
+  "case": "default email, unknown type",
+  "op": "read_exchange_email_default",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges/email-default?emailType=unknown",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "emailType": "unknown"
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": ": Invalid option: expected one of \"invitation\"|\"reminder\"|\"clarification\"|\"message\"|\"extended\"|\"revoked\"|\"access_granted\"|\"access_changed\"|\"documents_updated\"|\"question_answered\"|\"answer_published\"|\"access_ending\"|\"access_revoked\"|\"update\""
+  }
+ },
+ {
+  "case": "prepare an email, unknown exchange group",
+  "op": "prepare_exchange_email",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/exchanges/prepare-email",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "groupId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "emailType": "reminder",
+   "subject": "Synthetic reminder",
+   "body": "Synthetic body"
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Exchange group not found"
+  }
+ },
+ {
+  "case": "send a submission back, unknown submission",
+  "op": "reject_external",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/external-rejections/exchange_submission/20f18c8e-edde-46fb-bc52-c9a798e20531",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "kind": "exchange_submission",
+   "objectId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "reason": "Synthetic reason"
+  },
+  "status": 409,
+  "response": {
+   "error": "unavailable",
+   "message": "This item is unavailable or already accepted"
+  }
+ }
+]

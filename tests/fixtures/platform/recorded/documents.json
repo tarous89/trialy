@@ -1,0 +1,1477 @@
+[
+ {
+  "case": "documents, text extraction still pending",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+    "document_id": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-protocol.txt",
+    "mime": "text/plain",
+    "byte_size": 112,
+    "checksum": "754edce4678a5d610f4e1fe335e9ff8ce7a725e8ab4680d982ee1b38c4a88a3e",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:48.641Z",
+    "extraction_status": "pending",
+    "control_record_id": "cee549c7-0a00-4fd7-8a9a-d3c8ec2de17b",
+    "reviewer_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "expires_on": "2028-01-01T00:00:00.000Z",
+    "folder": "Protocols",
+    "review_status": "draft",
+    "reviewed_version_id": null,
+    "control_version": 0
+   }
+  ]
+ },
+ {
+  "case": "document text, extraction still pending",
+  "op": "GET /api/workspaces/:w/documents/:versionId/text",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/text",
+  "input": null,
+  "status": 200,
+  "response": {
+   "documentId": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+   "versionId": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+   "version": 0,
+   "filename": "synthetic-protocol.txt",
+   "status": "pending",
+   "tables": [],
+   "tableStatus": "unavailable",
+   "offset": 0,
+   "text": "",
+   "hasMore": false
+  }
+ },
+ {
+  "case": "search documents, extraction still pending",
+  "op": "GET /api/workspaces/:w/search",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/search?q=endpoint",
+  "input": null,
+  "status": 200,
+  "response": {
+   "hits": [],
+   "coverage": {
+    "total": 1,
+    "pending": 1,
+    "unavailable": 0,
+    "partial": 0
+   }
+  }
+ },
+ {
+  "case": "documents",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+    "document_id": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-protocol.txt",
+    "mime": "text/plain",
+    "byte_size": 112,
+    "checksum": "754edce4678a5d610f4e1fe335e9ff8ce7a725e8ab4680d982ee1b38c4a88a3e",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:48.641Z",
+    "extraction_status": "ready",
+    "control_record_id": "cee549c7-0a00-4fd7-8a9a-d3c8ec2de17b",
+    "reviewer_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "expires_on": "2028-01-01T00:00:00.000Z",
+    "folder": "Protocols",
+    "review_status": "draft",
+    "reviewed_version_id": null,
+    "control_version": 0
+   }
+  ]
+ },
+ {
+  "case": "documents (member with limited access)",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "restricted_documents",
+   "message": "Document access for restricted views is not enabled"
+  }
+ },
+ {
+  "case": "documents (colleague, a full member)",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "colleague",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+    "document_id": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-protocol.txt",
+    "mime": "text/plain",
+    "byte_size": 112,
+    "checksum": "754edce4678a5d610f4e1fe335e9ff8ce7a725e8ab4680d982ee1b38c4a88a3e",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:48.641Z",
+    "extraction_status": "ready",
+    "control_record_id": "cee549c7-0a00-4fd7-8a9a-d3c8ec2de17b",
+    "reviewer_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "expires_on": "2028-01-01T00:00:00.000Z",
+    "folder": "Protocols",
+    "review_status": "draft",
+    "reviewed_version_id": null,
+    "control_version": 0
+   }
+  ]
+ },
+ {
+  "case": "documents, no access to the organization",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "documents, organization without documents",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/workspaces/74f22bd5-d54d-4014-ae04-38143ec0afb0/documents",
+  "input": null,
+  "status": 200,
+  "response": []
+ },
+ {
+  "case": "documents, signed out",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "signed-out",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 401,
+  "response": {
+   "error": "unauthenticated",
+   "message": "Sign in to TrialAgents"
+  }
+ },
+ {
+  "case": "upload a new document: preview",
+  "op": "preview_document_upload",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "synthetic-monitoring-plan.txt",
+   "mime": "text/plain",
+   "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+   "ai": true
+  },
+  "status": 200,
+  "response": {
+   "id": "4fa4ec8c-5251-4f70-91a3-5a84a1eefc53",
+   "digest": "ca84853a82f10874eb88e6b86474b3aa00ec88cf4f3145a93280fdac09ced525",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "expiresAt": "2026-12-19T20:27:22.152Z",
+   "status": "preview",
+   "summary": {
+    "kind": "save_document",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+    "ai": true,
+    "byteSize": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2"
+   },
+   "review": "{\"kind\":\"save_document\",\"filename\":\"synthetic-monitoring-plan.txt\",\"mime\":\"text/plain\",\"base64\":\"U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=\",\"ai\":true,\"byteSize\":86,\"checksum\":\"72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2\"}"
+  }
+ },
+ {
+  "case": "upload a new document: commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/4fa4ec8c-5251-4f70-91a3-5a84a1eefc53/commit",
+  "input": {
+   "previewId": "4fa4ec8c-5251-4f70-91a3-5a84a1eefc53",
+   "digest": "ca84853a82f10874eb88e6b86474b3aa00ec88cf4f3145a93280fdac09ced525",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "4fa4ec8c-5251-4f70-91a3-5a84a1eefc53",
+   "objects": [
+    {
+     "id": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+     "versionId": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+     "kind": "document",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T20:27:22.165Z"
+  }
+ },
+ {
+  "case": "documents after an upload",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+    "document_id": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "byte_size": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.157Z",
+    "extraction_status": "pending",
+    "control_record_id": null,
+    "reviewer_id": null,
+    "expires_on": null,
+    "folder": null,
+    "review_status": null,
+    "reviewed_version_id": null,
+    "control_version": null
+   },
+   {
+    "id": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+    "document_id": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-protocol.txt",
+    "mime": "text/plain",
+    "byte_size": 112,
+    "checksum": "754edce4678a5d610f4e1fe335e9ff8ce7a725e8ab4680d982ee1b38c4a88a3e",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:48.641Z",
+    "extraction_status": "ready",
+    "control_record_id": "cee549c7-0a00-4fd7-8a9a-d3c8ec2de17b",
+    "reviewer_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "expires_on": "2028-01-01T00:00:00.000Z",
+    "folder": "Protocols",
+    "review_status": "draft",
+    "reviewed_version_id": null,
+    "control_version": 0
+   }
+  ]
+ },
+ {
+  "case": "upload as a new version of a document (the old server stores a separate document): preview",
+  "op": "preview_document_upload",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "synthetic-protocol-v2.txt",
+   "mime": "text/plain",
+   "base64": "U3ludGhldGljIHByb3RvY29sIFNZTi0wMDEsIHZlcnNpb24gMi4KUHJpbWFyeSBlbmRwb2ludDogY2hhbmdlIGZyb20gYmFzZWxpbmUgYXQgd2VlayAxNi4K",
+   "ai": true,
+   "documentId": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+   "expectedVersion": 0
+  },
+  "status": 200,
+  "response": {
+   "id": "9f1a5f46-7b50-40d5-89c9-c2cba0bc1290",
+   "digest": "4449615e12904ed558a7b6a5cc47c6afe527a68fcd6bcec3c344b96d24b2cd55",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "expiresAt": "2026-12-19T20:27:22.186Z",
+   "status": "preview",
+   "summary": {
+    "kind": "save_document",
+    "filename": "synthetic-protocol-v2.txt",
+    "mime": "text/plain",
+    "base64": "U3ludGhldGljIHByb3RvY29sIFNZTi0wMDEsIHZlcnNpb24gMi4KUHJpbWFyeSBlbmRwb2ludDogY2hhbmdlIGZyb20gYmFzZWxpbmUgYXQgd2VlayAxNi4K",
+    "ai": true,
+    "byteSize": 90,
+    "checksum": "6b30f4b80c9a553de5c4d6277c7fe1965915af4407b83c560ad33874a74a99d8"
+   },
+   "review": "{\"kind\":\"save_document\",\"filename\":\"synthetic-protocol-v2.txt\",\"mime\":\"text/plain\",\"base64\":\"U3ludGhldGljIHByb3RvY29sIFNZTi0wMDEsIHZlcnNpb24gMi4KUHJpbWFyeSBlbmRwb2ludDogY2hhbmdlIGZyb20gYmFzZWxpbmUgYXQgd2VlayAxNi4K\",\"ai\":true,\"byteSize\":90,\"checksum\":\"6b30f4b80c9a553de5c4d6277c7fe1965915af4407b83c560ad33874a74a99d8\"}"
+  }
+ },
+ {
+  "case": "upload as a new version of a document (the old server stores a separate document): commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/9f1a5f46-7b50-40d5-89c9-c2cba0bc1290/commit",
+  "input": {
+   "previewId": "9f1a5f46-7b50-40d5-89c9-c2cba0bc1290",
+   "digest": "4449615e12904ed558a7b6a5cc47c6afe527a68fcd6bcec3c344b96d24b2cd55",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "9f1a5f46-7b50-40d5-89c9-c2cba0bc1290",
+   "objects": [
+    {
+     "id": "54898231-0f4d-4a4c-b77b-a2b23f070ec3",
+     "versionId": "c269e59c-630b-4851-b958-b9b29dcec350",
+     "kind": "document",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T20:27:22.200Z"
+  }
+ },
+ {
+  "case": "upload as a new version, stale version number (not checked): preview",
+  "op": "preview_document_upload",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "synthetic-monitoring-plan.txt",
+   "mime": "text/plain",
+   "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+   "ai": true,
+   "documentId": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+   "expectedVersion": 0
+  },
+  "status": 200,
+  "response": {
+   "id": "ad5ad3c2-f888-4372-a0de-7aea41ddd3a6",
+   "digest": "ca84853a82f10874eb88e6b86474b3aa00ec88cf4f3145a93280fdac09ced525",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "expiresAt": "2026-12-19T20:27:22.208Z",
+   "status": "preview",
+   "summary": {
+    "kind": "save_document",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+    "ai": true,
+    "byteSize": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2"
+   },
+   "review": "{\"kind\":\"save_document\",\"filename\":\"synthetic-monitoring-plan.txt\",\"mime\":\"text/plain\",\"base64\":\"U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=\",\"ai\":true,\"byteSize\":86,\"checksum\":\"72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2\"}"
+  }
+ },
+ {
+  "case": "upload as a new version, stale version number (not checked): commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/ad5ad3c2-f888-4372-a0de-7aea41ddd3a6/commit",
+  "input": {
+   "previewId": "ad5ad3c2-f888-4372-a0de-7aea41ddd3a6",
+   "digest": "ca84853a82f10874eb88e6b86474b3aa00ec88cf4f3145a93280fdac09ced525",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "ad5ad3c2-f888-4372-a0de-7aea41ddd3a6",
+   "objects": [
+    {
+     "id": "10e71532-a268-41a5-9722-0473ddd7355f",
+     "versionId": "3905e87c-517a-49bc-bce9-ebfff102372f",
+     "kind": "document",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T20:27:22.224Z"
+  }
+ },
+ {
+  "case": "upload as a new version, unknown document (not checked): preview",
+  "op": "preview_document_upload",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "synthetic-monitoring-plan.txt",
+   "mime": "text/plain",
+   "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+   "ai": true,
+   "documentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "expectedVersion": 1
+  },
+  "status": 200,
+  "response": {
+   "id": "7abddccc-dbc2-4195-84b0-596c61ad3275",
+   "digest": "ca84853a82f10874eb88e6b86474b3aa00ec88cf4f3145a93280fdac09ced525",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "expiresAt": "2026-12-19T20:27:22.233Z",
+   "status": "preview",
+   "summary": {
+    "kind": "save_document",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+    "ai": true,
+    "byteSize": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2"
+   },
+   "review": "{\"kind\":\"save_document\",\"filename\":\"synthetic-monitoring-plan.txt\",\"mime\":\"text/plain\",\"base64\":\"U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=\",\"ai\":true,\"byteSize\":86,\"checksum\":\"72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2\"}"
+  }
+ },
+ {
+  "case": "upload as a new version, unknown document (not checked): commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/7abddccc-dbc2-4195-84b0-596c61ad3275/commit",
+  "input": {
+   "previewId": "7abddccc-dbc2-4195-84b0-596c61ad3275",
+   "digest": "ca84853a82f10874eb88e6b86474b3aa00ec88cf4f3145a93280fdac09ced525",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "7abddccc-dbc2-4195-84b0-596c61ad3275",
+   "objects": [
+    {
+     "id": "d5b0f5aa-e7d6-4a78-8389-c56e40058983",
+     "versionId": "d54e3fb0-fc5e-427f-8313-b2d414de26dd",
+     "kind": "document",
+     "version": 0
+    }
+   ],
+   "savedAt": "2026-12-18T20:27:22.246Z"
+  }
+ },
+ {
+  "case": "upload a document the assistants may not read: preview",
+  "op": "preview_document_upload",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "synthetic-private-note.txt",
+   "mime": "text/plain",
+   "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+   "ai": false
+  },
+  "status": 200,
+  "response": {
+   "id": "13e64235-5fb5-45df-958c-ddcbcfa24f18",
+   "digest": "b3d3e4f9b1ec127a0cfde266df1b8accd15bc0b5fccdde683b8084e5f680eb8d",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "expiresAt": "2026-12-19T20:27:22.255Z",
+   "status": "preview",
+   "summary": {
+    "kind": "save_document",
+    "filename": "synthetic-private-note.txt",
+    "mime": "text/plain",
+    "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+    "ai": false,
+    "byteSize": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2"
+   },
+   "review": "{\"kind\":\"save_document\",\"filename\":\"synthetic-private-note.txt\",\"mime\":\"text/plain\",\"base64\":\"U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=\",\"ai\":false,\"byteSize\":86,\"checksum\":\"72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2\"}"
+  }
+ },
+ {
+  "case": "upload: discard the preview",
+  "op": "discard_preview",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/previews/13e64235-5fb5-45df-958c-ddcbcfa24f18",
+  "input": {
+   "previewId": "13e64235-5fb5-45df-958c-ddcbcfa24f18"
+  },
+  "status": 200,
+  "response": {
+   "status": "discarded"
+  }
+ },
+ {
+  "case": "upload, empty file",
+  "op": "preview_document_upload",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "empty.txt",
+   "mime": "text/plain",
+   "base64": "",
+   "ai": true
+  },
+  "status": 413,
+  "response": {
+   "error": "file_size",
+   "message": "File is empty or exceeds the upload limit"
+  }
+ },
+ {
+  "case": "upload, content that is not base64",
+  "op": "preview_document_upload",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "synthetic-monitoring-plan.txt",
+   "mime": "text/plain",
+   "base64": "not base64!",
+   "ai": true
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "base64: Invalid string: must match pattern /^[A-Za-z0-9+/]*={0,2}$/"
+  }
+ },
+ {
+  "case": "upload, file type that is not accepted",
+  "op": "preview_document_upload",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "tool.exe",
+   "mime": "application/x-msdownload",
+   "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+   "ai": true
+  },
+  "status": 200,
+  "response": {
+   "id": "1abc5edf-c1bb-4520-8dfe-1c3b25b72328",
+   "digest": "d59eb35cf73fedded6f0db4907c692152aa83c47e4e10f7d8767913c2c1b958c",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "expiresAt": "2026-12-19T20:27:22.276Z",
+   "status": "preview",
+   "summary": {
+    "kind": "save_document",
+    "filename": "tool.exe",
+    "mime": "application/x-msdownload",
+    "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+    "ai": true,
+    "byteSize": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2"
+   },
+   "review": "{\"kind\":\"save_document\",\"filename\":\"tool.exe\",\"mime\":\"application/x-msdownload\",\"base64\":\"U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=\",\"ai\":true,\"byteSize\":86,\"checksum\":\"72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2\"}"
+  }
+ },
+ {
+  "case": "upload (member with limited access)",
+  "op": "preview_document_upload",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "member-note.txt",
+   "mime": "text/plain",
+   "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+   "ai": true
+  },
+  "status": 403,
+  "response": {
+   "error": "restricted_documents",
+   "message": "Document access for restricted views is not enabled"
+  }
+ },
+ {
+  "case": "upload, no access to the organization",
+  "op": "preview_document_upload",
+  "actor": "outsider",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/preview",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "filename": "synthetic-monitoring-plan.txt",
+   "mime": "text/plain",
+   "base64": "U3ludGhldGljIG1vbml0b3JpbmcgcGxhbi4KVmlzaXRzIGV2ZXJ5IGVpZ2h0IHdlZWtzLgpObyByZWFsIHN0dWR5IGlzIGRlc2NyaWJlZCBoZXJlLgo=",
+   "ai": true
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "document text",
+  "op": "GET /api/workspaces/:w/documents/:versionId/text",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/text",
+  "input": null,
+  "status": 200,
+  "response": {
+   "documentId": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+   "versionId": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+   "version": 0,
+   "filename": "synthetic-protocol.txt",
+   "status": "ready",
+   "tables": [],
+   "tableStatus": "unavailable",
+   "offset": 0,
+   "text": "Synthetic protocol SYN-001.\nPrimary endpoint: change from baseline at week 12.\nNo real study is described here.\n",
+   "hasMore": false
+  }
+ },
+ {
+  "case": "document text, from an offset",
+  "op": "GET /api/workspaces/:w/documents/:versionId/text",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/text?offset=20",
+  "input": null,
+  "status": 200,
+  "response": {
+   "documentId": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+   "versionId": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+   "version": 0,
+   "filename": "synthetic-protocol.txt",
+   "status": "ready",
+   "tables": [],
+   "tableStatus": "unavailable",
+   "offset": 20,
+   "text": "YN-001.\nPrimary endpoint: change from baseline at week 12.\nNo real study is described here.\n",
+   "hasMore": false
+  }
+ },
+ {
+  "case": "document text, offset past the end",
+  "op": "GET /api/workspaces/:w/documents/:versionId/text",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/text?offset=100000",
+  "input": null,
+  "status": 200,
+  "response": {
+   "documentId": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+   "versionId": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+   "version": 0,
+   "filename": "synthetic-protocol.txt",
+   "status": "ready",
+   "tables": [],
+   "tableStatus": "unavailable",
+   "offset": 100000,
+   "text": "",
+   "hasMore": false
+  }
+ },
+ {
+  "case": "document text, version just uploaded",
+  "op": "GET /api/workspaces/:w/documents/:versionId/text",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/text",
+  "input": null,
+  "status": 200,
+  "response": {
+   "documentId": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+   "versionId": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+   "version": 0,
+   "filename": "synthetic-monitoring-plan.txt",
+   "status": "ready",
+   "tables": [],
+   "tableStatus": "unavailable",
+   "offset": 0,
+   "text": "Synthetic monitoring plan.\nVisits every eight weeks.\nNo real study is described here.\n",
+   "hasMore": false
+  }
+ },
+ {
+  "case": "document text (member with limited access)",
+  "op": "GET /api/workspaces/:w/documents/:versionId/text",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/text",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "restricted_documents",
+   "message": "Document access for restricted views is not enabled"
+  }
+ },
+ {
+  "case": "document text, unknown version",
+  "op": "GET /api/workspaces/:w/documents/:versionId/text",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/20f18c8e-edde-46fb-bc52-c9a798e20531/text",
+  "input": null,
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Document not found"
+  }
+ },
+ {
+  "case": "document text, invalid offset",
+  "op": "GET /api/workspaces/:w/documents/:versionId/text",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/text?offset=-1",
+  "input": null,
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": ": Too small: expected number to be >=0"
+  }
+ },
+ {
+  "case": "download the original",
+  "op": "GET /api/workspaces/:w/documents/:versionId/download",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/download",
+  "input": null,
+  "status": 200,
+  "response": {
+   "contentType": "application/octet-stream",
+   "length": 112,
+   "cacheControl": "no-store"
+  }
+ },
+ {
+  "case": "download the original (member with limited access)",
+  "op": "GET /api/workspaces/:w/documents/:versionId/download",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/download",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "restricted_documents",
+   "message": "Document access for restricted views is not enabled"
+  }
+ },
+ {
+  "case": "download, unknown version",
+  "op": "GET /api/workspaces/:w/documents/:versionId/download",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/20f18c8e-edde-46fb-bc52-c9a798e20531/download",
+  "input": null,
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Document not found"
+  }
+ },
+ {
+  "case": "download, no access to the organization",
+  "op": "GET /api/workspaces/:w/documents/:versionId/download",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/a2b4223f-2657-4aba-85d1-9bcec79b54e5/download",
+  "input": null,
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ },
+ {
+  "case": "review a document that has no reviewer",
+  "op": "POST /api/workspaces/:w/documents/:versionId/review",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/review",
+  "input": {
+   "expectedVersion": -1,
+   "state": "in_review",
+   "meaning": "Sent for review",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+   "version": 0,
+   "state": "in_review"
+  }
+ },
+ {
+  "case": "set a reviewer, folder and expiry (document controls): prepare",
+  "op": "prepare_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "document_controls",
+    "documentId": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+    "expectedVersion": 0,
+    "linkedRecordId": null,
+    "reviewerId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
+    "expiresOn": "2028-06-30",
+    "folder": "Plans"
+   }
+  },
+  "status": 201,
+  "response": {
+   "id": "6fb033ed-0f60-40d5-b3a1-b50e2a181318",
+   "digest": "e770b9d3fc5ada26c4ce5d4882798ce3f969728a40f60113830a735f61690539",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "expiresAt": "2026-12-19T20:27:22.430Z",
+   "status": "preview",
+   "summary": {
+    "kind": "document_controls",
+    "documentId": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+    "expectedVersion": 0,
+    "linkedRecordId": null,
+    "reviewerId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
+    "expiresOn": "2028-06-30",
+    "folder": "Plans"
+   },
+   "review": "{\"kind\":\"document_controls\",\"documentId\":\"3100e24d-c4f0-4578-9a30-f4541e30ea26\",\"expectedVersion\":0,\"linkedRecordId\":null,\"reviewerId\":\"fbd5a5b0-9769-492b-88f0-db2ad8c3951f\",\"expiresOn\":\"2028-06-30\",\"folder\":\"Plans\"}"
+  }
+ },
+ {
+  "case": "set a reviewer, folder and expiry (document controls): commit",
+  "op": "commit_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/previews/6fb033ed-0f60-40d5-b3a1-b50e2a181318/commit",
+  "input": {
+   "previewId": "6fb033ed-0f60-40d5-b3a1-b50e2a181318",
+   "digest": "e770b9d3fc5ada26c4ce5d4882798ce3f969728a40f60113830a735f61690539",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "status": "saved",
+   "previewId": "6fb033ed-0f60-40d5-b3a1-b50e2a181318",
+   "objects": [
+    {
+     "id": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+     "kind": "document_controls",
+     "version": 1
+    }
+   ],
+   "savedAt": "2026-12-18T20:27:22.447Z"
+  }
+ },
+ {
+  "case": "documents with a controlled document",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "d54e3fb0-fc5e-427f-8313-b2d414de26dd",
+    "document_id": "d5b0f5aa-e7d6-4a78-8389-c56e40058983",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "byte_size": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.239Z",
+    "extraction_status": "ready",
+    "control_record_id": null,
+    "reviewer_id": null,
+    "expires_on": null,
+    "folder": null,
+    "review_status": null,
+    "reviewed_version_id": null,
+    "control_version": null
+   },
+   {
+    "id": "3905e87c-517a-49bc-bce9-ebfff102372f",
+    "document_id": "10e71532-a268-41a5-9722-0473ddd7355f",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "byte_size": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.216Z",
+    "extraction_status": "ready",
+    "control_record_id": null,
+    "reviewer_id": null,
+    "expires_on": null,
+    "folder": null,
+    "review_status": null,
+    "reviewed_version_id": null,
+    "control_version": null
+   },
+   {
+    "id": "c269e59c-630b-4851-b958-b9b29dcec350",
+    "document_id": "54898231-0f4d-4a4c-b77b-a2b23f070ec3",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-protocol-v2.txt",
+    "mime": "text/plain",
+    "byte_size": 90,
+    "checksum": "6b30f4b80c9a553de5c4d6277c7fe1965915af4407b83c560ad33874a74a99d8",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.192Z",
+    "extraction_status": "ready",
+    "control_record_id": null,
+    "reviewer_id": null,
+    "expires_on": null,
+    "folder": null,
+    "review_status": null,
+    "reviewed_version_id": null,
+    "control_version": null
+   },
+   {
+    "id": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+    "document_id": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "byte_size": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.157Z",
+    "extraction_status": "ready",
+    "control_record_id": null,
+    "reviewer_id": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
+    "expires_on": "2028-06-30T00:00:00.000Z",
+    "folder": "Plans",
+    "review_status": "in_review",
+    "reviewed_version_id": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+    "control_version": 1
+   },
+   {
+    "id": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+    "document_id": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-protocol.txt",
+    "mime": "text/plain",
+    "byte_size": 112,
+    "checksum": "754edce4678a5d610f4e1fe335e9ff8ce7a725e8ab4680d982ee1b38c4a88a3e",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:48.641Z",
+    "extraction_status": "ready",
+    "control_record_id": "cee549c7-0a00-4fd7-8a9a-d3c8ec2de17b",
+    "reviewer_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "expires_on": "2028-01-01T00:00:00.000Z",
+    "folder": "Protocols",
+    "review_status": "draft",
+    "reviewed_version_id": null,
+    "control_version": 0
+   }
+  ]
+ },
+ {
+  "case": "send for review",
+  "op": "POST /api/workspaces/:w/documents/:versionId/review",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/review",
+  "input": {
+   "expectedVersion": 1,
+   "state": "in_review",
+   "meaning": "Sent for review",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+   "version": 2,
+   "state": "in_review"
+  }
+ },
+ {
+  "case": "approve, by someone who is not the reviewer",
+  "op": "POST /api/workspaces/:w/documents/:versionId/review",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/review",
+  "input": {
+   "expectedVersion": 2,
+   "state": "approved",
+   "meaning": "Approved",
+   "confirmed": true
+  },
+  "status": 403,
+  "response": {
+   "error": "restricted_documents",
+   "message": "Document access unavailable"
+  }
+ },
+ {
+  "case": "approve, stale version",
+  "op": "POST /api/workspaces/:w/documents/:versionId/review",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/review",
+  "input": {
+   "expectedVersion": 9,
+   "state": "approved",
+   "meaning": "Approved",
+   "confirmed": true
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Document controls changed"
+  }
+ },
+ {
+  "case": "acknowledge before approval",
+  "op": "POST /api/workspaces/:w/documents/:versionId/acknowledge",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/acknowledge",
+  "input": {
+   "meaning": "Read and understood",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "7ca5cf24-17b1-48a7-a7b0-e902730aec38",
+   "versionId": "b03e520f-db22-4e3c-874b-b72d6e398a4e"
+  }
+ },
+ {
+  "case": "approve (the reviewer)",
+  "op": "POST /api/workspaces/:w/documents/:versionId/review",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/review",
+  "input": {
+   "expectedVersion": 2,
+   "state": "approved",
+   "meaning": "Reviewed and approved for use",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+   "version": 3,
+   "state": "approved"
+  }
+ },
+ {
+  "case": "review, without a meaning",
+  "op": "POST /api/workspaces/:w/documents/:versionId/review",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/review",
+  "input": {
+   "expectedVersion": 3,
+   "state": "approved",
+   "meaning": "",
+   "confirmed": true
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "meaning: Too small: expected string to have >=1 characters"
+  }
+ },
+ {
+  "case": "acknowledge an approved document",
+  "op": "POST /api/workspaces/:w/documents/:versionId/acknowledge",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/acknowledge",
+  "input": {
+   "meaning": "Read and understood",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "7ca5cf24-17b1-48a7-a7b0-e902730aec38",
+   "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "document_version_id": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+   "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+   "meaning": "Read and understood",
+   "created_at": "2026-12-18T20:27:22.501Z"
+  }
+ },
+ {
+  "case": "acknowledge twice",
+  "op": "POST /api/workspaces/:w/documents/:versionId/acknowledge",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/acknowledge",
+  "input": {
+   "meaning": "Read and understood",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "7ca5cf24-17b1-48a7-a7b0-e902730aec38",
+   "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "document_version_id": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+   "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+   "meaning": "Read and understood",
+   "created_at": "2026-12-18T20:27:22.501Z"
+  }
+ },
+ {
+  "case": "acknowledge (colleague)",
+  "op": "POST /api/workspaces/:w/documents/:versionId/acknowledge",
+  "actor": "colleague",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/acknowledge",
+  "input": {
+   "meaning": "Read and understood",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "id": "14940541-ead7-4807-8857-1d73f70ad5ae",
+   "versionId": "b03e520f-db22-4e3c-874b-b72d6e398a4e"
+  }
+ },
+ {
+  "case": "acknowledge, without confirmation",
+  "op": "POST /api/workspaces/:w/documents/:versionId/acknowledge",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/b03e520f-db22-4e3c-874b-b72d6e398a4e/acknowledge",
+  "input": {
+   "meaning": "Read and understood"
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "confirmed: Invalid input: expected true"
+  }
+ },
+ {
+  "case": "acknowledge, unknown version",
+  "op": "POST /api/workspaces/:w/documents/:versionId/acknowledge",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents/20f18c8e-edde-46fb-bc52-c9a798e20531/acknowledge",
+  "input": {
+   "meaning": "Read and understood",
+   "confirmed": true
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Document not found"
+  }
+ },
+ {
+  "case": "documents after review and acknowledgement",
+  "op": "GET /api/workspaces/:w/documents",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/documents",
+  "input": null,
+  "status": 200,
+  "response": [
+   {
+    "id": "d54e3fb0-fc5e-427f-8313-b2d414de26dd",
+    "document_id": "d5b0f5aa-e7d6-4a78-8389-c56e40058983",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "byte_size": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.239Z",
+    "extraction_status": "ready",
+    "control_record_id": null,
+    "reviewer_id": null,
+    "expires_on": null,
+    "folder": null,
+    "review_status": null,
+    "reviewed_version_id": null,
+    "control_version": null
+   },
+   {
+    "id": "3905e87c-517a-49bc-bce9-ebfff102372f",
+    "document_id": "10e71532-a268-41a5-9722-0473ddd7355f",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "byte_size": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.216Z",
+    "extraction_status": "ready",
+    "control_record_id": null,
+    "reviewer_id": null,
+    "expires_on": null,
+    "folder": null,
+    "review_status": null,
+    "reviewed_version_id": null,
+    "control_version": null
+   },
+   {
+    "id": "c269e59c-630b-4851-b958-b9b29dcec350",
+    "document_id": "54898231-0f4d-4a4c-b77b-a2b23f070ec3",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-protocol-v2.txt",
+    "mime": "text/plain",
+    "byte_size": 90,
+    "checksum": "6b30f4b80c9a553de5c4d6277c7fe1965915af4407b83c560ad33874a74a99d8",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.192Z",
+    "extraction_status": "ready",
+    "control_record_id": null,
+    "reviewer_id": null,
+    "expires_on": null,
+    "folder": null,
+    "review_status": null,
+    "reviewed_version_id": null,
+    "control_version": null
+   },
+   {
+    "id": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+    "document_id": "3100e24d-c4f0-4578-9a30-f4541e30ea26",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-monitoring-plan.txt",
+    "mime": "text/plain",
+    "byte_size": 86,
+    "checksum": "72f83388787e0e75337c046eefdec5f1d1c89b5144191cba225ff3ffa362b3e2",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:27:22.157Z",
+    "extraction_status": "ready",
+    "control_record_id": null,
+    "reviewer_id": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
+    "expires_on": "2028-06-30T00:00:00.000Z",
+    "folder": "Plans",
+    "review_status": "approved",
+    "reviewed_version_id": "b03e520f-db22-4e3c-874b-b72d6e398a4e",
+    "control_version": 3
+   },
+   {
+    "id": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+    "document_id": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "filename": "synthetic-protocol.txt",
+    "mime": "text/plain",
+    "byte_size": 112,
+    "checksum": "754edce4678a5d610f4e1fe335e9ff8ce7a725e8ab4680d982ee1b38c4a88a3e",
+    "version": 0,
+    "ai_enabled": true,
+    "linked_record_id": null,
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:48.641Z",
+    "extraction_status": "ready",
+    "control_record_id": "cee549c7-0a00-4fd7-8a9a-d3c8ec2de17b",
+    "reviewer_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "expires_on": "2028-01-01T00:00:00.000Z",
+    "folder": "Protocols",
+    "review_status": "draft",
+    "reviewed_version_id": null,
+    "control_version": 0
+   }
+  ]
+ },
+ {
+  "case": "search documents",
+  "op": "GET /api/workspaces/:w/search",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/search?q=endpoint",
+  "input": null,
+  "status": 200,
+  "response": {
+   "hits": [
+    {
+     "version_id": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+     "document_id": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+     "filename": "synthetic-protocol.txt",
+     "version": 0,
+     "sections": [
+      {
+       "page": null,
+       "text": "protocol SYN-001.\nPrimary ,StopSel=endpoint</b>: change from baseline at week 12.\nNo real study is described here.\n"
+      }
+     ],
+     "passage": "protocol SYN-001.\nPrimary ,StopSel=endpoint</b>: change from baseline at week 12.\nNo real study is described here.\n"
+    },
+    {
+     "version_id": "c269e59c-630b-4851-b958-b9b29dcec350",
+     "document_id": "54898231-0f4d-4a4c-b77b-a2b23f070ec3",
+     "filename": "synthetic-protocol-v2.txt",
+     "version": 0,
+     "sections": [
+      {
+       "page": null,
+       "text": "Synthetic protocol SYN-001, version 2.\nPrimary ,StopSel=endpoint</b>: change from baseline at week 16.\n"
+      }
+     ],
+     "passage": "Synthetic protocol SYN-001, version 2.\nPrimary ,StopSel=endpoint</b>: change from baseline at week 16.\n"
+    }
+   ],
+   "coverage": {
+    "total": 5,
+    "pending": 0,
+    "unavailable": 0,
+    "partial": 0
+   }
+  }
+ },
+ {
+  "case": "search documents, two words",
+  "op": "GET /api/workspaces/:w/search",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/search?q=synthetic%20protocol",
+  "input": null,
+  "status": 200,
+  "response": {
+   "hits": [
+    {
+     "version_id": "a2b4223f-2657-4aba-85d1-9bcec79b54e5",
+     "document_id": "0130a0be-8deb-440d-9039-a6fdd85aeaca",
+     "filename": "synthetic-protocol.txt",
+     "version": 0,
+     "sections": [
+      {
+       "page": null,
+       "text": ",StopSel=Synthetic</b> ,StopSel=protocol</b> SYN-001.\nPrimary endpoint: change from baseline at week 12.\nNo real study"
+      }
+     ],
+     "passage": ",StopSel=Synthetic</b> ,StopSel=protocol</b> SYN-001.\nPrimary endpoint: change from baseline at week 12.\nNo real study"
+    },
+    {
+     "version_id": "c269e59c-630b-4851-b958-b9b29dcec350",
+     "document_id": "54898231-0f4d-4a4c-b77b-a2b23f070ec3",
+     "filename": "synthetic-protocol-v2.txt",
+     "version": 0,
+     "sections": [
+      {
+       "page": null,
+       "text": ",StopSel=Synthetic</b> ,StopSel=protocol</b> SYN-001, version 2.\nPrimary endpoint: change from baseline at week 16.\n"
+      }
+     ],
+     "passage": ",StopSel=Synthetic</b> ,StopSel=protocol</b> SYN-001, version 2.\nPrimary endpoint: change from baseline at week 16.\n"
+    }
+   ],
+   "coverage": {
+    "total": 5,
+    "pending": 0,
+    "unavailable": 0,
+    "partial": 0
+   }
+  }
+ },
+ {
+  "case": "search documents, nothing found",
+  "op": "GET /api/workspaces/:w/search",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/search?q=zzzz",
+  "input": null,
+  "status": 200,
+  "response": {
+   "hits": [],
+   "coverage": {
+    "total": 5,
+    "pending": 0,
+    "unavailable": 0,
+    "partial": 0
+   }
+  }
+ },
+ {
+  "case": "search documents (member with limited access)",
+  "op": "GET /api/workspaces/:w/search",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/search?q=endpoint",
+  "input": null,
+  "status": 403,
+  "response": {
+   "error": "restricted_documents",
+   "message": "Document access for restricted views is not enabled"
+  }
+ },
+ {
+  "case": "search documents, empty query",
+  "op": "GET /api/workspaces/:w/search",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/search?q=",
+  "input": null,
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": ": Too small: expected string to have >=1 characters"
+  }
+ },
+ {
+  "case": "search documents, no access to the organization",
+  "op": "GET /api/workspaces/:w/search",
+  "actor": "outsider",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/search?q=endpoint",
+  "input": null,
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Workspace not found"
+  }
+ }
+]

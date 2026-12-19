@@ -13,7 +13,7 @@ import {foundationClient} from '../../src/web/foundation-client.js';
 import {fail,type Actor} from '../../src/shared/schema.js';
 
 export type Person={label:string;actor:Actor;name:string;email:string};
-export type Recorded={case:string;op:string;actor:string;method:string;path:string;input:unknown;headers?:Record<string,string>;status:number;response:unknown};
+export type Recorded={case:string;note?:string;op:string;actor:string;method:string;path:string;input:unknown;headers?:Record<string,string>;status:number;response:unknown};
 export type Reply={status:number;body:any};
 export type Harness=Awaited<ReturnType<typeof createHarness>>;
 
@@ -53,7 +53,7 @@ export async function createHarness(){
  const store=(entry:Recorded)=>{
   const seen=names.get(area)??names.set(area,new Set()).get(area)!;
   if(seen.has(entry.case))throw new Error(`Duplicate case name in ${area}: ${entry.case}`);seen.add(entry.case);
-  if(JSON.stringify(entry.response??null).length>LIMIT){entry.response=truncate(entry.response);truncated.add(`${area}: ${entry.case}`);}
+  if(JSON.stringify(entry.response??null).length>LIMIT){entry.response=truncate(entry.response);entry.note=`Response over ${LIMIT} characters: every string longer than ${KEEP} characters is cut to its first ${KEEP}, followed by …(<original length>).`;truncated.add(`${area}: ${entry.case}`);}
   (records.get(area)??records.set(area,[]).get(area)!).push(entry);
  };
  /** One HTTP request as `who` (null = signed out). The body is parsed JSON, or {contentType, length} for other content. */
