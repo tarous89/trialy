@@ -235,8 +235,8 @@ async function apply(context: Context, input: Json, preview: { id: string }): Pr
       ...plan.deletions.map((d): Change => ({ kind: 'archive_record', table: plan.tableId!, id: d.recordId, expectedVersion: d.expectedVersion })),
     ]
     const versions = new Map<string, number>()
-    // More changes than one save holds are saved in order, each part completely or not at
-    // all; a part that was saved before answers from its request key.
+    // Changes are submitted in groups of 50. The approval transaction commits
+    // every group together with the receipt, or rolls all of them back.
     for (let at = 0; at < changes.length; at += SAVE_SIZE) {
       const saved = await save(context.db, context.session, context.workspaceId, changes.slice(at, at + SAVE_SIZE), { requestKey: `preview:${preview.id}:${at / SAVE_SIZE}` })
       for (const row of saved.rows) versions.set(row.id, row.version)

@@ -91,12 +91,9 @@ async function load(context: Context, previewId: unknown, claim: boolean): Promi
   if (typeof previewId !== 'string' || !UUID.test(previewId)) invalid('previewId: Invalid UUID')
   return runInWorkspace(context.db, context.session, context.workspaceId, { write: claim }, () => ({
     args: { preview: previewId },
-    // Claiming marks the preview used in the flight that reads it, so two confirmations
-    // at once apply the change once.
-    statements: [claim
-      ? `with claimed as (update platform.previews p set consumed_at = now() where ${MINE} and p.consumed_at is null and p.discarded_at is null and p.expires_at > now() returning p.id)
-         select ${ROW}::jsonb || jsonb_build_object('claimed', exists (select 1 from claimed), 'consumed', p.consumed_at is not null) as r from platform.previews p where ${MINE}`
-      : `select ${ROW} as r from platform.previews p where ${MINE}`],
+    // A concurrent click waits for the receipt. A disconnect rolls back the
+    // change and releases the row lock without a separate recovery job.
+    statements: [`select ${ROW} as r from platform.previews p where ${MINE}${claim ? ' for update' : ''}`],
     read: results => results[0] as Stored | undefined,
   }))
 }
@@ -116,36 +113,31 @@ function mayApprove(context: Context, kind: PreviewKind): void {
 export async function confirmPreview(family: Family, context: Context, input: { previewId?: unknown; digest?: unknown; confirmed?: unknown }): Promise<Json> {
   if (input.confirmed !== true) invalid('confirmed: Invalid input: expected true')
   if (typeof input.digest !== 'string' || !HEX64.test(input.digest)) invalid('digest: expected 64 hexadecimal characters')
-  const stored = await load(context, input.previewId, true) as (Stored & { claimed?: boolean }) | undefined
-  // An unknown preview, someone else's or a discarded one: all read as expired (recorded).
-  if (!stored) return gone(family)
-  const kind = kinds.get(stored.kind)
-  if (!kind || kind.family !== family) return gone(family)
-  const release = () => context.db.request({ workspace: context.workspaceId, user: context.caller.userId, principal: context.caller.principal, preview: stored.id },
-    [`with u as (update platform.previews p set consumed_at = null where ${MINE} returning 1) select to_json(count(*)) as r from u`])
-  if (!stored.claimed) {
-    // confirmed before: the same answer again, so a repeated click is harmless
-    if (stored.consumed && stored.result && stored.digest === input.digest) return stored.result
-    return gone(family)
-  }
-  try {
-    mayApprove(context, kind)
-    const now = digestOf(stored.operation, { access: Number(stored.access), schema: Number(stored.schema) }, context)
+  return context.db.approval(context.workspaceId, async db => {
+    const scoped = { ...context, db, platform: { ...context.platform, db } }
+    const stored = await load(scoped, input.previewId, true)
+    if (!stored || stored.discarded) return gone(family)
+    const kind = kinds.get(stored.kind)
+    if (!kind || kind.family !== family) return gone(family)
+    mayApprove(scoped, kind)
+    if (stored.consumed) {
+      if (stored.result && stored.digest === input.digest) return stored.result
+      return gone(family)
+    }
+    if (stored.expired) return gone(family)
+    const now = digestOf(stored.operation, { access: Number(stored.access), schema: Number(stored.schema) }, scoped)
     if (now !== stored.digest || input.digest !== stored.digest) {
       fail(409, family === 'data' ? 'preview_mismatch' : 'preview_changed', family === 'data' ? 'Preview changed; review it again' : 'This changed since it was reviewed. Review it again.')
     }
-    const applied = await kind.apply(context, stored.operation, { id: stored.id, appId: stored.appId })
+    const applied = await kind.apply(scoped, stored.operation, { id: stored.id, appId: stored.appId })
     const result: Json = family === 'data'
       ? { status: 'saved', previewId: stored.id, ...applied, savedAt: new Date().toISOString() }
       : { workspaceId: context.workspaceId, workspaceFoundation: true, status: 'saved', ...applied }
-    await context.db.request({ workspace: context.workspaceId, user: context.caller.userId, principal: context.caller.principal, preview: stored.id, result, write: true },
-      [`with u as (update platform.previews p set result = platform.args()->'result' where ${MINE} returning 1) select to_json(count(*)) as r from u`])
+    await db.finishApproval({ workspace: context.workspaceId, user: context.caller.userId, principal: context.caller.principal, preview: stored.id, result, write: true },
+      `with u as (update platform.previews p set consumed_at = now(), result = platform.args()->'result' where ${MINE}
+        and p.consumed_at is null and p.discarded_at is null returning 1) select platform.require_rows(count(*), 1) from u`)
     return result
-  } catch (error) {
-    // not applied: the preview can be confirmed again (or was refused for good)
-    await release().catch(() => undefined)
-    throw error
-  }
+  })
 }
 
 export async function discardPreview(family: Family, context: Context, input: { previewId?: unknown }): Promise<Json> {

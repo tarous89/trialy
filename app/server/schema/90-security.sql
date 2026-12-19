@@ -5,9 +5,6 @@
 -- a member of. A table added later is covered by applying this file again.
 -- ---------------------------------------------------------------------------------------
 
-create or replace function platform.visible_workspaces() returns uuid[] language sql stable as
-$$ select nullif(current_setting('platform.workspaces', true), '')::uuid[] $$;
-
 do $$
 declare t record;
 begin

@@ -8,6 +8,10 @@
 
 create schema if not exists platform;
 
+-- Shared by Home and row security. Define it before compiling any screen functions.
+create or replace function platform.visible_workspaces() returns uuid[] language sql stable as
+$$ select nullif(current_setting('platform.workspaces', true), '')::uuid[] $$;
+
 -- The digest of the version of this file that was applied last (see applySchema).
 create table if not exists platform.schema_applied(one boolean primary key default true check (one), digest text not null, at timestamptz not null default now());
 

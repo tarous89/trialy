@@ -101,7 +101,7 @@ export async function loadSnapshot(db: Database, workspaceId: string, session: S
   const { results } = await db.request({ workspace: workspaceId, user: session.userId, principal: session.principal }, [SNAPSHOT_SQL])
   const snapshot = compute(workspaceId, session, results[0] as Loaded)
   // A refusal is kept only briefly: a person just added must not wait for the cache.
-  if (snapshot) cache.set(key, snapshot, 400 + JSON.stringify(results[0]).length * 2)
+  if (snapshot && !db.inApproval) cache.set(key, snapshot, 400 + JSON.stringify(results[0]).length * 2)
   return snapshot
 }
 

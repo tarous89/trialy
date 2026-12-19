@@ -64,6 +64,7 @@ export async function loadCatalog(db: Database, workspaceId: string, session: { 
   const { results } = await db.request({ workspace: workspaceId, user: session.userId, principal: session.principal }, [CATALOG_SQL])
   const text = JSON.stringify(results[0])
   const catalog = build(workspaceId, results[0] as Loaded)
+  if (db.inApproval) return catalog // never publish uncommitted metadata
   cache.set(`${workspaceId}:${catalog.schemaVersion}`, catalog, text.length * 2)
   latest.set(workspaceId, catalog.schemaVersion)
   return catalog

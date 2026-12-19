@@ -28,7 +28,7 @@ export async function schemaChange<T>(db: Database, workspaceId: string, actor: 
       })
     } catch (error) {
       if (error !== BUSY) throw error
-      if (Date.now() >= until) fail(503, 'busy', 'The workspace is busy. Try again in a moment.', { retryable: true })
+      if (db.inApproval || Date.now() >= until) fail(503, 'busy', 'The workspace is busy. Try again in a moment.', { retryable: true })
       await pause(50 + Math.random() * 150)
     }
   }
