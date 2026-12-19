@@ -331,3 +331,27 @@ test('schema reviews bind the person and workspace, and removing fields requires
   assert.equal((await call(platform, owner, op, attempt.input, { csrf: 'wrong' })).status, 403)
   assert.equal((await call(platform, owner, op, attempt.input)).status, 200)
 })
+
+test('plugin packages resolve their skills, endpoints and review tools', async () => {
+  const { readFile, readdir } = await import('node:fs/promises')
+  const { tools } = await import('../../mcp/' + 'tools.mjs')
+  const visible = tools('ui://trialagents-platform/example.html').filter((t: any) => t.name !== privateTool)
+  const names = new Set(visible.map((t: any) => t.name))
+  assert.equal(names.size, 19)
+  for (const name of ['claude', 'chatgpt']) {
+    const dir = 'plugins/' + name + '/'
+    const json = async (f: string) => JSON.parse(await readFile(dir + f, 'utf8'))
+    const manifest = await json(name === 'claude' ? '.claude-plugin/plugin.json' : 'plugin.json')
+    const cfg = await json(name === 'claude' ? '.mcp.json' : 'mcp.json')
+    const spec = manifest.extensions?.['com.openai']
+    const skill = await readFile(dir + (spec?.onboardingSkill ?? 'skills/trialagents/SKILL.md'), 'utf8')
+    assert.deepEqual(await readdir(dir + 'skills'), ['trialagents'])
+    assert.equal(cfg.mcpServers[manifest.name].url, 'https://mcp.trialagents.com/platform/' + name)
+    assert.doesNotMatch(JSON.stringify([manifest, cfg, skill, visible]), /upgrade|checkout|priceCents|\bUSD\b/i)
+    if (name === 'chatgpt') {
+      assert.equal(spec.onboardingSkill, './skills/trialagents/SKILL.md')
+      for (const scenario of spec.review.test_cases.positive)
+        for (const tool of scenario.tools_triggered.split(', ')) assert.ok(names.has(tool), tool)
+    }
+  }
+})
