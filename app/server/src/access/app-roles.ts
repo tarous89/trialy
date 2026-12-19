@@ -80,6 +80,8 @@ export async function roleGuards<T>(run: () => Promise<T>): Promise<T> {
     if (code === 'organization_owner') fail(400, 'organization_owner', 'Organization owners already own every app')
     if (code === 'app_owner_required') fail(403, 'app_owner_required', 'Only an app owner can lower or remove access')
     if (code === 'role_above_own') fail(403, 'role_above_own', 'You can grant your own role or a lower one')
+    if (code === 'already_has_access') fail(409, 'already_has_access', 'You already have this access')
+    if (code === 'request_limit') fail(429, 'request_limit', 'You asked several times today. Please try again tomorrow.')
     if (code === 'request_unavailable') notFound('This request is not available')
     if (code === 'decline_owner_required') fail(403, 'app_owner_required', 'Only an owner of this app can decline a request')
     throw error

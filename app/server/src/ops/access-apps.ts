@@ -107,9 +107,8 @@ define({
       personOnly(context, 'Sign in to TrialAgents yourself to ask for access')
       if (input.role !== 'viewer' && input.role !== 'editor') invalid('role: Invalid option: expected one of "viewer"|"editor"')
       if (input.note !== undefined && input.note !== null && (typeof input.note !== 'string' || input.note.length > 500)) invalid('note: Too big: expected string to have <=500 characters')
-      return roleGuards(() => inWorkspace(context, true, open => {
+      return roleGuards(() => inWorkspace(context, true, () => {
         const appId = uuid(input.appId, appUnavailable)
-        if (rank(roleOn(open, appId)) >= rank(input.role)) fail(409, 'already_has_access', 'You already have this access')
         return {
           args: { ask: { app: appId, role: input.role, note: typeof input.note === 'string' ? input.note.trim() : '' } }, statements: [ASK_SQL],
           read: results => {
@@ -120,7 +119,7 @@ define({
             return { ...ownShape(made!.request), emailed: false }
           },
         }
-      })).catch(error => { if ((error as Error).message === 'request_limit') fail(429, 'request_limit', 'You asked several times today. Please try again tomorrow.'); throw error })
+      }))
     },
   },
 

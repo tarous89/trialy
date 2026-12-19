@@ -39,12 +39,14 @@ export const LIST_SQL = `select json_build_object(
 export const ONE_SQL = `select ${REQUEST} as r from platform.app_access_requests x
   where x.workspace_id = ${W} and x.app_id = ${APP} and x.id = (platform.args()->>'request')::uuid`
 
-// Asking: platform.args()->'ask' = {app, role, note}. While a request is open, asking
+// Asking: platform.args()->'ask' = {app, role, note}. Whether the person already holds the
+// role is decided here, not from the cached snapshot. While a request is open, asking
 // again returns it, with the role raised when more is asked; at most three new requests
 // per app in 24 hours.
 export const ASK_SQL = `with a as (select platform.args()->'ask' as g),
 pending as (select x.* from platform.app_access_requests x, a where x.app_id = (a.g->>'app')::uuid and x.user_id = ${ME} and x.status = 'pending' for update of x),
 guard as (select platform.require(exists (select 1 from platform.apps ap, a where ap.workspace_id = ${W} and ap.id = (a.g->>'app')::uuid and ap.archived_at is null), 'not_found')
+    and platform.require((select ${RANK(HOLDS(ME, "(a.g->>'app')::uuid"))} < ${RANK("a.g->>'role'")} from a), 'already_has_access')
     and platform.require(exists (select 1 from pending) or (select count(*) from platform.app_access_requests x, a
     where x.app_id = (a.g->>'app')::uuid and x.user_id = ${ME} and x.created_at > now() - interval '24 hours') < 3, 'request_limit') as ok),
 raised as (update platform.app_access_requests x set requested_role = a.g->>'role', note = coalesce(nullif(a.g->>'note', ''), x.note)

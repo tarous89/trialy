@@ -28,7 +28,7 @@ export async function accessScenario(db: Database) {
   const salaries = await table(w, owner.userId, 'salaries', 'Salaries', [text('employee', 'Employee'), { key: 'salary', label: 'Salary', kind: 'money' }])
   const vendors = await table(w2, outsider.userId, 'vendors', 'Vendors', [text('name', 'Name'), { key: 'rating', label: 'Rating', kind: 'number' }])
 
-  const id = () => crypto.randomUUID()
+  const id = (): string => crypto.randomUUID()
   const projects = { oncology: id(), operations: id() }
   const apps = { tracker: id(), calculator: id(), directory: id(), retired: id() }
   await asWorkspace(db, w, async tx => {

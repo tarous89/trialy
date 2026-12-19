@@ -75,7 +75,7 @@ function parse(kind: string, idKey: string, operation: Json): Json {
   return { kind, [idKey]: id, expectedVersion: operation.expectedVersion, allowedUsers: users === null ? null : [...new Set(users as string[])], ai: operation.ai }
 }
 
-const audience = (target: Target, idKey: string, operation: Json): Json => ({ id: operation[idKey], expected: operation.expectedVersion, users: operation.allowedUsers })
+const audience = (idKey: string, operation: Json): Json => ({ id: operation[idKey], expected: operation.expectedVersion, users: operation.allowedUsers })
 
 const kind = (name: string, target: Target, idKey: string) => ({
   panel: false,      // access is changed on the website (13.2)
@@ -83,14 +83,14 @@ const kind = (name: string, target: Target, idKey: string) => ({
     const prepared = parse(name, idKey, operation)
     await guarded(target, () => runInWorkspace(context.db, context.session, context.workspaceId, {}, open => {
       allowed(open, target, prepared[idKey] as string)
-      return { args: { audience: audience(target, idKey, prepared) }, statements: [CHECK_SQL(target)], read: () => null }
+      return { args: { audience: audience(idKey, prepared) }, statements: [CHECK_SQL(target)], read: () => null }
     }))
     return { operation: prepared, ...(target === 'app' ? { appId: prepared[idKey] as string } : {}) }
   },
   apply: (context: Context, operation: Json, preview: { id: string }) => guarded(target, () => runInWorkspace(context.db, context.session, context.workspaceId, { write: true }, open => {
     allowed(open, target, operation[idKey] as string)
     return {
-      args: { audience: audience(target, idKey, operation), how: { kind: 'approval', preview: preview.id, channel: context.caller.channel } },
+      args: { audience: audience(idKey, operation), how: { kind: 'approval', preview: preview.id, channel: context.caller.channel } },
       statements: [APPLY_SQL(target)],
       read: results => { const { id, version } = results[0] as { id: string; version: number }; return { id, version } },
     }
