@@ -30,6 +30,11 @@ export function definePreviews(family: Family, defined: Record<string, Omit<Prev
   }
 }
 export const previewKinds = (): string[] => [...kinds.keys()].sort()
+// What the lists of waiting reviews need to know of a kind: its family and whether the panel may approve it.
+export const previewKindInfo = (name: string): { family: Family; panel: boolean } | undefined => {
+  const kind = kinds.get(name)
+  return kind && { family: kind.family, panel: kind.panel !== false }
+}
 
 const WEEK_MINUTES = 7 * 24 * 60
 const HEX64 = /^[0-9a-f]{64}$/
