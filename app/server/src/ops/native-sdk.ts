@@ -1,5 +1,8 @@
 // The frame never chooses a router operation, app id, principal or table id.
 // Only the trusted host adds the identity of the version it opened.
+import {appExchangeRead,appExchangeReads,appExchangeWrites} from '../exchange/external-exchange.js'
+import {member} from '../exchange/core.js'
+import {preparePreview} from '../previews/core.js'
 import {sendEmail} from '../services/mail.js'
 import {callConnector} from '../services/dispatch.js'
 import {listConnections} from '../services/connectors.js'
@@ -30,6 +33,18 @@ define({
     const [arg, options] = args
     const base = [c.db,session,c.workspaceId] as const
     const context={...c,session}
+    if(typeof method==='string'&&method.startsWith('exchange.')){
+      if((appExchangeReads as readonly string[]).includes(method)){
+        return member(context,method==='exchange.prepareEmail',(d,a,w)=>appExchangeRead(d,a,w,app,method,object(arg??{})))
+      }
+      const kind=appExchangeWrites[method]
+      if(!kind)return fail(400,'capability_unavailable','Unknown exchange operation')
+      if(!input.activated)return forbidden('Use an app control to request this change')
+      const body=object(arg)
+      if(body.records)return invalid('Review record changes separately')
+      const op=kind==='create_exchange_group'?{kind,config:{...body,appId:app}}:{...body,kind}
+      return {exchangePreview:await preparePreview('workspace',context,op)}
+    }
     switch (method) {
       case 'email.send':return sendEmail(context,object(arg),input.activated===true)
       case 'connectors.list':return listConnections(context)
@@ -94,7 +109,7 @@ define({
           return {args:{},statements:[`select to_json(current_version_id=(platform.args()->>'nativeVersion')::uuid) as r from platform.apps where workspace_id=${W} and id=${A}`],
             read:([live]) => {
               const writable = !!live && !access.archived && appRole !== 'viewer'
-              if (method === 'me') return {userId:c.caller.userId,name:[c.caller.firstName,c.caller.lastName].join(' ').trim(),appRole,writable,principal:c.caller.principal}
+              if (method === 'me') return {userId:c.caller.userId,name:[c.caller.firstName,c.caller.lastName].join(' ').trim(),appRole,writable,principal:session.principal}
               return {roles:[...catalog.apps.get(app)!.bindings.values()].map(b => {
                 if (!access.tables.has(b.tableId) || catalog.tables.get(b.tableId)?.archived) return {role:b.role,connected:false,fields:[]}
                 const view = resolveTable(catalog,access,table(b.role))

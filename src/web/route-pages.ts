@@ -6,3 +6,4 @@ export {PublicApp,JoinApp} from './PublicApp.js';
 export {PublicExchange} from './PublicExchange.js';
 export {RecipientExchange} from './RecipientExchange.js';
 export {JoinWorkspace} from './Invitations.js';
+export {Shared,SharedApp,ReportAbuse} from '../../app/web/Shared.js';

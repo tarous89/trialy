@@ -35,6 +35,7 @@ async function run() {
   await applySchema(db)
   const { maintain, measure } = await load('services/maintenance')
   const { deliverOne, applyEvents } = await load('services/mail')
+  const { runExchangeJobs } = await load('exchange/worker')
   const { backgroundCall } = await load('services/dispatch')
   const { reconcileAll } = await load('account/billing')
   const tasks = new Set()
@@ -56,6 +57,7 @@ async function run() {
       })
     }
     await applyEvents(db)
+    await runExchangeJobs(db, () => console.error('[platform] exchange job interrupted'))
     for (let n = tasks.size; n < 4; n++) {
       const task = backgroundCall(db)
         .catch(() => console.error('[platform] connector job interrupted'))

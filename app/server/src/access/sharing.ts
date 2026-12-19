@@ -17,9 +17,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const ME = "platform.args()->>'user'"
 export const DISCLOSURE = 'The full saved app source and selected bound data will be shared. Edit access permits reviewed changes to the same shared database.'
 
-// Sending the invitation is the email module's work (phase 4, the outbox of section 22).
-// Until it registers itself here, an invitation by email cannot reach anyone and is
-// refused at preparation rather than reported as sent.
+// Delivery override for host fixtures. In production the confirmation statement
+// inserts the invitation and claims email quota in the same transaction.
 export type ShareMailer = (message: { workspaceId: string; shareId: string; to: string; appName: string; link: string; days: number; sentBy: string }) => Promise<void>
 let mailer: ShareMailer | undefined
 export const setShareMailer = (send: ShareMailer | undefined): void => { mailer = send }
@@ -89,6 +88,12 @@ share as (insert into platform.app_shares(workspace_id, app_id, kind, email, tok
   select ${W}, ap.id, case fresh.operation->>'kind' when 'email' then 'guest' else 'link' end, fresh.operation->>'email', a.g->>'tokenHash',
     case fresh.operation->>'mode' when 'edit' then 'editor' else 'viewer' end, now() + make_interval(days => (fresh.operation->>'days')::int)
   from fresh, checks, ap, a where checks.ok returning *),
+mail as (insert into platform.email_outbox(workspace_id,id,user_id,principal,sender,request_key,digest,payload,external_count,not_before)
+  select share.workspace_id,gen_random_uuid(),platform.args()->>'user',platform.args()->>'principal','trialagents','share:'||share.id,share.token_hash,
+   jsonb_build_object('organization',info->>'name','to',jsonb_build_array(share.email),'subject','Invitation to '||ap.name,
+     'text','You have been invited to '||ap.name||'. Sign in with this address to accept. '||(a.g->>'invitation')),
+   (info->>'outside')::int,now() from share,ap,a, lateral (select platform.email_info(jsonb_build_array(share.email)) info) i
+   where share.kind='guest' and a.g->>'invitation' is not null and platform.claim_external_emails((info->>'outside')::int)>=0),
 done as (update platform.previews p set consumed_at = now(), result = jsonb_build_object('id', share.id, 'kind', fresh.operation->>'kind')
     || case when fresh.operation->>'kind' = 'email' then jsonb_build_object('email', share.email, 'status', 'invitation_queued') else jsonb_build_object('url', null) end
   from share, fresh where p.id = fresh.id returning p.result)

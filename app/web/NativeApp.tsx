@@ -6,11 +6,11 @@ import './native.css'
 
 type Call = (name: string, input: Record<string, unknown>) => Promise<any>
 type App = {
-  manifest: {runtime:string;documents?:string;email?:boolean;connectors?:{connectionId:string;operation:string}[]}; name: string; versionId: string; content: string; draft: boolean; initial: boolean
+  manifest: {runtime:string;exchange?:boolean;documents?:string;email?:boolean;connectors?:{connectionId:string;operation:string}[]}; name: string; versionId: string; content: string; draft: boolean; initial: boolean
   author: string; digest: string; appRole: 'owner'|'editor'|'viewer'
   connections: { role: string; table: string; fields: { field: string; mode: string }[] }[]
 }
-type Props = { csrf:string; call: Call; workspaceId: string; appId: string; draft?: string }
+type Props = { shared?:boolean; csrf:string; call: Call; workspaceId: string; appId: string; draft?: string }
 
 function Frame({ app, call, workspaceId, appId,host }: Props & { app: App;host:(method:string,args:any[],active:boolean)=>Promise<any> }) {
   const ref = useRef<HTMLIFrameElement>(null)
@@ -133,6 +133,8 @@ export function NativeApp(props: Props) {
   const [upload,setUpload]=useState<{resolve:(doc?:any)=>void}>()
   const pendingUpload=useRef(false)
   const [outgoing,setOutgoing]=useState<{id:string;description:string;cancel:boolean}[]>([])
+  const [exchange,setExchange]=useState<{preview:any;resolve:(v:any)=>void;reject:(e:Error)=>void}>()
+  const reviewing=useRef(false)
   const [serviceNotice,setServiceNotice]=useState('')
   const host=useCallback(async(method:string,args:any[],activated:boolean)=>{
     if(method==='documents.upload'){
@@ -141,6 +143,11 @@ export function NativeApp(props: Props) {
       return new Promise(resolve=>setUpload({resolve}))
     }
     const value=await call('native_call',{workspaceId,appId,versionId:app?.versionId,method,args,activated})
+    if(method.startsWith('exchange.')&&value?.exchangePreview){
+      if(reviewing.current)throw Error('Finish the open review first')
+      reviewing.current=true
+      return new Promise((resolve,reject)=>setExchange({preview:value.exchangePreview,resolve,reject}))
+    }
     if(method==='email.send'&&!value.replayed){
       const {id,to,subject}=value
       setOutgoing(old=>[...old,{id,description:to.join(', ')+' · '+subject,cancel:true}])
@@ -171,12 +178,19 @@ export function NativeApp(props: Props) {
     finally { setBusy(false) }
   }
   return <main className="native-page">
-    <header><a href={'/?workspaceId=' + encodeURIComponent(workspaceId)}>Home</a>
+    <header>{props.shared?<a href="/shared">Shared with me</a>:<a href={'/?workspaceId=' + encodeURIComponent(workspaceId)}>Home</a>}
       <strong>{app?.name ?? 'App'}</strong>
       {app&&['read','write'].includes(app.manifest.documents??'')&&<button disabled={!!upload} onClick={()=>{pendingUpload.current=true;setUpload({resolve:()=>{}})}}>Documents</button>}
       {app?.draft && <><span>Read-only draft</span>
         {!review && <button disabled={busy} onClick={publish}>Review publication</button>}</>}
     </header>
+    {exchange&&<section className="native-review" role="dialog" aria-label="Review exchange">
+      <h2>Review exchange</h2><p>{exchange.preview.effect}</p>
+      <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'50vh',overflow:'auto'}}>{JSON.stringify(exchange.preview.review,null,2)}</pre>
+      <button disabled={busy} onClick={()=>{exchange.reject(Error('Cancelled'));reviewing.current=false;setExchange(undefined)}}>Cancel</button>
+      <button disabled={busy} onClick={async()=>{setBusy(true);try{
+        exchange.resolve(await call('confirm_workspace_change',{workspaceId,confirmed:true,previewId:exchange.preview.id,digest:exchange.preview.digest}))
+      }catch(e:any){exchange.reject(e)}finally{setBusy(false);reviewing.current=false;setExchange(undefined)}}}>Confirm</button></section>}
     {serviceNotice&&<section role="status">{serviceNotice}</section>}
     {outgoing.map(item=><section key={item.id} role="status">Sending email to {item.description} <button onClick={()=>cancel(item.id)}>Cancel</button></section>)}
     {app&&upload&&<Documents workspaceId={workspaceId} appId={appId} versionId={app.versionId} sdk={sdk} csrf={props.csrf}
@@ -193,7 +207,7 @@ export function NativeApp(props: Props) {
       <p>Created by {app.author}. This app runs custom code. Only publish code you trust. Browser isolation has known limits.</p>
       <p>{app.initial ? 'Team access: ' + teamRole : 'This replaces the live version and keeps existing access.'}</p>
       <h2>Connected data</h2>
-      <p>Documents · {app.manifest.documents??'none'} · Email · {app.manifest.email?'enabled':'off'}</p>
+      <p>Documents · {app.manifest.documents??'none'} · Exchange · {app.manifest.exchange?'enabled':'off'} · Email · {app.manifest.email?'enabled':'off'}</p>
       {app.manifest.connectors?.map(v=><p key={v.connectionId+v.operation}>{v.connectionId} · {v.operation}</p>)}
       {!app.connections.length && <p>No connected tables.</p>}
       {app.connections.map(b => <p key={b.role}><strong>{b.table} ({b.role})</strong><br/>{b.fields.map(f => f.field + ' (' + f.mode + ')').join(', ')}</p>)}

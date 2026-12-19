@@ -37,7 +37,7 @@ async function send<T>(context: Context, options: Options, work: Work<T>): Promi
   const { rev, results } = await context.db.request({
     workspace: context.workspaceId, user: session.userId, principal: session.principal, app: session.appId ?? null,
     request: session.requestId ?? crypto.randomUUID(), accessVersion: access.accessVersion, schemaVersion: catalog.schemaVersion,
-    write: options.write ?? false, budgetMs: options.budgetMs, requestKey: options.requestKey, ...work.args,
+    write: options.write ?? false, budgetMs: options.budgetMs, requestKey: options.requestKey, ...work.args, ...(session.linkId?{link:session.linkId}:{}), ...(session.shareId?{share:session.shareId}:{}),
     ...(native && { nativeVersion: native, nativeOwner: role === 'owner' }),
   }, native ? ['select platform.check_native() as r', ...work.statements] : work.statements)
   if (native) results.shift()

@@ -21,7 +21,15 @@ async function version(db: Database, workspaceId: string): Promise<number> {
 // workspace_id that is in neither list fails the test: whoever adds a table must decide.
 // Native policy and version pointers are checked in the SDK transaction, never cached in the snapshot.
 // These services resolve their permissions per operation, outside the cached table/app snapshot.
-const NOT_ACCESS = ['connectors','connector_reviews','connector_calls','email_outbox','blobs','blob_parts',
+const NOT_ACCESS = [
+  'exchange_groups', 'exchanges', 'exchange_verifications', 'exchange_drafts',
+  'exchange_submissions', 'exchange_files', 'exchange_file_acceptances', 'exchange_acceptances',
+  'exchange_messages', 'exchange_message_reads', 'exchange_events', 'exchange_email_batches',
+  'exchange_emails', 'exchange_email_defaults', 'exchange_sender_preferences', 'exchange_notifications',
+  'exchange_visits', 'exchange_views', 'exchange_questions', 'exchange_answers',
+  'exchange_tracked_tables', 'exchange_tracked_records', 'exchange_tracking_state', 'exchange_ask_responses',
+  'exchange_unsubscribes', 'external_rejections',
+  'external_links', 'collection_submissions', 'exchange_abuse', 'exchange_tokens', 'connectors','connector_reviews','connector_calls','email_outbox','blobs','blob_parts',
   'documents','document_versions','document_text','document_places','document_confirmations','service_metrics','native_policy', 'app_blobs', 'app_versions', 'app_state', 'columns', 'request_keys', 'previews', 'approval_tokens', 'app_access_requests', 'views']
 
 test('a change to any table the snapshot reads from raises the access version', async () => {

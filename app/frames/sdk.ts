@@ -23,11 +23,11 @@ export const sdk = `<script>
   })
   const call = (method, ...args) => new Promise((resolve,reject) => {
     const id = ++sequence
-    const timer = setTimeout(() => { waiting.delete(id); reject(new Error('The app request timed out.')) }, method==='connectors.call'?130000:method==='documents.upload'?600000:30000)
+    const timer = setTimeout(() => { waiting.delete(id); reject(new Error('The app request timed out.')) }, method==='connectors.call'?130000:method==='documents.upload'||method.startsWith('exchange.')?600000:30000)
     waiting.set(id, {resolve,reject,timer})
     send({type:'call', id, method, args})
   })
-  // Exchange arrives in Phase 5.
+  // The host checks both the manifest and the app that owns the group.
   const unavailable = () => Promise.reject(Object.assign(new Error('This capability is unavailable'), {code:'capability_unavailable'}))
   window.trialagents = Object.freeze({
     documents: {
@@ -39,7 +39,7 @@ export const sdk = `<script>
     },
     connectors: { list:()=>call('connectors.list'),call:(id,op,params={},options={})=>call('connectors.call',id,op,params,options) },
     email: { send:message=>call('email.send',{...message,requestKey:message.requestKey||crypto.randomUUID()}) },
-    exchange: new Proxy({}, {get: (_, key) => key === 'then' ? undefined : unavailable}),
+    exchange: new Proxy({}, {get: (_, key) => typeof key!=='string'||key==='then'?undefined:(input={})=>call('exchange.'+key,input)}),
     me: async () => ({...await call('me'), viewport:{width:innerWidth,height:innerHeight}}),
     schema: () => call('schema'),
     notice: (kind, message) => call('notice',kind,message),

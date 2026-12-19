@@ -33,7 +33,7 @@ export const EDITS = [
     anchor: '  // TrialAgents CTIS: only "/" is the app',
     before: `  // TrialAgents Platform: "/" and the page routes of its single-page app; other paths are the shared site's (that is
   // how /auth works there) or the Platform's own API under /api/platform.
-  if(hostname==="platform.trialagents.com" && (pathname==="/"||/^\\/(apps\\/[\\w./-]{1,200}|shared-app|join-app|join|shared|collect|exchange)\\/?$/.test(pathname))){
+  if(hostname==="platform.trialagents.com" && (pathname==="/"||/^\\/(apps\\/[\\w./-]{1,200}|shared-app|join-app|join|shared|collect|exchange|report-abuse)\\/?$/.test(pathname))){
     const url=request.nextUrl.clone();url.pathname="/platform-app";return NextResponse.rewrite(url);
   }
 
@@ -45,7 +45,7 @@ export const EDITS = [
     anchor: '    const destination = oauthReturnPath(',
     before: `    // TrialAgents Platform returns to "/" with its own parameters or to one of its page routes.
     const platformBack = new URLSearchParams(window.location.search).get("return") ?? "/";
-    const platformReturn = window.location.hostname==="platform.trialagents.com" ? (/^\\/(?:apps\\/[\\w./-]{1,200}|shared-app|join-app|join|shared|collect|exchange)?(?:\\?[\\w=&%.-]*)?$/.test(platformBack) ? platformBack : "/") : null;
+    const platformReturn = window.location.hostname==="platform.trialagents.com" ? (/^\\/(?:apps\\/[\\w./-]{1,200}|shared-app|join-app|join|shared|collect|exchange|report-abuse)?(?:\\?[\\w=&%.-]*)?$/.test(platformBack) ? platformBack : "/") : null;
 `,
   },
   {

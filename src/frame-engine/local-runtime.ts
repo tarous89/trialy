@@ -92,7 +92,16 @@ export function createLocalApp({app,version,store,input}:{app:EngineApp;version:
      const hit=store.get(name,value);if(hit)return JSON.stringify(hit.result);
      misses.push({name,input:value});return JSON.stringify({pending:true,connections:[]});
     }
-    if(input.platformRuntime&&/^(exchange|actions|functions)\./.test(name))return JSON.stringify({unavailable:true,error:'capability_unavailable',rows:[],documents:[],results:[]});
+    if(input.platformRuntime&&name.startsWith('exchange.')){
+     if(/^exchange\.(list\w*|status|defaultEmail|notifications|previewContent|series|prepareEmail)$/.test(name)){
+      const hit=store.get(name,value);if(hit)return JSON.stringify(hit.result??{error:hit.error});
+      const key=readKey(name,value);if(!seen.has(key)){seen.add(key);misses.push({name,input:value});}
+      return JSON.stringify({pending:true,groups:[],messages:[],submissions:[],emails:[],questions:[],responses:[],notifications:[],nextOffset:null});
+     }
+     if(!['click','submit'].includes(event?.kind))return JSON.stringify({error:'user_action_required'});
+     saves.push({kind:'service',name,input:value});return JSON.stringify({status:'pending'});
+    }
+    if(input.platformRuntime&&/^(actions|functions)\./.test(name))return JSON.stringify({unavailable:true,error:'capability_unavailable',rows:[],documents:[],results:[]});
     if(SEEDED_READS.has(name)){
      const hit=store.get(name,value);
      if(hit){if('error' in hit)throw new Error(hit.error);return JSON.stringify(hit.result??null);}

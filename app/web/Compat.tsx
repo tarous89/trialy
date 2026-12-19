@@ -38,6 +38,7 @@ export function bridge(pkg:Json,sdk:SDK){
     return results
   }
   async function read(name:string,input:Json){
+    if(name.startsWith('exchange.'))return sdk(name,input??{})
     if(['documents.list','documents.text','documents.quote','documents.search','connectors.list'].includes(name))return sdk(name,input??{})
     switch(name){
       case 'records.readMany':return {results:await pages(input.reads)}
@@ -126,6 +127,7 @@ export function Compat({app,sdk,host}:{app:Json;sdk:SDK;host:(method:string,args
               const i=service.input
               if(service.name==='email.send')await host(service.name,[{...i,requestKey:i.requestKey??crypto.randomUUID()}],true)
               else if(service.name==='connectors.call')await host(service.name,[i.connectionId,i.operation,i.parameters,i],true)
+              else if(service.name.startsWith('exchange.'))await host(service.name,[i],true)
               else throw Error('Unsupported request')
             }else await data.save(m.changes)
           }

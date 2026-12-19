@@ -1,10 +1,11 @@
+import {externalFetch} from '../../app/web/external.js';
 import {MultiValueInput} from '../shared/MultiValueInput.js';
 import {activeQuestions} from '../shared/questions.js';
 import React,{useEffect,useState} from 'react';
 export function PublicExchange(){
  const [files,setFiles]=useState<{filename:string;mime:string;base64:string;size:number}[]>([]);
  const [token]=useState(()=>location.hash.slice(1)),[form,setForm]=useState<any>(null),[data,setData]=useState<Record<string,any>>({}),[preview,setPreview]=useState(false),[error,setError]=useState(''),[receipt,setReceipt]=useState(''),[busy,setBusy]=useState(false),[nonce]=useState(()=>crypto.randomUUID());
- async function call(method='GET',body?:unknown,page=0){const r=await fetch('/external-data?page='+page,{method,headers:{'Content-Type':'application/json','X-Trialy-Link':token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.message??'This action could not complete');return d;}
+ async function call(method='GET',body?:unknown,page=0){const r=await externalFetch('/external-data?page='+page,{method,headers:{'Content-Type':'application/json','X-Trialy-Link':token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.message??'This action could not complete');return d;}
  useEffect(()=>{void call().then(setForm).catch(e=>setError(e.message));},[]);
  const questions=form?.questions?.length?form.questions:(form?.fields??[]).map((f:any)=>({field:f.key,required:f.required,help:''}));const active=activeQuestions(questions,data);const shown=questions.filter((q:any)=>active.has(q.field)).map((q:any)=>({...form.fields.find((f:any)=>f.key===q.field),required:q.required||form.fields.find((f:any)=>f.key===q.field)?.required,help:q.help}));
  function change(key:string,value:any){const next={...data,[key]:value},visible=activeQuestions(questions,next);setData(Object.fromEntries(Object.entries(next).filter(([k])=>visible.has(k))));}

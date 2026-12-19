@@ -265,11 +265,22 @@ begin
   perform set_config('platform.deadline',
     (clock_timestamp() + make_interval(secs => coalesce((a->>'budgetMs')::numeric, 15000) / 1000.0))::text, true);
   perform set_config('platform.workspaces', '{' || w.id::text || '}', true);
+  if a->>'principal' in ('guest','link') and (w.archived_at is not null or not exists(
+    select 1 from platform.app_shares s join platform.apps ap on ap.id=s.app_id
+    where s.id=(a->>'share')::uuid and s.workspace_id=w.id and s.app_id=(a->>'app')::uuid
+      and s.kind=a->>'principal' and s.revoked_at is null and ap.archived_at is null and ap.deleted_at is null
+      and (s.expires_at is null or s.expires_at>now())
+      and (s.kind='link' or s.accepted_by=a->>'user')
+      and (not coalesce((a->>'write')::boolean,false) or (s.kind='guest' and s.mode='editor'))
+  )) then raise exception 'share unavailable' using errcode='PV013'; end if;
   perform set_config('platform.workspace', w.id::text, true);
   perform set_config('platform.org_role', coalesce(org_role, ''), true);
   perform set_config('platform.user', coalesce(a->>'user', ''), true);
   perform set_config('platform.principal', coalesce(a->>'principal', ''), true);
   perform set_config('platform.app', coalesce(a->>'app', ''), true);
+  perform set_config('platform.group', coalesce(a->>'group', ''), true);
+  perform set_config('platform.exchange', coalesce(a->>'exchange', ''), true);
+  perform set_config('platform.link', coalesce(a->>'link', ''), true);
   perform set_config('platform.request', coalesce(a->>'request', ''), true);
   execute format('select coalesce(sum(rev), 0) from %I._rev', w.schema_name) into rev;
   perform set_config('role', w.db_role, true);

@@ -184,7 +184,7 @@ define({
     run: (context, input) => {
       const { workspaceId: _workspace, ...rest } = input
       const config = parseShare(rest)
-      if (config.kind === 'email' && !shareMailer()) fail(503, 'capability_unavailable', 'Invitations by email are not available yet. Share a public link instead.')
+
       const id = crypto.randomUUID()
       return shareGuards(() => inWorkspace(context, true, open => {
         const mine = roleOn(open, config.appId) ?? notFound('Component not found')
@@ -223,7 +223,7 @@ define({
       const { token, hash } = newToken()
       const how = { kind: 'approval', preview: reviewId, channel, ...(context.approval ? { token: context.approval.tokenId } : {}) }
       const done = await shareGuards(() => inWorkspace(context, true, () => ({
-        args: { confirm: { review: reviewId, digest: String(input.digest ?? ''), tokenHash: hash }, how }, statements: [CONFIRM_SQL],
+        args: { confirm: { review: reviewId, digest: String(input.digest ?? ''), tokenHash: hash, invitation: shareMailer() ? null : `${context.platform.origin}/join-app#${token}` }, how }, statements: [CONFIRM_SQL],
         read: results => (results[0] ?? fail(409, 'share_review', 'Sharing review unavailable')) as { result: Json; created: boolean; appName: string; days: number },
       })))
       // Already confirmed: the stored answer, which never holds the link.

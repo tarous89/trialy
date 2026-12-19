@@ -208,3 +208,9 @@ A separate run passed a 25 MiB text file with content throughout all 25 parts to
 A concurrent reader holding the shared workspace lock reproduced a 503 during app installation. The added regression test waits for rollback, releases the reader, and checks that the original confirmation succeeds on retry and returns the same receipt on replay. The wait occurs outside the approval transaction. The browser test also checks the actual connector approval link, payload display before dispatch, and cancellation of an app email.
 
 The two widget files measured 1,596,558 and 298,885 bytes locally. Both widget build modes passed the loading-speed suite with the original size limits.
+
+### Phase 5, 19 December 2026
+
+The local PostgreSQL 16 run passed the core and browser suites. Chromium saved and reloaded all 16 catalog apps and uploaded and found documents in the five document-enabled apps. The recipient test used a signed-in account without membership, took its code from the isolated test outbox, cleared session storage, and reopened the room from Shared with me. After revocation the next page load denied access. The six additional catalog design checks passed with contrast warnings.
+
+Separate integration cases exercise direct and reviewed collection, read-only public views, file screening and acceptance by reference, draft storage recovery, assistant sends, an anonymous viewer, an invited editor, and revocation. No real email, external account, or production worker is required for these checks.

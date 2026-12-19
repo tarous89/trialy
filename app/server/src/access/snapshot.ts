@@ -7,8 +7,8 @@ import type { Database } from '../db/database.js'
 export type Level = 'view' | 'edit'
 export type AppRole = 'owner' | 'editor' | 'viewer'
 export type AssistantLevel = 'edit' | 'view' | 'blocked'
-export type Principal = 'person' | 'chatgpt' | 'claude' | 'system'
-export type Session = { userId: string; principal: Principal; appId?: string | null; nativeVersion?: string; requestId?: string }
+export type Principal = 'person' | 'chatgpt' | 'claude' | 'system' | 'guest' | 'link' | 'recipient'
+export type Session = { userId: string; principal: Principal; shareId?:string; linkId?:string; appId?: string | null; nativeVersion?: string; requestId?: string }
 
 export type AccessSnapshot = {
   workspaceId: string
@@ -93,6 +93,29 @@ const cache = new ByteCache<AccessSnapshot | null>(8 * 1024 * 1024, 24 * 60 * 60
 const keyOf = (workspaceId: string, session: Session) => `${workspaceId}:${session.userId}:${session.principal}`
 
 export async function loadSnapshot(db: Database, workspaceId: string, session: Session, fresh = false): Promise<AccessSnapshot | null> {
+  if(session.principal==='recipient'){
+    if(!session.linkId)return null
+    const {results}=await db.request({workspace:workspaceId,user:session.userId,principal:'recipient',link:session.linkId},[
+      `select json_build_object('workspace',platform.request_workspace(),'typeId',l.configuration->'input'->>'typeId',
+       'write',l.kind='form' and l.configuration->>'intake'='direct') as r from platform.external_links l
+       where l.id=(platform.args()->>'link')::uuid and l.revoked_at is null and l.expires_at>now() for share`])
+    const r=results[0] as {workspace:Loaded['workspace'];typeId:string;write:boolean}
+    if(!r||r.workspace.archived)return null
+    return {workspaceId,userId:session.userId,principal:'recipient',accessVersion:Number(r.workspace.accessVersion),
+      orgRole:null,archived:false,assistant:null,apps:new Map(),tables:new Map([[r.typeId,r.write?'edit':'view']])}
+  }
+  if(session.principal==='guest'||session.principal==='link'){
+    const {results}=await db.request({workspace:workspaceId,user:session.userId,principal:session.principal,share:session.shareId,app:session.appId},[
+      `select json_build_object('workspace',platform.request_workspace(),'mode',s.mode,'app',s.app_id,
+       'tables',array(select table_id from platform.app_bindings where app_id=s.app_id)) as r
+       from platform.app_shares s where s.id=(platform.args()->>'share')::uuid`])
+    const r=results[0] as {workspace:Loaded['workspace'];app:string;mode:'editor'|'viewer';tables:string[]}
+    if(!r||r.workspace.archived)return null
+    const role=session.principal==='link'?'viewer':r.mode
+    return {workspaceId,userId:session.userId,principal:session.principal,accessVersion:Number(r.workspace.accessVersion),
+      orgRole:null,archived:false,assistant:null,apps:new Map([[r.app,{role,projectId:null}]]),
+      tables:new Map(r.tables.map(t=>[t,role==='editor'?'edit':'view']))}
+  }
   const key = keyOf(workspaceId, session)
   if (!fresh) {
     const hit = cache.get(key)

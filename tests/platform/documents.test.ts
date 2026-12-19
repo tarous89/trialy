@@ -32,14 +32,15 @@ test('25 MiB upload, extraction, search, place rights and storage preflight', as
   const start = Date.now()
   const file = async (mime: string, parts: number, aiReadable: boolean) => {
     const { uploadId } = await run('begin_document_upload', {
-      name: 'Study file',
+      name: mime==='image/png'?'Study.png':'Study.txt',
       mime,
       size: parts * PART,
       aiReadable,
     })
     const part = Buffer.alloc(PART, 32)
     for (let n = 0; n < parts; n++) {
-      if (n === parts - 1) part.write('Unique evidence bluebird')
+      if(mime==='image/png')Buffer.from('89504e470d0a1a0a','hex').copy(part)
+      else if (n === parts - 1) part.write('Unique evidence bluebird')
       await upload(context, { uploadId, action: 'part', offset: n * PART }, part)
     }
     const result = await run('preview_document_upload', { uploadId })

@@ -55,13 +55,13 @@ function build(workspaceId: string, loaded: Loaded): Catalog {
 // The catalog a request should be compiled against: the newest version this process has
 // seen. A request compiled against an older version than the database's is refused by
 // begin_request (PV001) and the caller reloads with fresh = true.
-export async function loadCatalog(db: Database, workspaceId: string, session: { userId: string; principal: string }, fresh = false): Promise<Catalog> {
+export async function loadCatalog(db: Database, workspaceId: string, session: { userId: string; principal: string; shareId?:string; appId?:string|null }, fresh = false): Promise<Catalog> {
   const known = latest.get(workspaceId)
   if (!fresh && known !== undefined) {
     const hit = cache.get(`${workspaceId}:${known}`)
     if (hit) return hit
   }
-  const { results } = await db.request({ workspace: workspaceId, user: session.userId, principal: session.principal }, [CATALOG_SQL])
+  const { results } = await db.request({ workspace: workspaceId, user: session.userId, principal: session.principal, ...(session.shareId?{share:session.shareId,app:session.appId}:{}) }, [CATALOG_SQL])
   const text = JSON.stringify(results[0])
   const catalog = build(workspaceId, results[0] as Loaded)
   if (db.inApproval) return catalog // never publish uncommitted metadata

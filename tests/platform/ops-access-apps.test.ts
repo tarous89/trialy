@@ -213,9 +213,9 @@ test('access: sharing an app outside the organization', async () => {
   assert.deepEqual(kept.map(rows => rows.length), [1, 1])
   assert.ok(!JSON.stringify(kept).includes(token), 'the token is stored nowhere')
 
-  // By email: refused while no email module is registered, never reported as sent.
+  // Phase 5 has a transactional mail outbox, even without the test transport.
   const noMail = await op(owner, 'prepare_app_sharing', share({ kind: 'email', email: 'external.reviewer@example.invalid', mode: 'edit', days: 7 }))
-  assert.deepEqual([noMail.status, (noMail.body as Body).error], [503, 'capability_unavailable'])
+  assert.equal((noMail.body as Body).status,'review_required')
   setShareMailer(async message => { sent.push(message) })
   try {
     const invite = await op(owner, 'prepare_app_sharing', share({ kind: 'email', email: 'External.Reviewer@example.invalid', mode: 'edit', days: 7 }))

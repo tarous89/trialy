@@ -177,7 +177,7 @@ export async function deliverOne(db: Database, options: Delivery = {}, only?: st
       token = options.key ?? process.env.RESEND_API_KEY
       const from = options.from ?? process.env.AUTH_FROM_EMAIL
       if (!from || !token) throw Error('Missing sender')
-      body.from = organization + ' via TrialAgents <' + address(from.match(/<([^>]+)>/)?.[1] ?? from) + '>'
+      body.from = String(organization).replace(/[<>"\r\n]/g,' ') + (String(m.request_key).startsWith('exchange:')?' <':' via TrialAgents <') + address(from.match(/<([^>]+)>/)?.[1] ?? from) + '>'
     } else {
       const [r] = await workerTx(db, (tx) =>
         tx.unsafe(

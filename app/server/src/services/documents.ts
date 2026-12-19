@@ -1,3 +1,4 @@
+import { requireScreened } from '../exchange/file-screening.js'
 import { randomUUID } from 'node:crypto'
 import { define } from '../router/route.js'
 import type { Context } from '../router/types.js'
@@ -99,6 +100,8 @@ export async function upload(c: Context, i: Json, bytes?: Buffer) {
       return { received: i.offset + bytes.length }
     }
     if (i.action !== 'finish' || b.size !== b.received) return invalid('Upload incomplete')
+    const parts=await tx.unsafe('select bytes from platform.blob_parts where blob_id=$1 order by start_at',[id])
+    requireScreened({filename:String(b.filename),mime:String(b.mime),bytes:Buffer.concat(parts.map(p=>p.bytes as Buffer))},MAX)
     const doc = i.previousVersionId ? await version(s, i.previousVersionId, true) : null
     const documentId = doc?.documentId ?? randomUUID(),
       versionId = randomUUID()

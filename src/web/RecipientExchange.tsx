@@ -1,3 +1,5 @@
+import {platformBuild} from '../../app/web/build.js'
+import {externalFetch} from '../../app/web/external.js';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {MultiValueInput} from '../shared/MultiValueInput.js';
 import {activeQuestions} from '../shared/questions.js';
@@ -18,12 +20,17 @@ export function RecipientExchange(){
  const sessionKey='trialy-exchange-session:'+token.slice(0,8);
  const [session,setSession]=useState<string>(()=>{try{return sessionStorage.getItem(sessionKey)??'';}catch{return '';}});
  const [page,setPage]=useState<any>(null),[error,setError]=useState(''),[tab,setTab]=useState<TabId>('brief'),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const [logo,setLogo]=useState('')
+ useEffect(()=>{if(!platformBuild||!page?.sender?.logo)return;let url='',active=true
+  void externalFetch('/external-exchange/logo',{headers:{'X-Trialy-Exchange':token}}).then(async r=>{if(!r.ok)return;const b=await r.blob();if(active){url=URL.createObjectURL(b);setLogo(url)}}).catch(()=>{})
+  return ()=>{active=false;if(url)URL.revokeObjectURL(url)}
+ },[page?.sender?.logo,token])
  const [verifyEmail,setVerifyEmail]=useState(''),[verificationId,setVerificationId]=useState(''),[code,setCode]=useState('');
  const [ackName,setAckName]=useState(''),[ackEmail,setAckEmail]=useState('');
  const [data,setData]=useState<Record<string,any>>({}),[dirty,setDirty]=useState(false),[confirming,setConfirming]=useState(false),[nonce,setNonce]=useState(()=>crypto.randomUUID());
  const [message,setMessage]=useState('');const tabRefs=useRef<(HTMLButtonElement|null)[]>([]);
  async function call(path='',method='GET',body?:unknown){
-  const r=await fetch('/external-exchange'+path,{method,headers:{'Content-Type':'application/json','X-Trialy-Exchange':token,...(session?{'X-Trialy-Exchange-Session':session}:{})},body:body?JSON.stringify(body):undefined});
+  const r=await externalFetch('/external-exchange'+path,{method,headers:{'Content-Type':'application/json','X-Trialy-Exchange':token,...(session?{'X-Trialy-Exchange-Session':session}:{})},body:body?JSON.stringify(body):undefined});
   const text=await r.text();let d:any={};try{d=text?JSON.parse(text):{};}catch{}
   if(!r.ok)throw Object.assign(Error(d.message??'This action could not complete'),{code:d.code,status:r.status});return d;
  }
@@ -38,12 +45,12 @@ export function RecipientExchange(){
  const questions=page?.form?(page.form.questions?.length?page.form.questions:page.form.fields.map((f:any)=>({field:f.key,required:f.required,help:''}))):[];
  const active=activeQuestions(questions,data),shown=questions.filter((q:any)=>active.has(q.field)).map((q:any)=>{const f=page.form.fields.find((x:any)=>x.key===q.field);return f?{...f,required:q.required||f.required,help:q.help}:null;}).filter(Boolean);
  function change(key:string,value:any){const next={...data,[key]:value},visible=activeQuestions(questions,next);setData(Object.fromEntries(Object.entries(next).filter(([k])=>visible.has(k))));setDirty(true);}
- async function download(versionId:string,filename:string){await act(async()=>{const r=await fetch('/external-exchange/documents/'+versionId,{headers:{'X-Trialy-Exchange':token,...(session?{'X-Trialy-Exchange-Session':session}:{})}});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.message??'Download unavailable');}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});}
+ async function download(versionId:string,filename:string){await act(async()=>{const r=await externalFetch('/external-exchange/documents/'+versionId,{headers:{'X-Trialy-Exchange':token,...(session?{'X-Trialy-Exchange-Session':session}:{})}});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.message??'Download unavailable');}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});}
  async function upload(files:FileList|null,slot?:string){if(!files?.length)return;await act(async()=>{const picked=Array.from(files);if(!slot&&picked.length+(page.draft?.files?.length??0)>page.form.maxFiles)throw Error(`Attach at most ${page.form.maxFiles} files`);for(const f of picked){if(!f.size||f.size>MAX_FILE)throw Error(`${f.name}: each file must be nonempty and at most 25 MB`);await call('/files','POST',{filename:f.name,mime:f.type||'application/octet-stream',base64:await readFile(f),...(slot?{slot}:{})});}await refresh();setNotice(slot?'Document uploaded. The sender will review it.':'File attached to your draft.');});}
  const unread=0;
  if(error&&!page)return <main className="xp"><div className="xp-wrap"><div className="xp-verify" role="alert"><h1 style={{fontSize:22}}>This page is unavailable</h1><p className="xp-muted" style={{marginTop:8}}>{error}</p></div></div></main>;
  if(!page)return <main className="xp"><div className="xp-wrap"><p className="xp-muted" style={{padding:40}} role="status">Loading…</p></div></main>;
- const header=<header className="xp-header"><div className="xp-wrap"><div className="xp-sender">{page.sender?.logo&&<img src={'/external-exchange/logo?'+encodeURIComponent(token.slice(0,8))} alt="" onError={e=>{(e.target as HTMLImageElement).style.display='none';}}/>}<div><div className="xp-sender-name">{page.sender?.company}</div><div className="xp-sender-sub">Sent by {page.sender?.name}</div></div></div>
+ const header=<header className="xp-header"><div className="xp-wrap"><div className="xp-sender">{page.sender?.logo&&(!platformBuild||logo)&&<img src={platformBuild?logo:'/external-exchange/logo?'+encodeURIComponent(token.slice(0,8))} alt="" onError={e=>{(e.target as HTMLImageElement).style.display='none';}}/>}<div><div className="xp-sender-name">{page.sender?.company}</div><div className="xp-sender-sub">Sent by {page.sender?.name}</div></div></div>
   <div className="xp-title"><h1>{page.title}</h1>{page.mode==='room'?<div className="xp-deadline" role="status"><strong>{page.endsAt?'Access until '+fmtDate(page.endsAt):'Access until revoked'}</strong><span>Shared by {page.sender?.company}</span></div>:<div className={'xp-deadline'+(closed?' is-closed':'')} role="status"><strong>{countdown(page.deadline,closed)}</strong><span>{closed?'Closed on ':'Deadline '}{fmtDate(page.deadline)}</span></div>}</div></div></header>;
  const footer=<footer className="xp-footer xp-wrap"><p style={{flex:'1 1 320px'}}>{page.privacyNotice}</p><p><img src="/trialagents-mark-black.png" alt=""/>Powered by TrialAgents</p></footer>;
  if(page.verification?.required&&!page.verification?.verified)return <main className="xp"><a className="xp-skip" href="#verify">Skip to verification</a>{header}<div className="xp-wrap"><section className="xp-verify" id="verify" aria-labelledby="verify-title"><h2 id="verify-title" style={{fontSize:20,fontWeight:650}}>Verify your email address</h2><p className="xp-muted" style={{margin:'8px 0 16px'}}>Enter the address this page was sent to. We email you a one-time code; nothing else is sent.</p>

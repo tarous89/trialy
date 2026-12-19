@@ -61,11 +61,12 @@ function bindings(open: Open, id: string | null, manifest: Json, connections: Js
 async function write(context: Context, input: Json) {
   known(input, ['appId','expectedVersion','projectId','name','manifest','files','connections'])
   const manifest = object(input.manifest)
-  known(manifest,['manifest','runtime','scope','entry','roles','documents','connectors','email'])
+  known(manifest,['manifest','runtime','scope','entry','roles','documents','connectors','email','exchange'])
   if (manifest.manifest !== 2 || manifest.runtime !== 'native') invalid('Use a native v2 manifest')
   if (Buffer.byteLength(JSON.stringify(manifest)) > 65536) invalid('Manifest exceeds 64 KiB')
   oneOf(manifest.scope,'scope',['project','workspace'])
   if(manifest.documents!==undefined)oneOf(manifest.documents,'documents',['none','read','write'])
+  if(manifest.exchange!==undefined&&typeof manifest.exchange!=='boolean')invalid('Invalid exchange permission')
   if(manifest.email!==undefined&&typeof manifest.email!=='boolean')invalid('Invalid email permission')
   if(manifest.connectors!==undefined&&(!Array.isArray(manifest.connectors)||manifest.connectors.length>30||
     manifest.connectors.some((v:Json)=>!v||!uuid(v.connectionId,'connectionId')||typeof v.operation!=='string')))invalid('Invalid connector permission')
