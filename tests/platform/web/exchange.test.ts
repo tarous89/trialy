@@ -2,6 +2,7 @@ import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import path from 'node:path'
+import { readFile } from 'node:fs/promises'
 import { newAccount, newWorkspace, host, asWorkspace, closeHost } from '../host.js'
 import { caller, platformFor, call } from '../router-host.js'
 import { external } from '../../../app/server/src/exchange/external.js'
@@ -48,7 +49,20 @@ test('recipient browser claims, returns through Shared with me, and loses the ro
       url = new URL(req.url()),
       name = url.pathname
     if (url.origin !== p.origin) return r.abort()
+    if (name === '/api/platform/file/frame') {
+      const body = await readFile(path.join(root, 'compat.html'), 'utf8')
+      return r.fulfill({
+        contentType: 'text/html',
+        body,
+        headers: {
+          'Content-Security-Policy':
+            /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(body)![1] +
+            "; frame-ancestors 'self'; sandbox allow-scripts",
+        },
+      })
+    }
     if (name === '/api/platform/external') {
+      if (req.headers().origin !== p.origin) errors.push('External request missing the website origin')
       try {
         return await r.fulfill({ json: (await external(p, account, req.postDataJSON())).body })
       } catch (e) {
@@ -82,5 +96,30 @@ test('recipient browser claims, returns through Shared with me, and loses the ro
   await change({ kind: 'revoke_exchange', exchangeId: e.id, reason: 'Ended' })
   await page.reload()
   await page.getByText('This link is unavailable').first().waitFor()
+  const { templates } = await invoke('list_app_templates', {})
+  const { appId } = await change({
+    kind: 'install_app',
+    templateId: templates.find((t: any) => t.name === 'Programs').id,
+  })
+  const review = await invoke('prepare_app_sharing', {
+    appId,
+    appVersion: 1,
+    kind: 'public',
+    mode: 'view',
+    days: 7,
+    reviewedSource: true,
+  })
+  const link = await invoke('confirm_app_service_review', {
+    reviewId: review.id,
+    digest: review.digest,
+    confirmed: true,
+  })
+  await page.goto(link.url)
+  await page.locator('iframe[aria-busy="false"]').waitFor({ timeout: 12000 })
+  const surface = page.frameLocator('iframe[title="Programs"]').locator('#surface')
+  assert.ok((await surface.innerText()).trim())
+  await invoke('revoke_app_share', { shareId: link.id })
+  await page.reload()
+  await page.getByText('This share is unavailable').first().waitFor()
   assert.deepEqual(errors, [])
 })

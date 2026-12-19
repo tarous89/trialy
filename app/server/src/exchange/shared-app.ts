@@ -3,6 +3,7 @@ import { forbidden, invalid, notFound } from '../db/errors.js'
 import { operation } from '../router/route.js'
 import type { Caller, Context, Platform } from '../router/types.js'
 import { workerTx } from '../services/scope.js'
+import type { Transaction } from '../db/database.js'
 import { checksum, fail, id } from './core.js'
 import { limit, type ExternalRequest } from './external.js'
 
@@ -10,7 +11,16 @@ export async function sharedApp(p: Platform, who: Caller | null, i: ExternalRequ
   const hash = i.token && /^[A-Za-z0-9_-]{43}$/.test(i.token) ? checksum(i.token) : null
   const shareId = who && id.safeParse(i.body?.shareId).success ? i.body.shareId : null
   if (!hash && !shareId) return notFound()
-  const share = await workerTx(p.db, async (tx) => {
+  const resolveShare = async (tx: Transaction) => {
+    if (hash) {
+      await tx.unsafe("select set_config('platform.external_token',$1,true)", [hash])
+      const [index] = await tx.unsafe(
+        'select workspace_id from platform.exchange_tokens where token_hash=$1 and share_id is not null',
+        [hash],
+      )
+      if (!index) return notFound('This share is unavailable')
+      await tx.unsafe("select set_config('platform.workspaces',$1,true)", ['{' + index.workspace_id + '}'])
+    }
     const [s] = await tx.unsafe(
       `select s.*,a.name,exists(select 1 from platform.external_identities x where x.user_id=$3 and x.email=lower(s.email)) claimed
     from platform.app_shares s join platform.apps a on a.id=s.app_id join platform.workspaces w on w.id=s.workspace_id
@@ -35,7 +45,8 @@ export async function sharedApp(p: Platform, who: Caller | null, i: ExternalRequ
       }
     }
     return s
-  })
+  }
+  const share = hash ? await p.db.transaction(resolveShare) : await workerTx(p.db, resolveShare)
   const appId = String(share.app_id),
     workspaceId = String(share.workspace_id),
     principal = share.kind === 'guest' ? 'guest' : 'link'

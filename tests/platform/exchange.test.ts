@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { newTable, newAccount, newWorkspace, host, closeHost, asWorkspace } from './host.js'
 import { platformFor, call, caller } from './router-host.js'
 import { runExchangeJobs } from '../../app/server/src/exchange/worker.js'
-import { external } from '../../app/server/src/exchange/external.js'
+import { external, emailResource } from '../../app/server/src/exchange/external.js'
 after(closeHost)
 test('signed-in proof, address isolation, code attempts, access gates and immediate revocation', async (t) => {
   const { db } = await host(),
@@ -149,6 +149,34 @@ test('request and public collection, screened files, shared originals and approv
     1,
   )
   assert.equal((await sql('select * from platform.blobs')).length, 1)
+  const disclosure = await change({
+    kind: 'create_exchange_group',
+    config: { title: 'Documents', kind: 'room', documents: [versionId], gate: 'acknowledgement' },
+  })
+  const invite = await change({
+    kind: 'invite_exchange',
+    groupId: disclosure.groupId,
+    recipients: [{ emails: ['one@example.invalid'] }],
+  })
+  const protectedToken = invite.exchanges[0].url.split('#')[1]
+  const reader = caller(await newAccount(db))
+  await db.run(
+    "insert into platform.external_identities(user_id,email,method) values ($1,'one@example.invalid','exchange_code')",
+    [reader.userId],
+  )
+  const download = () =>
+    external(p, reader, { token: protectedToken, path: '/external-exchange/documents/' + versionId })
+  await assert.rejects(download())
+  await external(p, reader, {
+    token: protectedToken,
+    path: '/external-exchange/acknowledge',
+    method: 'POST',
+    body: { name: 'Reviewer', email: 'one@example.invalid', accepted: true },
+  })
+  await sql('update platform.documents set archived=true')
+  assert.equal((await download()).body.toString(), 'Important response')
+  await change({ kind: 'revoke_exchange', exchangeId: invite.exchanges[0].id, reason: 'End access' })
+  await assert.rejects(download(), { code: 'not_found' })
   const link = await change({
     kind: 'create_collection_link',
     config: {
@@ -254,4 +282,32 @@ test('public and addressed app access are bounded by share, app and current role
   assert.equal((await db.run('select * from platform.org_members where user_id=$1', [guest.userId])).length, 0)
   await run('revoke_app_share', { shareId: id })
   await assert.rejects(native(token, guest, 'me'), { code: 'not_found' })
+})
+
+test('an update keeps the series opt-out, report path and personal link separate', async () => {
+  const { p, change, run, sql } = await scenario()
+  const { groupId } = await change({
+    kind: 'create_exchange_group',
+    config: { title: 'April', kind: 'room', series: 'newsletter', content: { html: '<p>New milestones</p>' } },
+  })
+  const {
+    exchanges: [e],
+  } = await change({ kind: 'invite_exchange', groupId, recipients: [{ emails: ['one@example.invalid'] }] })
+  const batch = await run('prepare_exchange_email', { groupId, emailType: 'update' })
+  await change({ kind: 'send_exchange_email', batchId: batch.batchId, digest: batch.digest })
+  const [{ id, payload }] = await sql('select id,payload from platform.email_outbox')
+  assert.match((payload as any).headers['List-Unsubscribe'], /platform\/external\/unsubscribe/)
+  const page = await external(p, null, { token: e.url.split('#')[1], path: '/external-exchange' })
+  assert.ok(page.body.update)
+  await emailResource(p, ['unsubscribe', String(id)], false)
+  assert.equal((await sql('select * from platform.exchange_unsubscribes')).length, 0)
+  for (let n = 0; n < 2; n++) await emailResource(p, ['unsubscribe', String(id)], true)
+  assert.equal((await sql('select * from platform.exchange_unsubscribes')).length, 1)
+  assert.equal((await sql("select * from platform.exchange_events where kind='unsubscribed'")).length, 1)
+  await external(p, null, {
+    path: '/report-abuse',
+    method: 'POST',
+    body: { emailId: id, reason: 'Unexpected message' },
+  })
+  assert.equal((await sql('select * from platform.exchange_abuse')).length, 1)
 })

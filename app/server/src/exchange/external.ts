@@ -92,7 +92,7 @@ export async function external(p: Platform, caller: Caller | null, i: ExternalRe
       )
     ).rows
     if (!g) return notFound('This link is unavailable')
-    let archive: any[] = []
+    const archive: any[] = []
     const service = {
       db,
       claims,
@@ -132,6 +132,10 @@ export async function external(p: Platform, caller: Caller | null, i: ExternalRe
         "insert into platform.external_identities(user_id,email,method) values ($1,$2,'exchange_code') on conflict(user_id,email) do update set verified_at=now()",
         [user, service.verified],
       )
+    if (method === 'GET' && url.pathname === '/external-exchange') {
+      answer.body.signedIn = !!caller
+      answer.body.claimed = claims.some((email) => g.recipient_emails.includes(email))
+    }
     // Series entries can span invitations. Only attach them after a verified page read.
     if (g.series && answer.body?.series?.archive === archive) {
       await raw.unsafe("select set_config('platform.principal','system',true)")
@@ -188,8 +192,11 @@ export async function emailResource(p: Platform, parts: string[], apply: boolean
     if (!m) return notFound()
     if (apply)
       await tx.unsafe(
-        `insert into platform.exchange_unsubscribes(workspace_id,app_id,series,email,group_id,exchange_id,email_id)
-   values ($1,$2,$3,$4,$5,$6,$7) on conflict do nothing`,
+        `with opted_out as (insert into platform.exchange_unsubscribes(workspace_id,app_id,series,email,group_id,exchange_id,email_id)
+   values ($1,$2,$3,$4,$5,$6,$7) on conflict do nothing returning workspace_id,exchange_id,email_id)
+   insert into platform.exchange_events(id,workspace_id,exchange_id,kind,detail)
+   select gen_random_uuid(),workspace_id,exchange_id,'unsubscribed',jsonb_build_object('emailId',email_id)
+   from opted_out where exchange_id is not null`,
         [m.workspace_id, m.app_id, m.series, m.to_email, m.group_id, m.exchange_id, m.id],
       )
     return {

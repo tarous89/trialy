@@ -140,7 +140,15 @@ export function validateData(fields: any[], data: Json, required = true) {
       if (required && f.required) invalid('Required field ' + f.key)
       continue
     }
-    if (checkValue(f, value).length) invalid('Invalid value for ' + f.key)
+    if (f.multiple) {
+      if (
+        !Array.isArray(value) ||
+        value.length > 100 ||
+        (f.required && required && !value.length) ||
+        value.some((item) => checkValue({ ...f, multiple: false }, item).length)
+      )
+        invalid('Invalid list for ' + f.key)
+    } else if (checkValue(f, value).length) invalid('Invalid value for ' + f.key)
   }
 }
 export async function findRecord(tx: Connection, rowId: string, typeId?: string) {

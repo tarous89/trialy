@@ -7,7 +7,7 @@ import { member, typeAccess, checksum, fail, type Database, type Actor } from '.
 import * as x from './external-exchange.js'
 import { listExchangeQuestions } from './exchange-rooms.js'
 import { redactExchangeLinks } from './exchange-email.js'
-import { workerTx, type Json } from '../services/scope.js'
+import { workerTx } from '../services/scope.js'
 
 async function checked<T>(run: () => Promise<T>) {
   try {

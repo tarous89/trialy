@@ -78,7 +78,7 @@ export function bridge(pkg:Json,sdk:SDK){
   }
 }
 
-export function Compat({app,sdk,host}:{app:Json;sdk:SDK;host:(method:string,args:any[],active:boolean)=>Promise<any>}){
+export function Compat({app,sdk,host,shared}:{app:Json;sdk:SDK;shared?:boolean;host:(method:string,args:any[],active:boolean)=>Promise<any>}){
   const ref=useRef<HTMLIFrameElement>(null)
   const [message,setMessage]=useState('')
   const [ready,setReady]=useState(false)
@@ -90,7 +90,7 @@ export function Compat({app,sdk,host}:{app:Json;sdk:SDK;host:(method:string,args
     let active=true,started=false
     const post=(kind:string,payload:Json={})=>{if(active) frame.contentWindow?.postMessage({kind,channel,...payload},'*')}
     let revision:string|undefined
-    const history=async()=>({undoActions:(await sdk('undo.list')).actions})
+    const history=async()=>({undoActions:shared?[]:(await sdk('undo.list')).actions})
     const update=async()=>{
       if(!started||document.hidden||!active)return
       const next=await sdk('revision')

@@ -214,6 +214,6 @@ export function NativeApp(props: Props) {
       <details><summary>Version details</summary>{app.versionId}<br/>{app.digest}</details>
       <button disabled={busy} onClick={() => setReview(undefined)}>Back to draft</button>
       <button disabled={busy} onClick={publish}>Publish app</button>
-    </section> : app.manifest.runtime==='standard' ? <Standard content={app.content} sdk={sdk}/> : app.manifest.runtime==='compat-v2' ? <Compat app={app} sdk={sdk} host={host}/> : <Frame {...props} app={app} host={host} />)}
+    </section> : app.manifest.runtime==='standard' ? <Standard content={app.content} sdk={sdk}/> : app.manifest.runtime==='compat-v2' ? <Compat app={app} sdk={sdk} host={host} shared={props.shared}/> : <Frame {...props} app={app} host={host} />)}
   </main>
 }
