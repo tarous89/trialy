@@ -39,6 +39,13 @@ async function startServers() {
     socket.once('data', data => {
       const line = data.toString('latin1').split('\r\n')[0]
       seen.collector.push(line)
+      // A document returned to a prerender probe can cause Chromium to fetch
+      // its default icon. Record the probe and avoid creating that extra page.
+      // Any independent request for an icon still reaches the collector.
+      if (line.startsWith('GET /leak?via=link-prerender HTTP/')) {
+        socket.end('HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n')
+        return
+      }
       socket.end('HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok')
     })
     socket.on('error', () => {})
