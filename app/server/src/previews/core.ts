@@ -117,7 +117,8 @@ export async function confirmPreview(family: Family, context: Context, input: { 
   if (input.confirmed !== true) invalid('confirmed: Invalid input: expected true')
   if (typeof input.digest !== 'string' || !HEX64.test(input.digest)) invalid('digest: expected 64 hexadecimal characters')
   const stored = await load(context, input.previewId, true) as (Stored & { claimed?: boolean }) | undefined
-  if (!stored) return family === 'data' ? notFound('Preview not found') : gone(family)
+  // An unknown preview, someone else's or a discarded one: all read as expired (recorded).
+  if (!stored) return gone(family)
   const kind = kinds.get(stored.kind)
   if (!kind || kind.family !== family) return gone(family)
   const release = () => context.db.request({ workspace: context.workspaceId, user: context.caller.userId, principal: context.caller.principal, preview: stored.id },
@@ -166,9 +167,10 @@ export async function readPreview(context: Context, previewId: unknown): Promise
 }
 
 // The workspace of a data preview: /api/previews/:id carries no workspace (Appendix A §3b).
-export async function previewWorkspace(context: Context, previewId: unknown): Promise<string> {
+export async function previewWorkspace(context: Context, previewId: unknown, committing = false): Promise<string> {
   if (typeof previewId !== 'string' || !UUID.test(previewId)) invalid('previewId: Invalid UUID')
   const [workspaceId] = await context.db.control({ user: context.caller.userId, principal: context.caller.principal, preview: previewId },
     ["select to_json(p.workspace_id) as r from platform.previews p where p.id = (platform.args()->>'preview')::uuid and p.user_id = platform.args()->>'user' and p.workspace_id = any(platform.visible_workspaces())"])
-  return typeof workspaceId === 'string' ? workspaceId : notFound('Preview not found')
+  if (typeof workspaceId === 'string') return workspaceId
+  return committing ? gone('data') : notFound('Preview not found')
 }

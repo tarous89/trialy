@@ -4,14 +4,14 @@ import { define } from '../router/route.js'
 import type { Context } from '../router/types.js'
 import { confirmPreview, discardPreview, preparePreview, previewWorkspace } from '../previews/core.js'
 
-const inWorkspaceOf = async (context: Context, previewId: unknown): Promise<Context> =>
-  context.workspaceId ? context : { ...context, workspaceId: await previewWorkspace(context, previewId) }
+const inWorkspaceOf = async (context: Context, previewId: unknown, committing = false): Promise<Context> =>
+  context.workspaceId ? context : { ...context, workspaceId: await previewWorkspace(context, previewId, committing) }
 
 define({
   // POST W/previews {operation}
   prepare_change: { scope: 'workspace', write: true, status: 201, run: (context, input) => preparePreview('data', context, input.operation) },
   // POST /api/previews/:previewId/commit {digest, confirmed}
-  commit_change: { scope: 'account', write: true, run: async (context, input) => confirmPreview('data', await inWorkspaceOf(context, input.previewId), input) },
+  commit_change: { scope: 'account', write: true, run: async (context, input) => confirmPreview('data', await inWorkspaceOf(context, input.previewId, true), input) },
   // DELETE /api/previews/:previewId
   discard_preview: { scope: 'account', write: true, run: async (context, input) => discardPreview('data', await inWorkspaceOf(context, input.previewId), input) },
 

@@ -10,12 +10,12 @@ const latest = new Map<string, number>()   // workspace -> the newest schema ver
 const CATALOG_SQL = `select json_build_object(
   'workspace', platform.request_workspace(),
   'tables', coalesce((select json_agg(t) from (select id, key, label, physical_name, origin_app_id, searchable, archived_at is not null as archived, version
-     from platform.tables where workspace_id = (platform.visible_workspaces())[1]) t), '[]'::json),
+     from platform.tables where workspace_id = (platform.visible_workspaces())[1] and deleted_at is null) t), '[]'::json),
   'columns', coalesce((select json_agg(c order by c.position, c.key) from (select id, table_id, key, label, physical_name, kind, multiple, required, unique_key, choices,
        target_table_id, derivation, settings, position, archived_at is not null as archived
-     from platform.columns where workspace_id = (platform.visible_workspaces())[1]) c), '[]'::json),
+     from platform.columns where workspace_id = (platform.visible_workspaces())[1] and deleted_at is null) c), '[]'::json),
   'apps', coalesce((select json_agg(a) from (select id, name, project_id, scope, archived_at is not null as archived
-     from platform.apps where workspace_id = (platform.visible_workspaces())[1]) a), '[]'::json),
+     from platform.apps where workspace_id = (platform.visible_workspaces())[1] and deleted_at is null) a), '[]'::json),
   'bindings', coalesce((select json_agg(b) from (select app_id, role, table_id from platform.app_bindings where workspace_id = (platform.visible_workspaces())[1]) b), '[]'::json),
   'bindingColumns', coalesce((select json_agg(b) from (select app_id, role, field, column_id, mode from platform.app_binding_columns where workspace_id = (platform.visible_workspaces())[1]) b), '[]'::json)
 ) as r`
