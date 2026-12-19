@@ -12,6 +12,7 @@ await build({
   define: { __PLATFORM_REBUILD__: 'true' },
   build: { outDir, emptyOutDir: true, copyPublicDir: false },
 })
+await copyFile(path.join(root, 'app/frames/native.html'), path.join(outDir, 'native.html'))
 await rename(path.join(outDir, 'index.html'), path.join(outDir, 'platform.html'))
 await mkdir(path.join(outDir, 'fonts'), { recursive: true })
 await mkdir(path.join(outDir, 'assistant-icons'), { recursive: true })

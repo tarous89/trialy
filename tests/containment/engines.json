@@ -1,5 +1,5 @@
 {
-  "note": "What the containment test records per browser engine. The native runtime is enabled only in an engine whose list is empty (TECHNICAL_SCOPE.md 12.3). The test fails when a run differs from this file in either direction. webrtcUdp: the app could send UDP to an outside address through WebRTC (the residual risk of 12.3).",
+  "note": "What the containment test records per browser engine. D35 tracks browser isolation separately from website availability. The test fails when a run differs from this file in either direction. webrtcUdp: the app could send UDP to an outside address through WebRTC (the residual risk of 12.3).",
   "chromium": { "leaks": ["link-prerender"], "webrtcUdp": true },
   "firefox": { "leaks": [], "webrtcUdp": true },
   "webkit": { "leaks": [], "webrtcUdp": true }

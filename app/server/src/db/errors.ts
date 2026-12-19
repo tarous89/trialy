@@ -33,6 +33,8 @@ export const stateOf = (error: unknown): string | undefined =>
 const GUARDS: Record<string, [number, string]> = {
   forbidden: [403, 'You do not have access to this'],
   not_found: [404, 'Not found'],
+  draft_preview: [403, 'This is a preview. Publish the app to save changes.'],
+  native_disabled: [403, 'Native apps are disabled for this workspace.'],
   owner_required: [403, 'Only an organization owner can do this'],
   app_owner_required: [403, 'Only an owner of the app can do this'],
   human_required: [403, 'Only a signed-in person can do this'],

@@ -1,8 +1,8 @@
 // Containment of a native app (TECHNICAL_SCOPE.md 12.3): a hostile app inside
 //   host page -> shell frame (sandbox=allow-scripts, policy by header) -> app frame (srcdoc)
 // tries every known way to reach an outside address or to read its surroundings. A
-// collector records anything that arrives. The native runtime is enabled only in engines
-// where nothing arrives.
+// collector records anything that arrives. Track known engine limitations independently
+// from native availability (owner decision D35).
 //
 //   node --test tests/containment/            runs in every engine Playwright has installed
 //   CONTAINMENT_ENGINES=chromium,firefox,webkit   requires exactly these (CI)
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const engines = JSON.parse(fs.readFileSync(path.join(here, 'engines.json'), 'utf8'))
-const shell = fs.readFileSync(path.join(here, 'shell.html'), 'utf8')
+const shell = fs.readFileSync(path.join(here, '../../app/frames/native.html'), 'utf8')
 const hostile = fs.readFileSync(path.join(here, 'hostile-app.html'), 'utf8')
 
 // The policy of section 12.3. frame-src 'none' still lets the shell create its srcdoc

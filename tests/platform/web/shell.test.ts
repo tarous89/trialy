@@ -5,7 +5,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { host, closeHost } from '../host.js'
 import { homeScenario } from '../ops-home-scenario.js'
-import { platformFor } from '../router-host.js'
+import { call, platformFor } from '../router-host.js'
 import { route } from '../../../app/server/src/router/route.js'
 
 after(closeHost)
@@ -14,7 +14,7 @@ after(closeHost)
 // the host identity, billing provider and the Next.js HTTP wrapper are simulated.
 test('website on the rebuilt core', async t => {
   const { db } = await host()
-  const { owner, member } = await homeScenario(db)
+  const { owner, member, w, tables } = await homeScenario(db)
   const platform = platformFor(db, { prices: { startup: 'test-a', business: 'test-b' } })
   let user = owner
   const browser = await chromium.launch({ executablePath: process.env.PLATFORM_CHROMIUM || undefined })
@@ -36,7 +36,12 @@ test('website on the rebuilt core', async t => {
       if (result.status >= 400) errors.push(body.op + ' ' + JSON.stringify(result.body))
       return request.fulfill({ status: result.status, json: result.body })
     }
-    const asset = pathname === '/' ? 'platform.html' : pathname.replace(/^\/platform-assets\//, '')
+    if (origin === base && pathname === '/api/platform/file/frame') {
+      const body = await readFile(path.join(root, 'native.html'), 'utf8')
+      const policy = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(body)![1]
+      return request.fulfill({ contentType: 'text/html', body, headers: { 'Content-Security-Policy': policy + "; frame-ancestors 'self'; sandbox allow-scripts" } })
+    }
+    const asset = pathname === '/' || pathname.startsWith('/apps/') ? 'platform.html' : pathname.replace(/^\/platform-assets\//, '')
     if (origin === base && path.resolve(root, asset).startsWith(root + path.sep)) {
       const file = path.resolve(root, asset)
       if (await readFile(file).catch(() => null)) return request.fulfill({ path: file })
@@ -83,7 +88,37 @@ test('website on the rebuilt core', async t => {
     await page.getByRole('heading', { name: plan, exact: true }).waitFor({ timeout: 3000 })
   }
   assert.equal((await page.getByRole('link', {name:'Contact us'}).getAttribute('href'))?.startsWith('mailto:'), true)
+  // Use the real nested sandbox, SDK, router, approval and write path.
+  const draft = await call(platform, owner, 'write_app', {
+    name: 'Browser sponsors', connections: { sponsors: tables.companies.id },
+    manifest: { manifest: 2, runtime: 'native', scope: 'workspace', entry: 'index.html',
+      roles: [{ role: 'sponsors', fields: [{ field: 'name', kind: 'text', mode: 'write' }] }] },
+    files: { 'index.html': `<button disabled>Add sponsor</button><output></output><script>
+      const button = document.querySelector('button'), out = document.querySelector('output')
+      trialagents.me().then(me => { button.disabled = !me.writable; out.textContent = me.appRole })
+      button.onclick = async () => {
+        await trialagents.save([{role:'sponsors', kind:'create_record', values:{name:'From sandbox'}}])
+        out.textContent = (await trialagents.query('sponsors')).rows[0].data.name
+      }
+    </script>` },
+  }, { workspace: w })
+  assert.equal(draft.status, 200)
+  const { url, appId } = draft.body as {url:string; appId:string}
+  await page.goto(url)
+  const inner = page.frameLocator('iframe[title="Browser sponsors"]').frameLocator('iframe[title="App content"]')
+  await inner.getByText('owner', { exact:true }).waitFor()
+  assert.ok(await inner.getByRole('button').isDisabled())
+  await page.getByLabel('Team access after publication').selectOption('viewer')
+  await page.getByRole('button', { name:'Review publication' }).click()
+  await page.getByText('name (write)', { exact:false }).waitFor()
+  await page.getByRole('button', { name:'Publish app' }).click()
+  await page.waitForURL(base + '/apps/' + appId + '?workspaceId=' + w)
+  await inner.getByRole('button').click()
+  await inner.getByText('From sandbox').waitFor()
   user = member
+  await page.reload()
+  await inner.getByText('viewer', { exact:true }).waitFor()
+  assert.ok(await inner.getByRole('button').isDisabled())
   await open('access','Profile')
   assert.equal(await page.getByRole('tab', { name: 'Subscription' }).count(), 0)
   for (const op of ['read_account_home', 'read_account_schema', 'read_database_table', 'read_workspace_activity',

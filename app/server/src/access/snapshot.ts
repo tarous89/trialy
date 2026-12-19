@@ -8,7 +8,7 @@ export type Level = 'view' | 'edit'
 export type AppRole = 'owner' | 'editor' | 'viewer'
 export type AssistantLevel = 'edit' | 'view' | 'blocked'
 export type Principal = 'person' | 'chatgpt' | 'claude' | 'system'
-export type Session = { userId: string; principal: Principal; appId?: string | null; requestId?: string }
+export type Session = { userId: string; principal: Principal; appId?: string | null; nativeVersion?: string; requestId?: string }
 
 export type AccessSnapshot = {
   workspaceId: string

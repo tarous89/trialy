@@ -82,10 +82,20 @@ test('a schema change in progress makes requests wait outside the pool, and neve
   // while a reader holds the shared lock, a change does not get it and reports busy
   const holder = connect(undefined, 1)
   try {
-    const reading = holder.begin(async t => { await t.unsafe('select pg_advisory_xact_lock_shared(hashtextextended($1, 0))', [w.workspaceId]); await t.unsafe('select pg_sleep(1)') })
-    await pause(150)
-    await assert.rejects(schemaChange(db, w.workspaceId, { userId: w.owner, principal: 'person' }, async () => {}, 300), refused('busy'))
-    await reading
+    // A cold connection may take longer than 150 ms. Start the assertion only once
+    // the reader has acquired its lock, and hold it until the assertion finishes.
+    let locked!: () => void, release!: () => void
+    const ready = new Promise<void>(resolve => { locked = resolve })
+    const done = new Promise<void>(resolve => { release = resolve })
+    const reading = holder.begin(async t => {
+      await t.unsafe('select pg_advisory_xact_lock_shared(hashtextextended($1, 0))', [w.workspaceId])
+      locked()
+      await done
+    })
+    try {
+      await Promise.race([ready, reading])
+      await assert.rejects(schemaChange(db, w.workspaceId, { userId: w.owner, principal: 'person' }, async () => {}, 300), refused('busy'))
+    } finally { release(); await reading }
   } finally { await holder.end({ timeout: 2 }) }
 })
 
@@ -116,10 +126,13 @@ test('the governor holds the Platform to its share of the pool and refuses after
   const work = (workspace: string, ms: number) => governor.run(workspace, async () => {
     running++; peak = Math.max(peak, running)
     now.set(workspace, (now.get(workspace) ?? 0) + 1); peakOf.set(workspace, Math.max(peakOf.get(workspace) ?? 0, now.get(workspace)!))
-    await pause(ms)
+    // Yield without accumulating Windows timer rounding across ten waves of work.
+    // The saturation case below still exercises the actual refusal deadline.
+    if (ms) await pause(ms)
+    else await Promise.resolve()
     running--; now.set(workspace, now.get(workspace)! - 1)
   })
-  await Promise.all(Array.from({ length: 30 }, (_, n) => work(n % 3 === 0 ? 'a' : 'b' + (n % 4), 10)))
+  await Promise.all(Array.from({ length: 30 }, (_, n) => work(n % 3 === 0 ? 'a' : 'b' + (n % 4), 0)))
   assert.equal(peak, 3)
   assert.ok([...peakOf.values()].every(n => n <= 2))
   // one workspace cannot take more than two, even when the third is free

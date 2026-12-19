@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; webrtc 'block'">
+<meta name="referrer" content="no-referrer">
+<title>TrialAgents app shell</title>
+<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style>
+<body>
+<script>
+let frame, start = 0, calls = 0, excess = 0
+const send = data => parent.postMessage(data, '*')
+const exceeded = () => {
+  if (++excess >= 3) {
+    frame.remove()
+    send({type:'limit'})
+  }
+}
+addEventListener('message', event => {
+  const m = event.data
+  if (!m || typeof m !== 'object') return
+  if (event.source === parent) {
+    if (!frame && m.type === 'load' && typeof m.document === 'string') {
+      frame = document.createElement('iframe')
+      frame.title = 'App content'
+      frame.setAttribute('sandbox','allow-scripts')
+      frame.srcdoc = m.document
+      document.body.append(frame)
+    } else if (frame && (m.type === 'ping' || m.type === 'result')) {
+      frame.contentWindow?.postMessage(m,'*')
+    }
+    return
+  }
+  if (!frame || event.source !== frame.contentWindow) return
+  if (performance.now() - start >= 1000) { start = performance.now(); calls = 0 }
+  if (++calls > 20) return exceeded()
+  if (!['call','pong','results'].includes(m.type)) return
+  try {
+    const json = JSON.stringify(m)
+    if (json.length > 1048576 || new TextEncoder().encode(json).length > 1048576) return exceeded()
+    send({type:'app',message:JSON.parse(json)})
+  } catch { exceeded() }
+})
+send({type:'shell-ready'})
+</script>

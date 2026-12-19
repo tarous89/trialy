@@ -34,6 +34,7 @@ function build(context: Context, changes: Change[]): Built {
     const ref = JSON.stringify(change.table)
     let group = groups.get(ref)
     if (!group) groups.set(ref, group = { view: resolveTable(context.catalog, context.access, change.table), creates: [], updates: [], archives: [], restores: [] })
+    if (context.session.nativeVersion && !group.view.fields.some(f => f.writable)) forbidden('This app can only read this table')
     if (!group.view.canWrite) forbidden('You can view this table but not change it')
     const id = change.kind === 'create_record' ? change.id ?? crypto.randomUUID() : change.id
     if (!isUuid(id)) invalid('A record id is not valid')

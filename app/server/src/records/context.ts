@@ -31,11 +31,16 @@ export async function openContext(db: Database, session: Session, workspaceId: s
 
 async function send<T>(context: Context, options: Options, work: Work<T>): Promise<T> {
   const { session, access, catalog } = context
+  const native = session.nativeVersion
+  const role = native && session.appId ? access.apps.get(session.appId)?.role : undefined
+  if (native && !role) return notFound('App not found')
   const { rev, results } = await context.db.request({
     workspace: context.workspaceId, user: session.userId, principal: session.principal, app: session.appId ?? null,
     request: session.requestId ?? crypto.randomUUID(), accessVersion: access.accessVersion, schemaVersion: catalog.schemaVersion,
     write: options.write ?? false, budgetMs: options.budgetMs, requestKey: options.requestKey, ...work.args,
-  }, work.statements)
+    ...(native && { nativeVersion: native, nativeOwner: role === 'owner' }),
+  }, native ? ['select platform.check_native() as r', ...work.statements] : work.statements)
+  if (native) results.shift()
   return work.read(results, rev)
 }
 
