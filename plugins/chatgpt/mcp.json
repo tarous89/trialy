@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "trialagents-platform": {
+      "type": "streamable-http",
+      "url": "https://mcp.trialagents.com/platform/chatgpt",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://intel.trialagents.com/oauth/platform/authorize",
+            "tokenUrl": "https://intel.trialagents.com/oauth/platform/token",
+            "registrationUrl": "https://intel.trialagents.com/oauth/register",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": [
+              "mcp:tools"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

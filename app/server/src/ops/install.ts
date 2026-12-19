@@ -54,11 +54,10 @@ function standard(input:Json,tables:Table[]):Template {
 
 definePreviews('workspace',{
   install_app:{
-    panel:false,
     async prepare(c,input:Json){
       known(input,['kind','templateId','connections','teamRole','tool','name','tableId','projectId'])
       const {open,tables,templates}=await catalog(c,text(input.templateId,'templateId',100))
-      if(open.access.orgRole!=='owner'||open.access.assistant) forbidden('An organization owner installs apps on the website')
+      if(open.access.orgRole!=='owner'||(open.access.assistant && open.access.assistant.apps!=='edit')) forbidden('An organization owner with app editing enabled can install apps')
       const simple=input.templateId==='standard'
       const t=simple?standard(input,tables):templates.find(t=>t.id===input.templateId)
       if(!t) return notFound('Template unavailable')
@@ -114,7 +113,7 @@ definePreviews('workspace',{
           fields:r.fields.map(f=>({field:f.key,kind:f.kind,mode:r.readOnly?'read':'write'}))}))}
         await tx.unsafe('insert into platform.app_versions(id,workspace_id,app_id,author,manifest,source_digest,document_digest) values($1,$2,$3,$4,$5::jsonb,$6,$6)',[versionId,w,appId,user,JSON.stringify(manifest),digest])
         await tx.unsafe("select set_config('search_path',$1,true)",[change.schema+', pg_temp'])
-        await tx.unsafe("select platform.log('app.install',$1::jsonb,$2)",[JSON.stringify({template:t.id,version:t.version,preview:preview.id,teamRole:op.teamRole,links:op.links}),appId])
+        await tx.unsafe("select platform.log('app.install',$1::jsonb,$2,how=>$3::jsonb)",[JSON.stringify({template:t.id,version:t.version,preview:preview.id,channel:c.caller.channel,token:c.approval?.tokenId,teamRole:op.teamRole,links:op.links}),appId,JSON.stringify({kind:'approval',preview:preview.id,channel:c.caller.channel,token:c.approval?.tokenId})])
         return {appId,versionId,url:c.platform.origin+'/apps/'+appId+'?workspaceId='+w}
       })
     },

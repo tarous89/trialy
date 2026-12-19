@@ -1,6 +1,7 @@
 // Dispatch of one operation. The error shape is the interface's contract (Appendix A §1
 // item 4): {error: <code>, message, details?}, with the HTTP status beside it.
 import crypto from 'node:crypto'
+import { claimApproval } from '../previews/tokens.js'
 import { fail, PlatformError, translate } from '../db/errors.js'
 import { refuseForPlan } from '../account/plans.js'
 import type { Caller, Operation, Platform, Request, Response } from './types.js'
@@ -42,12 +43,14 @@ export async function route(platform: Platform, caller: Caller | null, request: 
     const input = request.input ?? {}
     if (typeof input !== 'object' || Array.isArray(input)) return fail(400, 'invalid_input', 'The input must be an object')
     let workspaceId = ''
-    if (found.scope === 'workspace') {
+    if (found.scope === 'workspace' || (request.op === 'commit_change' && caller.channel.startsWith('panel-'))) {
       workspaceId = String(request.workspace ?? '')
       if (!UUID.test(workspaceId)) return fail(404, 'not_found', 'Workspace not found')
     }
     const session = { userId: caller.userId, principal: caller.principal, requestId }
-    const body = await found.run({ platform, db: platform.db, caller, session, workspaceId, requestId }, input as Record<string, any>)
+    const context = { platform, db: platform.db, caller, session, workspaceId, requestId }
+    const approval = request.approvalToken === undefined ? undefined : await claimApproval(context, request.op, input, request.approvalToken)
+    const body = await found.run({ ...context, approval }, input as Record<string, any>)
     return { status: found.status ?? 200, body: body === undefined ? null : body }
   } catch (error) {
     const response = errorResponse(error)

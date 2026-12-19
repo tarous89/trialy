@@ -1,4 +1,5 @@
 import {Catalog} from '../../app/web/Catalog.js';
+import {WebsiteReview} from '../../app/web/AssistantReview.js';
 import {NativeApp} from '../../app/web/NativeApp.js';
 import {platformBuild} from '../../app/web/build.js';
 import {accountRequest,client,post,translate} from '../../app/web/transport.js';
@@ -179,6 +180,7 @@ function App(){
  // The same frame index.html draws before any script (L1.5), kept until the account check returns.
  if(boot)return <div className="ty-boot" aria-busy="true" aria-label="Opening TrialAgents"><div className="ty-boot-side"/><div className="ty-boot-main"><div className="ty-boot-head"/><div className="ty-boot-body"><div className="ty-boot-bar"/><div className="ty-boot-grid"><div className="ty-boot-card"/><div className="ty-boot-card"/><div className="ty-boot-card"/></div></div></div></div>;
  if(!me)return <AccountEntry brand={config.brand} signInHref={platformBuild?'/auth?return='+encodeURIComponent(location.pathname+location.search):config.simpleApps&&appSignInReturn(location.pathname+location.search)?'/auth/login?returnTo='+encodeURIComponent(location.pathname+location.search):'/auth/login'} onDemo={config.demo?()=>run(async()=>{await api('/auth/demo','POST',{});await loadMe({},true);}):undefined} error={error}/>;
+ if(platformBuild&&reviewParams.get('platformReview'))return <WebsiteReview call={foundationCall} workspaceId={reviewParams.get('workspaceId')??''} previewId={reviewParams.get('platformReview')!}/>;
  if(platformBuild&&standalone){
   const appId=location.pathname.split('/')[2], workspaceId=reviewParams.get('workspaceId')??'';
   return <NativeApp csrf={csrf} key={me.id+':'+appId} call={foundationCall} workspaceId={workspaceId} appId={appId} draft={reviewParams.get('draft')??undefined}/>;

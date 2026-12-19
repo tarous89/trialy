@@ -212,12 +212,17 @@ define({
         })
       }),
   },
-  read_connector_review: { ...website, run: (c, i) => scoped(c, false, (s) => loadReview(s, i)) },
+  read_connector_review: { scope:'workspace', run: (c, i) => scoped(c, false, async s => {
+    const review = await loadReview(s,i)
+    if(c.caller.channel !== 'website' && (review.kind !== 'invoke' || !c.caller.channel.startsWith('panel-'))) return forbidden()
+    return review
+  }) },
   confirm_connector_review: {
-    ...edit,
+    scope:'workspace',write:true,
     run: async (c, i) => {
       const result = await scoped(c, true, async (s) => {
         const r = await loadReview(s, i, true)
+        if(c.caller.channel !== 'website' && (r.kind !== 'invoke' || !c.approval)) return forbidden('Approve the request in TrialAgents')
         if (!i.confirmed || i.confirmed !== true || i.digest !== r.digest) invalid('Confirm the reviewed settings')
         if (r.result) return { done: r.result }
         if (r.kind === 'invoke') return { call: r.body }
@@ -245,7 +250,7 @@ define({
           i.reviewId,
           JSON.stringify(done),
         ])
-        await audit(s, 'connector.approve', done)
+        await audit(s, 'connector.approve', {...done,channel:c.caller.channel})
         return { done }
       })
       if (result.call) return callConnector(c, result.call.input, false, result.call)

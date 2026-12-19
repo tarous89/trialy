@@ -51,11 +51,12 @@ const digestOf = (operation: Json, versions: { access: number; schema: number },
   crypto.createHash('sha256').update(canonical({ operation, access: versions.access, schema: versions.schema, principal: context.caller.principal, user: context.caller.userId })).digest('hex')
 
 type Stored = {
-  id: string; kind: string; operation: Json; digest: string; appId: string | null; shown: Json | null; result: Json | null
-  expiresAt: string; expired: boolean; consumed: boolean; discarded: boolean; access: number; schema: number
+  principal: Context['caller']['principal']; id: string; kind: string; operation: Json; digest: string; appId: string | null; shown: Json | null; result: Json | null
+  current: boolean; expiresAt: string; expired: boolean; consumed: boolean; discarded: boolean; access: number; schema: number
 }
-const ROW = `json_build_object('id', p.id, 'kind', p.kind, 'operation', p.operation, 'digest', p.digest, 'appId', p.app_id, 'shown', p.impact, 'result', p.result,
+const ROW = `json_build_object('principal', p.principal, 'id', p.id, 'kind', p.kind, 'operation', p.operation, 'digest', p.digest, 'appId', p.app_id, 'shown', p.impact, 'result', p.result,
   'expiresAt', to_char(p.expires_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'), 'expired', p.expires_at <= now(), 'consumed', p.consumed_at is not null, 'discarded', p.discarded_at is not null,
+  'current', p.schema_version=(platform.request_workspace()->>'schemaVersion')::bigint and p.access_version=(platform.request_workspace()->>'accessVersion')::bigint,
   'access', (platform.request_workspace()->>'accessVersion')::bigint, 'schema', (platform.request_workspace()->>'schemaVersion')::bigint)`
 const MINE = "p.id = (platform.args()->>'preview')::uuid and p.workspace_id = (platform.args()->>'workspace')::uuid and p.user_id = platform.args()->>'user'"
 
@@ -63,7 +64,8 @@ const MINE = "p.id = (platform.args()->>'preview')::uuid and p.workspace_id = (p
 function shownPreview(family: Family, context: Context, stored: Pick<Stored, 'id' | 'kind' | 'operation' | 'digest' | 'shown' | 'expiresAt'>): Json {
   const shown = stored.shown ?? {}
   if (family === 'data') {
-    const { review = '', ...summary } = shown as { review?: string }
+    // Website review flags stay in the stored impact, outside the legacy REST summary.
+    const { review = '', websiteOnly: _website, removed: _removed, ...summary } = shown
     return { id: stored.id, digest: stored.digest, workspaceId: context.workspaceId, expiresAt: stored.expiresAt, status: 'preview', summary: { ...stored.operation, ...summary }, review }
   }
   return { id: stored.id, workspaceId: context.workspaceId, workspaceFoundation: true, temporary: true, reviewState: 'ready', body: stored.operation, fieldChanges: [], ...shown, digest: stored.digest }
@@ -103,11 +105,11 @@ const gone = (family: Family): never => family === 'data' ? fail(410, 'preview_e
 
 // A person approves on the website (session and CSRF, checked by the router) or in the
 // panel with an approval token; a model-visible tool never confirms (13.2).
-function mayApprove(context: Context, kind: PreviewKind): void {
+function mayApprove(context: Context, kind: PreviewKind, stored: Stored): void {
   const { channel } = context.caller
   if (channel === 'website') return
   if (channel === 'conversation-chatgpt' || channel === 'conversation-claude') fail(403, 'human_required', 'A person approves this change in TrialAgents')
-  if (kind.panel === false) fail(403, 'website_required', 'Approve this change on the TrialAgents website', { reviewUrl: context.platform.origin })
+  if (kind.panel === false || stored.shown?.websiteOnly === true) fail(403, 'website_required', 'Approve this change on the TrialAgents website', { reviewUrl: context.platform.origin })
   if (!context.approval) fail(403, 'approval_required', 'Approve this change in TrialAgents')
 }
 
@@ -120,13 +122,18 @@ export async function confirmPreview(family: Family, context: Context, input: { 
     if (!stored || stored.discarded) return gone(family)
     const kind = kinds.get(stored.kind)
     if (!kind || kind.family !== family) return gone(family)
-    mayApprove(scoped, kind)
+    mayApprove(scoped, kind, stored)
+    if (context.caller.channel.startsWith('panel-') && stored.principal !== context.session.principal) {
+      fail(403,'website_required','Open this review on the website')
+    }
     if (stored.consumed) {
       if (stored.result && stored.digest === input.digest) return stored.result
       return gone(family)
     }
     if (stored.expired) return gone(family)
-    const now = digestOf(stored.operation, { access: Number(stored.access), schema: Number(stored.schema) }, scoped)
+    const now = digestOf(stored.operation, { access: Number(stored.access), schema: Number(stored.schema) }, {
+      ...scoped, caller: { ...scoped.caller, principal: stored.principal }
+    })
     if (now !== stored.digest || input.digest !== stored.digest) {
       fail(409, family === 'data' ? 'preview_mismatch' : 'preview_changed', family === 'data' ? 'Preview changed; review it again' : 'This changed since it was reviewed. Review it again.')
     }
@@ -134,9 +141,10 @@ export async function confirmPreview(family: Family, context: Context, input: { 
     const result: Json = family === 'data'
       ? { status: 'saved', previewId: stored.id, ...applied, savedAt: new Date().toISOString() }
       : { workspaceId: context.workspaceId, workspaceFoundation: true, status: 'saved', ...applied }
-    await db.finishApproval({ workspace: context.workspaceId, user: context.caller.userId, principal: context.caller.principal, preview: stored.id, result, write: true },
+    await db.finishApproval({ workspace: context.workspaceId, user: context.caller.userId, principal: context.caller.principal, preview: stored.id, result, write: true, request:context.requestId,
+      how:{kind:'approval',preview:stored.id,channel:context.caller.channel,token:context.approval?.tokenId} },
       `with u as (update platform.previews p set consumed_at = now(), result = platform.args()->'result' where ${MINE}
-        and p.consumed_at is null and p.discarded_at is null returning 1) select platform.require_rows(count(*), 1) from u`)
+        and p.consumed_at is null and p.discarded_at is null returning 1) select platform.require_rows(count(*), 1)${context.approval ? ", platform.log('preview.approve',how=>platform.args()->'how')" : ''} from u`)
     return result
   }))
 }

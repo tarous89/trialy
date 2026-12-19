@@ -19,6 +19,7 @@ test('the 16 catalog apps run in the real browser engine against PostgreSQL',asy
   const page=await browser.newPage()
   const root=path.resolve('dist/platform-web')
   const errors:string[]=[],methods:string[]=[]
+  let holdList:Promise<void>|undefined,releaseList:(()=>void)|undefined
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',async r=>{
     const url=new URL(r.request().url()),p=url.pathname
@@ -33,8 +34,10 @@ test('the 16 catalog apps run in the real browser engine against PostgreSQL',asy
     if(p==='/api/platform'){
       const {op,input,workspace}=r.request().postDataJSON()
       if(op==='native_call')methods.push(input.method)
+      const pending=input?.method==='documents.list'?holdList:undefined
       if(op==='run_component_frontend')errors.push('Unexpected server render')
       const result=await call(platform,owner,op,input,{workspace,csrf:r.request().headers()['x-csrf-token']})
+      if(pending)await pending
       if(result.status>=400)errors.push(JSON.stringify({op,input,result}).slice(0,600))
       return r.fulfill({status:result.status,json:result.body})
     }
@@ -76,10 +79,20 @@ test('the 16 catalog apps run in the real browser engine against PostgreSQL',asy
         await page.getByRole('button',{name:'Upload',exact:true}).click()
         await page.getByRole('dialog',{name:'App documents'}).waitFor({state:'hidden',timeout:6000})
         while(await extractOne(db)){}
+        // Force the opening list to arrive after the search, as it can on a cold connection.
+        if(entry.name==='CRO Selection')holdList=new Promise(resolve=>{releaseList=resolve})
         await docs.click()
         await page.getByLabel('Search document text').fill('bluebird')
         await page.getByRole('button',{name:'Search',exact:true}).click()
         await page.getByRole('dialog').getByText('bluebird evidence').waitFor({timeout:4000})
+        if(holdList){
+          const late=page.waitForResponse(r=>r.request().method()==='POST'&&r.request().postDataJSON()?.input?.method==='documents.list',{timeout:5000})
+          releaseList!()
+          await (await late).finished()
+          await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+          assert.ok(await page.getByRole('dialog').getByText('bluebird evidence').isVisible())
+          holdList=undefined
+        }
         await page.getByRole('button',{name:'Close',exact:true}).click()
         console.log('Uploaded and found evidence in',entry.name)
       }
@@ -106,7 +119,7 @@ test('the 16 catalog apps run in the real browser engine against PostgreSQL',asy
       for(const row of result.rows)assert.ok(ids.has(row.id),entry.name+' missing saved row '+row.id)
       console.log('Saved and reloaded',entry.name)
       if(!content.trim()||!methods.includes('queryMany')||/could not be shown|could not be read|not connected to its/i.test(content))errors.push(entry.name+': '+content.slice(0,250))
-    }catch(e:any){errors.push(entry.name+' '+(await page.locator('body').innerText()).slice(0,220)+' '+e.message.slice(0,100))}
+    }catch(e:any){releaseList?.();holdList=undefined;errors.push(entry.name+' '+(await page.locator('body').innerText()).slice(0,220)+' '+e.message.slice(0,100))}
   }
   assert.deepEqual(errors,[])
 })

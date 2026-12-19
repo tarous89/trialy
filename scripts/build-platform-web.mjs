@@ -32,3 +32,6 @@ for (const name of ['assistant-icons/chatgpt.svg', 'assistant-icons/claude.svg',
   await copyFile(path.join(root, 'public', name), path.join(outDir, name))
 }
 await copyFile(path.join(root, 'app/web/start.js'), path.join(outDir, 'start.js'))
+
+import {buildPanel} from './build-panel.mjs'
+await buildPanel(root,outDir)

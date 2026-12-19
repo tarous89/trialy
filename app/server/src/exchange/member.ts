@@ -71,7 +71,7 @@ for (const schema of x.exchangeOperations) {
               fail(409, 'preview_changed', 'The exchange changed. Review it again.')
             const result = await x.commitExchangeOperation(db, { ...a, actionConfirmed: true }, w, op, {
               previewId: preview.id,
-              channel: c.caller.channel,
+              channel: c.caller.channel, token:c.approval?.tokenId,
             })
             if (op.kind === 'create_exchange_group') {
               const snapshot = op.config.typeId ? (await typeAccess(db, a, w, op.config.typeId)).type : null
@@ -116,6 +116,17 @@ for (const [name, fn] of Object.entries(reads))
     },
   })
 define({
+  send_exchange_update: {
+    scope:'workspace',write:true,run:(c,i)=>checked(()=>member(c,true,async(db,a,w)=>{
+      if(!c.caller.channel.startsWith('conversation-'))return forbidden()
+      const schema=x.exchangeOperations.find(s=>s.shape.kind.value===i.kind)
+      if(!schema||!['invite_exchange','publish_exchange_clarification','publish_exchange_answer','reply_exchange','reply_exchanges'].includes(i.kind))return invalid('Choose an invitation or a message to send')
+      const op=schema.parse(i)
+      if(('notify' in op && !op.notify)||('records' in op && op.records))return invalid('Review non-send changes separately')
+      await x.exchangeOperationApp(db,w,op)
+      return redactExchangeLinks(await x.commitExchangeOperation(db,{...a,actionConfirmed:true},w,op,{channel:c.caller.channel,request:c.requestId}))
+    }))
+  },
   // A send is a separate operation. It grants no ability to confirm a preview.
   send_exchange_email: {
     scope: 'workspace',
@@ -129,7 +140,7 @@ define({
           await x.exchangeOperationApp(db, w, op)
           return x.commitExchangeOperation(db, { ...a, actionConfirmed: true }, w, op, {
             channel: c.caller.channel,
-            request: c.requestId,
+            request: c.requestId,token:c.approval?.tokenId,
           })
         }),
       ),

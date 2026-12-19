@@ -19,6 +19,7 @@ function address(v: unknown) {
 
 export function sendEmail(c: Context, i: Json, activated = false) {
   return scoped(c, true, async (s) => {
+    if (c.caller.channel.startsWith('panel-') && !c.approval) forbidden('Approve this send in the panel')
     if (!s.access.orgRole || s.access.assistant?.data === 'blocked') forbidden()
     if (s.app && !s.manifest.email) forbidden('Email is not declared')
     if (s.app && !activated) fail(403, 'user_action_required', 'Use a button in the app to send an email')
@@ -114,7 +115,7 @@ export function sendEmail(c: Context, i: Json, activated = false) {
         s.app ? 10 : 0,
       ],
     )
-    await audit(s, 'email.queued', { id, sender, recipients: to.length, externalCount: outside })
+    await audit(s, 'email.queued', { id, sender, recipients: to.length, externalCount: outside, channel:c.caller.channel, token:c.approval?.tokenId })
     return { id, status: 'queued', notBefore: saved.not_before, to, subject }
   })
 }

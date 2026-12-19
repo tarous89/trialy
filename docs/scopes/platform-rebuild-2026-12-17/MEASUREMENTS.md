@@ -214,3 +214,11 @@ The two widget files measured 1,596,558 and 298,885 bytes locally. Both widget b
 The local PostgreSQL 16 run passed the core and browser suites. Chromium saved and reloaded all 16 catalog apps and uploaded and found documents in the five document-enabled apps. The recipient test used a signed-in account without membership, took its code from the isolated test outbox, cleared session storage, and reopened the room from Shared with me. After revocation the next page load denied access. The six additional catalog design checks passed with contrast warnings.
 
 Separate integration cases exercise direct and reviewed collection, read-only public views, file screening and acceptance by reference, draft storage recovery, assistant sends, an anonymous viewer, an invited editor, and revocation. No real email, external account, or production worker is required for these checks.
+
+## Phase 6 — 19 December 2026
+
+The server advertises 19 model tools and one private panel tool. The serialized tools/list result including the private descriptor was 13,191 bytes for Claude and 13,209 bytes for ChatGPT. The self-contained HTML was 1,320,988 and 1,320,989 bytes respectively in the Windows build. The panel includes a gzip-compressed compatibility frame. There is no separate widget part fetch.
+
+Stateless HTTP tests with an injected test identity exercised the two audience paths, one workspace read, the short guide and a draft build, followed by one private panel approval. The tests cover concurrent token use, wrong user, workspace, host and digest, expiry, an app share, a draft revision, direct connector reads, reviewed writes, queued mail, plan notices and scan recognition followed by search. Chromium used sandboxed frames and a local MCP Apps host simulator. No public host, OAuth grant, actual model session or live email was used.
+
+All 28 staging edits matched the current Intel source. The isolated forwarding test checked cookie isolation, header filtering, the body cap and exact paths. These checks do not measure memory in the deployed service or certify native app containment in either assistant.

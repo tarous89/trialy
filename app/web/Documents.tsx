@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { SDK } from './Compat.js'
 type Doc = Record<string, any>
 type Props = {
@@ -18,13 +18,16 @@ export function Documents({ sdk, workspaceId, appId, versionId, csrf, writable, 
   const [file, setFile] = useState<File>(),
     [ai, setAi] = useState(false),
     [progress, setProgress] = useState<number>()
+  // A slow initial list or previous search must not replace a later answer.
+  const latest = useRef(0)
   async function find(value: string) {
+    const sequence = ++latest.current
     setError('')
     try {
       const answer = await sdk(value ? 'documents.search' : 'documents.list', { query: value })
-      setResults(answer.documents)
+      if (sequence === latest.current) setResults(answer.documents)
     } catch (e: any) {
-      setError(e.message)
+      if (sequence === latest.current) setError(e.message)
     }
   }
   useEffect(() => {

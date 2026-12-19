@@ -20,3 +20,5 @@ import '../services/connectors.js'
 import '../services/mail.js'
 import '../exchange/member.js'
 import '../exchange/collection.js'
+
+import '../assistants/operations.js'

@@ -120,3 +120,23 @@ export async function platformWebhook(event: { id?: string; type?: string; data?
   const { db, billing } = await platform()
   return billing ? handleStripeEvent(db, billing, event) : false
 }
+
+import { readFile } from 'node:fs/promises'
+import { introspectAccessToken } from '@/app/lib/oauth-server'
+import { platformResource, oauthIssuer, OAUTH_SCOPE } from '@/app/lib/oauth-config'
+import { platformHttp, protectedResource } from './mcp/http.mjs'
+
+type Host='claude'|'chatgpt'
+async function authorize(token:string,audience:string){
+  const info=await introspectAccessToken(token)
+  if(!info.active || !info.sub || !String(info.scope).split(' ').includes(OAUTH_SCOPE) || info.resource!==audience)return null
+  const [user]=await getSql()`SELECT id,email,first_name AS "firstName",last_name AS "lastName" FROM users WHERE id=${info.sub}`
+  return user??null
+}
+const handlers:Partial<Record<Host,(request:Request)=>Promise<Response>>>={}
+export const platformMetadata=(host:Host)=>protectedResource(oauthIssuer()+'/oauth/intel',platformResource(host==='chatgpt'))
+export function platformMcp(host:Host,request:Request){
+  const handle=handlers[host]??=platformHttp({host,authorize,run:runPlatform,audience:platformResource(host==='chatgpt'),
+    readWidget:()=>readFile(path.join(process.cwd(),'public/platform-assets/'+host+'-workspace.html'),'utf8')})
+  return handle(request)
+}

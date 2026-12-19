@@ -102,7 +102,7 @@ function conversions(table: Table, fields: InterfaceField[], mappings: Record<st
 function editable(open: Open, operation: Json, includeArchived = false): Table {
   ownerOnly(open)
   const table = open.catalog.tables.get(String(operation.typeId))
-  if (!table || (table.archived && !includeArchived)) return notFound('Table not found')
+  if (!table || (open.access.assistant && !open.access.tables.has(table.id)) || (table.archived && !includeArchived)) return notFound('Table not found')
   if (table.version !== operation.expectedVersion) fail(409, 'stale_version', 'Table changed; preview again')
   return table
 }
@@ -200,9 +200,13 @@ export const schemaPreviews: Record<string, Kind> = {
   update_type: {
     prepare: async (context, operation) => {
       const prepared = parseTable(operation, true)
-      await checkOnly(context, open => { const plan = diff(open.catalog, editable(open, prepared), prepared.fields as InterfaceField[], false); checkColumns(open, plan.added, String(prepared.typeId)) })
-      // `calculationPreview` listed sample results of code calculations, which do not exist yet (decision B24)
-      return { operation: prepared, shown: { calculationPreview: [] } }
+      let removed:string[] = []
+      await checkOnly(context, open => {
+        const plan = diff(open.catalog, editable(open, prepared), prepared.fields as InterfaceField[], false)
+        removed=plan.archived.map(f=>f.key)
+        checkColumns(open, plan.added, String(prepared.typeId))
+      })
+      return { operation: prepared, shown: { calculationPreview: [], ...(removed.length && {websiteOnly:true,removed}) } }
     },
     apply: (context, operation, preview) => applyEdit(context, operation, preview.id),
   },
@@ -236,7 +240,7 @@ export const schemaPreviews: Record<string, Kind> = {
               }
               return { id: row.id, version: row.version, before: filled(row.data), data, state: row.archived ? 'archived' : 'draft' }
             })
-            return { beforeFields: view.fields.map(f => fieldOf(open.catalog, table, f.column)), records }
+            return { ...(plan.archived.length+plan.replaced.length>0&&{websiteOnly:true}), beforeFields: view.fields.map(f => fieldOf(open.catalog, table, f.column)), records }
           },
         }
       })

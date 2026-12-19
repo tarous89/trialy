@@ -8,7 +8,137 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+const oauthEdits = [
+  {
+    "file": "app/lib/oauth-config.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "export function fundraiseResource",
+    "replace": "export function platformResource(chatgpt=false){\n return oauthResource().replace(/\\/mcp$/, '')+(chatgpt?'/platform/chatgpt':'/platform/claude');\n}\n\nexport function fundraiseResource",
+    "marker": "export function platformResource"
+  },
+  {
+    "file": "app/lib/oauth-validation.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "feasibilityResource, fundraiseResource",
+    "replace": "feasibilityResource, platformResource,fundraiseResource",
+    "marker": "feasibilityResource, platformResource,fundraiseResource"
+  },
+  {
+    "file": "app/lib/oauth-validation.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "...(process.env.FEASIBILITY_ENABLED",
+    "replace": "...(process.env.PLATFORM_ENABLED!=='false'?[platformResource(),platformResource(true)]:[]),\n      ...(process.env.FEASIBILITY_ENABLED",
+    "marker": "[platformResource(),platformResource(true)]"
+  },
+  {
+    "file": "app/lib/oauth-account-lock.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "feasibilityResource,fundraiseResource",
+    "replace": "feasibilityResource,platformResource,fundraiseResource",
+    "marker": "feasibilityResource,platformResource,fundraiseResource"
+  },
+  {
+    "file": "app/lib/oauth-account-lock.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "||(process.env.FEASIBILITY_ENABLED",
+    "replace": "||(process.env.PLATFORM_ENABLED!=='false'&&(resource===platformResource()||resource===platformResource(true)))||(process.env.FEASIBILITY_ENABLED",
+    "marker": "resource===platformResource()"
+  },
+  {
+    "file": "app/api/account/claude/route.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "feasibilityResource,fundraiseResource",
+    "replace": "feasibilityResource,platformResource,fundraiseResource",
+    "marker": "feasibilityResource,platformResource,fundraiseResource"
+  },
+  {
+    "file": "app/api/account/claude/route.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "product==='fundraise'?",
+    "replace": "product==='platform'?platformResource():product==='fundraise'?",
+    "marker": "product==='platform'?platformResource():product==='fundraise'?"
+  },
+  {
+    "file": "app/api/account/chatgpt/route.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "feasibilityResource,fundraiseResource",
+    "replace": "feasibilityResource,platformResource,fundraiseResource",
+    "marker": "feasibilityResource,platformResource,fundraiseResource"
+  },
+  {
+    "file": "app/api/account/chatgpt/route.ts",
+    "why": "Platform OAuth audiences",
+    "anchor": "product==='fundraise'?",
+    "replace": "product==='platform'?platformResource(true):product==='fundraise'?",
+    "marker": "product==='platform'?platformResource(true):product==='fundraise'?"
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "import { feasibilityResource }",
+    "replace": "import { platformResource } from \"@/app/lib/platform-resource\";\nimport { feasibilityResource }",
+    "marker": "import { platformResource }"
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "  const isFeasibility=",
+    "replace": "  const isPlatform=[platformResource(),platformResource(true)].includes(parameters.resource);\n  const isFeasibility=",
+    "marker": "const isPlatform="
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "parameters.resource===feasibilityResource()",
+    "replace": "parameters.resource===platformResource()||parameters.resource===feasibilityResource()",
+    "marker": "parameters.resource===platformResource()||parameters.resource===feasibilityResource()"
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "    ? await hasClaudeConnection(user.id,true,parameters.clientId,isPipeline||isCtis||isOutsource||isFeasibility||isFundraise?parameters.resource:undefined)",
+    "replace": "    ? await hasClaudeConnection(user.id,true,parameters.clientId,isPipeline||isCtis||isOutsource||isFeasibility||isPlatform||isFundraise?parameters.resource:undefined)",
+    "marker": "    ? await hasClaudeConnection(user.id,true,parameters.clientId,isPipeline||isCtis||isOutsource||isFeasibility||isPlatform||isFundraise?parameters.resource:undefined)"
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "    : await hasChatGPTConnection(user.id,true,parameters.clientId,isPipeline||isCtis||isOutsource||isFeasibility||isFundraise?parameters.resource:undefined);",
+    "replace": "    : await hasChatGPTConnection(user.id,true,parameters.clientId,isPipeline||isCtis||isOutsource||isFeasibility||isPlatform||isFundraise?parameters.resource:undefined);",
+    "marker": "    : await hasChatGPTConnection(user.id,true,parameters.clientId,isPipeline||isCtis||isOutsource||isFeasibility||isPlatform||isFundraise?parameters.resource:undefined);"
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "isFeasibility,isFundraise);",
+    "replace": "isFeasibility,isFundraise,isPlatform);",
+    "marker": "isFeasibility,isFundraise,isPlatform);"
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "isFeasibility=false,isFundraise=false)",
+    "replace": "isFeasibility=false,isFundraise=false,isPlatform=false)",
+    "marker": "isFeasibility=false,isFundraise=false,isPlatform=false)"
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "isFundraise?fundraiseWording(content):content",
+    "replace": "isFundraise?fundraiseWording(content):isPlatform?platformWording(content):content",
+    "marker": "isFundraise?fundraiseWording(content):isPlatform?platformWording(content):content"
+  },
+  {
+    "file": "app/oauth/authorize/route.ts",
+    "why": "Platform OAuth consent",
+    "anchor": "const FEASIBILITY_WORDING",
+    "replace": "function platformWording(content:string){return content\n .replace('Save your search results, projects and custom views for later use in TrialAgents.', 'Read and edit permitted workspace records, build apps, work with documents and call connectors within your assistant limits. Requested emails, invitations and updates can be sent without another confirmation. You approve publication and other reviewed changes.')\n .replace('access and save research in this account','work in your TrialAgents Platform workspaces within your permissions')}\nconst FEASIBILITY_WORDING",
+    "marker": "function platformWording"
+  }
+]
+
 export const EDITS = [
+  ...oauthEdits,
   {
     file: 'package.json', why: 'install both locked Platform packages on the build host',
     marker: 'npm ci --prefix app/lib/platform/server',

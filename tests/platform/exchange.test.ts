@@ -272,11 +272,11 @@ test('public and addressed app access are bounded by share, app and current role
   assert.equal((await native(token, guest, 'me')).principal, 'guest')
   await assert.rejects(native(token, guest, 'exchange.list', [{}]), { code: 'forbidden' })
   const schema = await native(token, guest, 'schema')
-  const editable = schema.roles.find((r: any) => r.fields.some((f: any) => f.mode === 'write' && f.kind === 'text'))
-  assert.ok(editable)
-  const field = editable.fields.find((f: any) => f.mode === 'write' && f.kind === 'text').field
+  // Binding and column order is unspecified. Organizations requires only a name.
+  const editable = schema.roles.find((r: any) => r.role === 'organizations')
+  assert.ok(editable?.fields.some((f: any) => f.field === 'name' && f.mode === 'write' && f.kind === 'text'))
   const saved = await native(token, guest, 'save', [
-    [{ kind: 'create_record', role: editable.role, values: { [field]: 'From a guest' } }],
+    [{ kind: 'create_record', role: editable.role, values: { name: 'From a guest' } }],
   ])
   assert.equal(saved.rows.length, 1)
   assert.equal((await db.run('select * from platform.org_members where user_id=$1', [guest.userId])).length, 0)

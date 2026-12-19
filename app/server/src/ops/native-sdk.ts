@@ -23,9 +23,18 @@ const A = "(platform.args()->>'app')::uuid"
 const U = "platform.args()->>'user'"
 
 define({
-  native_call: {scope:'workspace', website:true, write:true, run:async (c,input) => {
+  native_call: {scope:'workspace', write:true, run:async (c,input) => {
     known(input,['appId','versionId','method','args','activated'])
     const app = uuid(input.appId,'appId')
+    if (c.caller.channel!=='website') {
+      if(!c.caller.channel.startsWith('panel-') || !['me','schema','revision','query','queryMany','aggregate','save','state.get','state.set','undo.list','undo.run','documents.list','documents.search','documents.text','documents.quote'].includes(input.method)) return forbidden()
+      await runInWorkspace(c.db,c.session,c.workspaceId,{},()=>({
+        args:{id:app,vid:uuid(input.versionId,'versionId')},
+        statements:[`select to_json(1) as r from platform.apps where id=(platform.args()->>'id')::uuid
+          and current_version_id=(platform.args()->>'vid')::uuid and runtime in ('standard','compat-v2')`],
+        read:([ok])=>ok || forbidden()
+      }))
+    }
     const session = {...c.session, requestId:randomUUID(), appId:app, nativeVersion:uuid(input.versionId,'versionId')}
     const table = (role: unknown) => ({app,role:typeof role === 'string' && role.length <= 80 ? role : invalid('Invalid role')})
     const {method,args} = input

@@ -181,7 +181,7 @@ export async function callConnector(c: Context, i: Json, activated = false, appr
         background ? JSON.stringify(req) : null,
       ],
     )
-    await audit(s, 'connector.request', { id, callId, operation: op.id })
+    await audit(s, 'connector.request', { id, callId, operation: op.id, channel:c.caller.channel, token:c.approval?.tokenId })
     return { row, callId, background }
   })
   if (plan.answer) return plan.answer

@@ -19,3 +19,7 @@ The Platform build reuses the existing website with a build-time flag. The regul
 | src/web/RecipientExchange.tsx, RecipientRoom.tsx, PublicExchange.tsx and app/web/external.ts | Retain the exchange screens and carry link credentials in same-origin requests. Load the logo through the authenticated transport. |
 | src/web/main.tsx, route-pages.ts and app/web/Shared.tsx | Add Shared with me, the app invitation and shared app entry points, and Report abuse. Keep external accounts outside the organization. |
 | app/web/NativeApp.tsx, Compat.tsx, app/frames/sdk.ts and src/frame-engine/local-runtime.ts | Expose the declared exchange methods and display the review outside the app frame. Shared apps return to Shared with me. |
+
+## Phase 6 — 19 December 2026
+
+The assistant workspace opens Home, apps, the catalog, tables and records, documents, connectors, exchange, reviews and activity inside the conversation. Standard and catalog apps use the website renderers with a private host transport. Native apps offer a website link. Draft publication shows team access, connected tables and service permissions before approval. A limit notice has one link to the website's account settings. The signed-in website can reopen an assistant review using its workspace and preview ID. Its existing session and CSRF checks apply.

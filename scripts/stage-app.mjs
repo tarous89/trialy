@@ -24,6 +24,7 @@ await applyEdits(target, { check: true })
 const lib = path.join(target, 'app/lib/platform')
 fs.rmSync(lib, { recursive: true, force: true })
 fs.cpSync(path.join(root, 'dist/platform'), lib, { recursive: true })
+fs.cpSync(path.join(root,'mcp'),path.join(lib,'mcp'),{recursive:true})
 // Install the locked compiler dependencies on the target architecture at staging time.
 execFileSync(process.platform==='win32'?'npm.cmd':'npm',['ci','--no-audit','--no-fund'],{cwd:path.join(lib,'vendor'),stdio:'inherit',shell:process.platform==='win32'})
 execFileSync(process.platform==='win32'?'npm.cmd':'npm',['ci','--omit=dev','--no-audit','--no-fund'],{cwd:path.join(lib,'server'),stdio:'inherit',shell:process.platform==='win32'})

@@ -21,5 +21,22 @@ Files the staging adds (none of them exists in Intel before): `app/lib/platform/
 Not an edit: TCP no-delay on the shared database client (DECISIONS.md B1) is set by the adapter on
 the client's `socket` option at its first use, so `db/client-config.mjs` is left as it is.
 
-Shared-service memory measurements remain a release check. Later phases add the MCP routes and
-OAuth audiences, admin and info pages.
+## Assistant endpoints
+
+The staging step copies `mcp/` into `app/lib/platform/mcp` and both self-contained panel files into
+`public/platform-assets`. Intel already supplies `@modelcontextprotocol/server` 2.4.0. The new
+`app/platform/{claude,chatgpt}` handlers run on the shared web service. Discovery is under
+`app/.well-known/oauth-protected-resource/platform/`. The ChatGPT authorize and token shims
+supply the audience only when absent. Intel checks the issuer, grant and resource.
+
+The checked edits extend Intel's OAuth configuration, audience validation, connection locks,
+consent wording and both account connection routes. The consent page explains direct sends.
+`PLATFORM_ENABLED=false` disables the handlers, metadata, shims and new audience grants.
+
+For the sibling MCP checkout run `node scripts/stage-platform-ingress.mjs /path/to/intel_mcp --check`
+before staging without the flag. The script checks the existing ingress chain and installs the
+four exact paths in `src/intel_mcp/bootstrap.py`. Test with
+`python -B -m unittest discover -s integration/shared-mcp` in an environment with httpx and Starlette.
+At release deploy the web service first. Verify both registered resources, both consent flows,
+revocation, private tool visibility and the panel in each host before publishing the plugins.
+Shared-service memory measurement, admin and information pages remain release work.

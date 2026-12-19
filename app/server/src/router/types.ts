@@ -36,7 +36,7 @@ export type Platform = {
   transport?: import('../services/transport.js').ConnectorTransport
 }
 
-export type Request = { op: string; input?: Record<string, unknown>; workspace?: string; requestId?: string; csrf?: string }
+export type Request = { op: string; approvalToken?: string; input?: Record<string, unknown>; workspace?: string; requestId?: string; csrf?: string }
 export type Response = { status: number; body: unknown }
 
 export type Context = {

@@ -78,7 +78,7 @@ export function bridge(pkg:Json,sdk:SDK){
   }
 }
 
-export function Compat({app,sdk,host,shared}:{app:Json;sdk:SDK;shared?:boolean;host:(method:string,args:any[],active:boolean)=>Promise<any>}){
+export function Compat({app,sdk,host,shared,frameDocument}:{frameDocument?:string;app:Json;sdk:SDK;shared?:boolean;host:(method:string,args:any[],active:boolean)=>Promise<any>}){
   const ref=useRef<HTMLIFrameElement>(null)
   const [message,setMessage]=useState('')
   const [ready,setReady]=useState(false)
@@ -140,9 +140,10 @@ export function Compat({app,sdk,host,shared}:{app:Json;sdk:SDK;shared?:boolean;h
       }catch(e:any){if(active)setError(e.message)}
     }
     window.addEventListener('message',receive)
-    frame.src='/api/platform/file/frame?runtime=compat'
+    if(frameDocument)frame.srcdoc=frameDocument
+    else frame.src='/api/platform/file/frame?runtime=compat'
     return ()=>{active=false;clearInterval(timer);window.removeEventListener('message',receive)}
-  },[app,sdk,host])
+  },[app,sdk,host,frameDocument])
   return error?<section role="alert">{error}</section>:<>
     {message&&<div role="status">{message}</div>}
     <iframe ref={ref} title={app.name} sandbox="allow-scripts" aria-busy={!ready} referrerPolicy="no-referrer"/>

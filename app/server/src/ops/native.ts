@@ -74,7 +74,7 @@ async function write(context: Context, input: Json) {
   const creating = input.appId === undefined
   const app = creating ? randomUUID() : uuid(input.appId,'appId')
   const vid = randomUUID()
-  const name = text(input.name,'name',120).trim()
+  const name = creating ? text(input.name,'name',120).trim() : ''
   const project = input.projectId == null ? null : uuid(input.projectId,'projectId')
   if (creating && (!name || (!project && manifest.scope === 'project'))) invalid('Choose a name and a project for project-scoped apps')
   if (!creating && (input.name !== undefined || input.projectId !== undefined)) invalid('Change the app name or project separately')
@@ -101,13 +101,13 @@ type Version = { name:string; versionId:string; version:number; draft:boolean; i
 function load(context: Context, app: string, draft?: string, kind: 'source'|'document'|'review'='document') {
   return runInWorkspace(context.db, context.session, context.workspaceId, {}, open => {
     const role = open.access.apps.get(app)?.role
-    if (!role || (open.access.assistant && (role !== 'owner' || open.access.assistant.apps === 'blocked'))) return notFound('App unavailable')
+    if (!role || (kind !== 'document' && open.access.assistant && (role !== 'owner' || open.access.assistant.apps === 'blocked'))) return notFound('App unavailable')
     if (draft || kind !== 'document') owner(open,app)
     return {
       args:{app,draft:draft ?? null,owner:role === 'owner'},
       statements:[`select json_build_object('name',a.name,'versionId',v.id,'version',a.version,'draft',v.id is distinct from a.current_version_id,
         'initial',a.current_version_id is null,'manifest',v.manifest,'digest',v.document_digest,'author',v.author,
-        'enabled',a.runtime <> 'native' or coalesce(p.enabled,true),'content',${kind === 'review' ? 'null' : 'b.content'}) as r
+        'enabled',a.runtime <> 'native' or coalesce(p.enabled,true),'content',${kind === 'review' ? 'null' : kind==='document' && context.caller.channel!=='website' ? "case when a.runtime in ('standard','compat-v2') then b.content end" : 'b.content'}) as r
         from platform.apps a join platform.app_versions v on v.workspace_id=a.workspace_id and v.app_id=a.id
           and v.id=case when platform.args()->>'draft' is not null then a.draft_version_id
             when a.current_version_id is null and (platform.args()->>'owner')::boolean then a.draft_version_id else a.current_version_id end
@@ -135,15 +135,22 @@ define({
     await openContext(c.db,c.session,c.workspaceId)
     return {guide:`Use write_app with name, files, connections and a manifest like
 {"manifest":2,"runtime":"native","entry":"main.tsx","scope":"workspace","roles":[{"role":"items","fields":[{"field":"name","kind":"text","mode":"write"}]}]}.
-Map each role to its table ID in connections. The default preview is read-only. An owner reviews and publishes it on the website. To revise, supply appId and expectedVersion with the same roles and connections.
+Map each role to its table ID in connections. The default preview is read-only. An owner tests it on the website and approves in the panel or on the website. To revise, supply appId and expectedVersion with the same roles and connections.
 Use index.html, JS, JSX, TS or TSX as entry. Script entries get a root div with id="root". Use relative imports or react 19.3.0, react-dom 19.3.0 (including react-dom/client), recharts 3.5.1, lucide-react 0.555.0, date-fns 4.1.0, htm 3.1.1, @trialagents/app and @trialagents/kit.css. CSS, JSON and local PNG, JPEG, GIF, WebP, SVG and WOFF2 assets are bundled. Send binary files as {base64:string}. Maximum 200 files, 2 MiB source and 3 MiB built document.
 Import the default SDK from @trialagents/app or use window.trialagents. Await me(), schema(), query(role,options), queryMany([{role,...options}]), aggregate(role,options), save([{kind:"create_record",role:"items",values:{name:"Example"}}],{requestKey}), undo.list(), undo.run(undoId), state.get(), state.set(value), notice(kind,message), navigate(route) or openRecord(role,id). Use id and expectedVersion on updates. Subscribe with on("data",handler). Limits are 20 requests per second, 12 queries per batch, 50 changes per save, 1 MiB per message and 4 KiB of personal state.
-Do not rely on network, cookies, localStorage, IndexedDB, workers, downloads, pop-ups or navigating forms. Declare documents as read or write, connectors as an array of {connectionId,operation}, and email as true when needed. Use documents.list/search/text/quote/upload, connectors.list/call and email.send. Writes to external services and email require a recent user action. Exchange reports capability_unavailable. Only publish trusted code. Browser isolation has known limitations.`}
+Do not rely on network, cookies, localStorage, IndexedDB, workers, downloads, pop-ups or navigating forms. Declare documents as read or write, connectors as an array of {connectionId,operation}, and email as true when needed. Use documents.list/search/text/quote/upload, connectors.list/call and email.send. Writes to external services and email require a recent user action. For declared exchange access use exchange.list, exchange.listMessages, exchange.listSubmissions and reviewed changes. Only publish trusted code. Browser isolation has known limitations.`}
   }},
   write_app:{scope:'workspace',write:true,run:write},
   read_app:{scope:'workspace',run:async (c,i) => {
     const {content, ...meta} = await load(c,uuid(i.appId,'appId'),i.draft ? uuid(i.draft,'draft') : undefined,'source')
     return {...meta,files:content.startsWith('{')?JSON.parse(content):{'index.html':content}}
+  }},
+  open_panel_app:{scope:'workspace',run:async(c,i)=>{
+    if(!c.caller.channel.startsWith('panel-')) return forbidden()
+    const id=uuid(i.appId,'appId'),draft=i.draft?uuid(i.draft,'draft'):undefined
+    const v=await load(c,id,draft)
+    if(v.manifest.runtime==='native')return {name:v.name,websiteOnly:true,url:c.platform.origin+'/apps/'+id+'?workspaceId='+c.workspaceId+(draft?'&draft='+draft:'')}
+    return v
   }},
   open_native_app:{scope:'workspace',website:true,run:(c,i) => load(c,uuid(i.appId,'appId'),i.draft ? uuid(i.draft,'draft') : undefined)},
   set_native_apps:{scope:'workspace',website:true,write:true,run:(c,i) => runInWorkspace(c.db,c.session,c.workspaceId,{write:true},open => {
@@ -159,20 +166,20 @@ Do not rely on network, cookies, localStorage, IndexedDB, workers, downloads, po
 
 definePreviews('workspace',{
   publish_app:{
-    panel:false,
     async prepare(c,input) {
       known(input,['kind','appId','versionId','teamRole'])
       const appId = uuid(input.appId,'appId'), versionId = uuid(input.versionId,'versionId')
       const v = await load(c,appId,versionId,'review')
       const teamRole = v.initial ? oneOf(input.teamRole,'teamRole',['editor','viewer','none'] as const,'editor') : null
       return {appId, operation:{kind:'publish_app',appId,versionId,teamRole,digest:v.digest},
-        shown:{name:v.name,connections:v.connections,initial:v.initial,author:v.author}}
+        shown:{name:v.name,connections:v.connections,initial:v.initial,author:v.author,permissions:{documents:v.manifest.documents??'none',email:!!v.manifest.email,connectors:v.manifest.connectors??[],exchange:!!v.manifest.exchange}}}
     },
     async apply(c,op,preview) {
       const app = uuid(op.appId,'appId')
       return runInWorkspace(c.db,c.session,c.workspaceId,{write:true},open => {
         owner(open,app)
-        return {args:{app,vid:op.versionId,teamRole:op.teamRole,how:{kind:'approval',preview:preview.id,channel:c.caller.channel}},
+        if(open.access.assistant && open.access.assistant.apps!=='edit') forbidden('App editing is disabled')
+        return {args:{app,vid:op.versionId,teamRole:op.teamRole,how:{kind:'approval',preview:preview.id,channel:c.caller.channel,token:c.approval?.tokenId}},
           statements:['select platform.publish_native() as r'], read:([row])=>row as Json}
       })
     },
