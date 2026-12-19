@@ -19,7 +19,7 @@ async function version(db: Database, workspaceId: string): Promise<number> {
 
 // Every table that feeds the snapshot, with a change of each kind. A platform table with a
 // workspace_id that is in neither list fails the test: whoever adds a table must decide.
-const NOT_ACCESS = ['columns', 'request_keys', 'previews', 'approval_tokens', 'app_access_requests']
+const NOT_ACCESS = ['columns', 'request_keys', 'previews', 'approval_tokens', 'app_access_requests', 'views']
 
 test('a change to any table the snapshot reads from raises the access version', async () => {
   const { db } = await host()
