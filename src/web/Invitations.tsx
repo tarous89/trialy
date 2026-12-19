@@ -1,3 +1,5 @@
+import {platformBuild} from '../../app/web/build.js';
+import {operation,post,translate} from '../../app/web/transport.js';
 import {InviteAccessTree} from './InviteAccessTree.js';
 import {RemoveMember} from './RemoveMember.js';
 import React,{useEffect,useState} from 'react';
@@ -16,9 +18,16 @@ export function Invitations({api,base,viewerId,onManageAccess,onSteppedDown}:{ap
 }
 export function JoinWorkspace(){
  const [token]=useState(()=>{const raw=location.hash.slice(1);if(raw){sessionStorage.setItem('trialy-invitation',raw);history.replaceState(null,'','/join');}return raw||sessionStorage.getItem('trialy-invitation')||'';}),[me,setMe]=useState<any>(null),[invite,setInvite]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[accepted,setAccepted]=useState(false);
- async function call(method='GET'){const r=await fetch('/api/invitation',{method,headers:{'Content-Type':'application/json','X-Trialy-Invitation':token,'X-CSRF-Token':me?.csrf??''},...(method==='POST'?{body:JSON.stringify({confirmed:true})}:{})});const d=await r.json();if(!r.ok)throw Error(d.message);return d;}
- useEffect(()=>{void fetch('/api/me').then(async r=>{if(r.status===401)return;if(!r.ok)throw Error('Unable to load account');setMe(await r.json());setInvite(await call());}).catch(e=>setError(e.message));},[]);
+ async function call(method='GET'){
+  if(platformBuild)return post(translate('/api/invitation',method,{token,confirmed:method==='POST'}),me?.csrf??'');
+  const r=await fetch('/api/invitation',{method,headers:{'Content-Type':'application/json','X-Trialy-Invitation':token,'X-CSRF-Token':me?.csrf??''},...(method==='POST'?{body:JSON.stringify({confirmed:true})}:{})});const d=await r.json();if(!r.ok)throw Error(d.message);return d;}
+ useEffect(()=>{
+  if(platformBuild){
+   void post(operation('me'),'').then(async account=>{setMe(account);setInvite(await call());}).catch(e=>{if(e.status!==401)setError(e.message)});
+   return;
+  }
+  void fetch('/api/me').then(async r=>{if(r.status===401)return;if(!r.ok)throw Error('Unable to load account');setMe(await r.json());setInvite(await call());}).catch(e=>setError(e.message));},[]);
  async function accept(){setBusy(true);setError('');try{await call('POST');sessionStorage.removeItem('trialy-invitation');setAccepted(true);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
- return <main style={{maxWidth:640,margin:'40px auto',padding:24}}><h1>Join a TrialAgents workspace</h1>{accepted?<><p>Your invitation was accepted.</p><a href="/">Open TrialAgents</a></>:!me?<><p>Sign in or create an account to review this invitation. Access is granted only after you confirm.</p><a href="/auth/login?join=1">Sign in or create account</a></>:invite?<><p>Signed in as {me.user.email}.</p><h2>{invite.workspace}</h2><p>Role: {invite.role}. ChatGPT inherits your permitted access, subject to owner restrictions. Table access:</p><ul>{invite.tables.map((t:any)=><li key={t.id}>{t.name}</li>)}</ul>{invite.accepted?<p>This invitation was already accepted. <a href="/">Open TrialAgents</a></p>:<button disabled={busy} onClick={()=>void accept()}>Confirm and join workspace</button>}</>:null}{error&&<p role="alert">{error}</p>}</main>;
+ return <main style={{maxWidth:640,margin:'40px auto',padding:24}}><h1>Join a TrialAgents workspace</h1>{accepted?<><p>Your invitation was accepted.</p><a href="/">Open TrialAgents</a></>:!me?<><p>Sign in or create an account to review this invitation. Access is granted only after you confirm.</p><a href={platformBuild?'/auth?return=%2Fjoin':'/auth/login?join=1'}>Sign in or create account</a></>:invite?<><p>Signed in as {me.user.email}.</p><h2>{invite.workspace}</h2><p>Role: {invite.role}. ChatGPT inherits your permitted access, subject to owner restrictions. Table access:</p><ul>{invite.tables.map((t:any)=><li key={t.id}>{t.name}</li>)}</ul>{invite.accepted?<p>This invitation was already accepted. <a href="/">Open TrialAgents</a></p>:<button disabled={busy} onClick={()=>void accept()}>Confirm and join workspace</button>}</>:null}{error&&<p role="alert">{error}</p>}</main>;
 }
 

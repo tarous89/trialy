@@ -1,0 +1,15 @@
+# Website changes · 19 December 2026
+
+The Platform build reuses the existing website with a build-time flag. The regular website and panel keep their current behavior. Paths below are relative to the repository root.
+
+| File | Change and reason |
+|---|---|
+| src/web/main.tsx | Send named calls and the remaining screen paths to the new transport. Use Intel sign-in, scope billing to the active workspace, skip old grant and telemetry calls, and remove legacy and MFA entry points in this build. |
+| src/web/AccountEntry.tsx and src/shared/AssistantLinks.tsx | Load the marks and assistant icons from the staged asset directory. |
+| src/web/Invitations.tsx | Keep the invitation in the browser fragment and session storage through sign-in. Send it only in the operation body. |
+| src/web/AccountSecurity.tsx and src/web/Connections.tsx | Use Intel password changes and personal assistant limits. Do not query or revoke research connections as Platform connections. |
+| src/web/Subscription.tsx | Render the active organization's usage and server-provided plans using the existing card styles. |
+| src/shared/ui/WorkspaceShell.tsx, src/shared/LogsPanel.tsx and src/shared/AppDuplicateDialog.tsx | Remove the automation destination, log filter and duplicate option. |
+| src/shared/AccessPanel.tsx and src/shared/AssistantLevels.tsx | Remove automation wording from the access search, sharing text and assistant description. |
+| src/shared/CreationCenter.tsx | Explain current project visibility instead of offering a restriction the server cannot save. See B52. |
+| app/web/ | The build flag, early reads, operation transport, password form and subscription cards. The deployed legacy start script is unchanged. |

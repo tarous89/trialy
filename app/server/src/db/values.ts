@@ -1,0 +1,13 @@
+// The only place that puts values into SQL text (7.1 rule 2): one dollar-quoted JSON
+// literal whose tag is random per request and is checked not to occur in the document.
+import crypto from 'node:crypto'
+
+export function valuesMessage(args: unknown): string {
+  const json = JSON.stringify(args)
+  // PostgreSQL text cannot hold a zero byte; JSON.stringify escapes it as \u0000, which
+  // jsonb refuses. Callers validate text before this point; this is the last guard.
+  if (json.includes('\\u0000')) throw new Error('a value contains a zero byte')
+  let tag: string
+  do { tag = '$q' + crypto.randomBytes(6).toString('hex') + '$' } while (json.includes(tag))
+  return `select set_config('platform.args', ${tag}${json}${tag}, true)`
+}

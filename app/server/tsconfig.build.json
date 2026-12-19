@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "noEmit": false, "declaration": true, "outDir": "../../dist/platform", "rootDir": "..", "lib": ["ES2023"], "jsx": "preserve", "sourceMap": false, "removeComments": false },
+  "include": ["src", "../shared"]
+}
