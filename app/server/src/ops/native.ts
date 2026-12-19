@@ -61,10 +61,14 @@ function bindings(open: Open, id: string | null, manifest: Json, connections: Js
 async function write(context: Context, input: Json) {
   known(input, ['appId','expectedVersion','projectId','name','manifest','files','connections'])
   const manifest = object(input.manifest)
-  known(manifest,['manifest','runtime','scope','entry','roles'])
+  known(manifest,['manifest','runtime','scope','entry','roles','documents','connectors','email'])
   if (manifest.manifest !== 2 || manifest.runtime !== 'native') invalid('Use a native v2 manifest')
   if (Buffer.byteLength(JSON.stringify(manifest)) > 65536) invalid('Manifest exceeds 64 KiB')
   oneOf(manifest.scope,'scope',['project','workspace'])
+  if(manifest.documents!==undefined)oneOf(manifest.documents,'documents',['none','read','write'])
+  if(manifest.email!==undefined&&typeof manifest.email!=='boolean')invalid('Invalid email permission')
+  if(manifest.connectors!==undefined&&(!Array.isArray(manifest.connectors)||manifest.connectors.length>30||
+    manifest.connectors.some((v:Json)=>!v||!uuid(v.connectionId,'connectionId')||typeof v.operation!=='string')))invalid('Invalid connector permission')
   const files = object(input.files)
   const creating = input.appId === undefined
   const app = creating ? randomUUID() : uuid(input.appId,'appId')
@@ -133,7 +137,7 @@ define({
 Map each role to its table ID in connections. The default preview is read-only. An owner reviews and publishes it on the website. To revise, supply appId and expectedVersion with the same roles and connections.
 Use index.html, JS, JSX, TS or TSX as entry. Script entries get a root div with id="root". Use relative imports or react 19.3.0, react-dom 19.3.0 (including react-dom/client), recharts 3.5.1, lucide-react 0.555.0, date-fns 4.1.0, htm 3.1.1, @trialagents/app and @trialagents/kit.css. CSS, JSON and local PNG, JPEG, GIF, WebP, SVG and WOFF2 assets are bundled. Send binary files as {base64:string}. Maximum 200 files, 2 MiB source and 3 MiB built document.
 Import the default SDK from @trialagents/app or use window.trialagents. Await me(), schema(), query(role,options), queryMany([{role,...options}]), aggregate(role,options), save([{kind:"create_record",role:"items",values:{name:"Example"}}],{requestKey}), undo.list(), undo.run(undoId), state.get(), state.set(value), notice(kind,message), navigate(route) or openRecord(role,id). Use id and expectedVersion on updates. Subscribe with on("data",handler). Limits are 20 requests per second, 12 queries per batch, 50 changes per save, 1 MiB per message and 4 KiB of personal state.
-Do not rely on network, cookies, localStorage, IndexedDB, workers, downloads, pop-ups or navigating forms. Documents, connectors, exchange and email report capability_unavailable. Only publish trusted code. Browser isolation has known limitations.`}
+Do not rely on network, cookies, localStorage, IndexedDB, workers, downloads, pop-ups or navigating forms. Declare documents as read or write, connectors as an array of {connectionId,operation}, and email as true when needed. Use documents.list/search/text/quote/upload, connectors.list/call and email.send. Writes to external services and email require a recent user action. Exchange reports capability_unavailable. Only publish trusted code. Browser isolation has known limitations.`}
   }},
   write_app:{scope:'workspace',write:true,run:write},
   read_app:{scope:'workspace',run:async (c,i) => {

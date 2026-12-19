@@ -33,6 +33,7 @@ export type Platform = {
   frameUrl: string         // the app frame document (12.3), under /api/platform/file/
   accounts: Accounts
   billing?: Billing
+  transport?: import('../services/transport.js').ConnectorTransport
 }
 
 export type Request = { op: string; input?: Record<string, unknown>; workspace?: string; requestId?: string; csrf?: string }

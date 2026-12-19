@@ -108,10 +108,17 @@ export async function save(db: Database, session: Session, workspaceId: string, 
       return await runInWorkspace(db, session, workspaceId, { write: true, requestKey }, context => {
         last = context
         const built = build(context, attempt)
+        const places = built.groups.flatMap(g => g.view.table.columns.filter(f=>f.kind==='document').flatMap(f=>
+          [...g.creates,...g.updates].filter(r=>Object.hasOwn(r.values,f.physical)).map(r=>({
+            table:g.view.table.id,row:r.id,field:f.physical,versions:[r.values[f.physical]].flat().filter(Boolean)
+          }))))
+        if(places.length&&context.access.assistant?.data==='blocked')forbidden()
         const compiled = compileSave(built.groups, ['s'], !!requestKey, built.people)
         return {
-          statements: requestKey ? ['select to_json(platform.claim_request_key()) as r', compiled.statement] : [compiled.statement],
-          args: { s: compiled.args },
+          statements: [
+            ...(requestKey ? ['select to_json(platform.claim_request_key()) as r'] : []),
+            ...(places.length ? ['select platform.attach_documents() as r'] : []), compiled.statement],
+          args: { s: compiled.args, ...(places.length && {places,documentTables:[...context.access.tables.keys()]}) },
           // begin_request read the revisions before this save raised one per table written
           read: (results, rev) => { const saved = results[results.length - 1] as Saved; return { ...saved, dataRev: rev + Object.keys(saved.revs ?? {}).length } },
         }

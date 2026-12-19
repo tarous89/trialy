@@ -23,16 +23,22 @@ export const sdk = `<script>
   })
   const call = (method, ...args) => new Promise((resolve,reject) => {
     const id = ++sequence
-    const timer = setTimeout(() => { waiting.delete(id); reject(new Error('The app request timed out.')) }, 30000)
+    const timer = setTimeout(() => { waiting.delete(id); reject(new Error('The app request timed out.')) }, method==='connectors.call'?130000:method==='documents.upload'?600000:30000)
     waiting.set(id, {resolve,reject,timer})
     send({type:'call', id, method, args})
   })
-  // Phase 3 apps can detect missing services without sending payloads to the host.
+  // Exchange arrives in Phase 5.
   const unavailable = () => Promise.reject(Object.assign(new Error('This capability is unavailable'), {code:'capability_unavailable'}))
   window.trialagents = Object.freeze({
-    documents: { list:unavailable, search:unavailable, text:unavailable, quote:unavailable, upload:unavailable },
-    connectors: { list:unavailable, call:unavailable },
-    email: { send:unavailable },
+    documents: {
+      list: (options={})=>call('documents.list',options),
+      search: query=>call('documents.search',typeof query==='string'?{query}:query),
+      text: (versionId,offset=0)=>call('documents.text',{versionId,offset}),
+      quote: (versionId,quote)=>call('documents.quote',{versionId,quote}),
+      upload: context=>call('documents.upload',context)
+    },
+    connectors: { list:()=>call('connectors.list'),call:(id,op,params={},options={})=>call('connectors.call',id,op,params,options) },
+    email: { send:message=>call('email.send',{...message,requestKey:message.requestKey||crypto.randomUUID()}) },
     exchange: new Proxy({}, {get: (_, key) => key === 'then' ? undefined : unavailable}),
     me: async () => ({...await call('me'), viewport:{width:innerWidth,height:innerHeight}}),
     schema: () => call('schema'),

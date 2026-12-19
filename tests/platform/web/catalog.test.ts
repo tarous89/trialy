@@ -2,6 +2,9 @@ import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
+import {upload} from '../../../app/server/src/services/documents.js'
+import {extractOne} from '../../../app/server/src/services/extraction.js'
+import {randomUUID} from 'node:crypto'
 import {chromium} from 'playwright'
 import {host,closeHost,newAccount} from '../host.js'
 import {call,caller,platformFor} from '../router-host.js'
@@ -20,6 +23,13 @@ test('the 16 catalog apps run in the real browser engine against PostgreSQL',asy
   await page.route('**/*',async r=>{
     const url=new URL(r.request().url()),p=url.pathname
     if(url.origin!==platform.origin)return r.abort()
+    if(p==='/api/platform/upload'){
+      const q=url.searchParams
+      const result=await upload({db,platform,workspaceId:workspace,caller:owner,requestId:randomUUID(),
+        session:{userId:owner.userId,principal:'person',appId:q.get('appId'),nativeVersion:q.get('versionId')!}},
+        {action:'part',uploadId:q.get('uploadId'),offset:Number(q.get('offset'))},r.request().postDataBuffer()!)
+      return r.fulfill({json:result})
+    }
     if(p==='/api/platform'){
       const {op,input,workspace}=r.request().postDataJSON()
       if(op==='native_call')methods.push(input.method)
@@ -59,6 +69,20 @@ test('the 16 catalog apps run in the real browser engine against PostgreSQL',asy
     try{
       await page.locator('iframe[aria-busy="false"],main [role=alert]').first().waitFor({timeout:8000})
       const content=await frame.locator('#surface').innerText({timeout:1000})
+      if(['Contracts','CRO Selection','Data Room','Partnerships','Investor Updates'].includes(entry.name)){
+        const docs=page.getByRole('button',{name:'Documents',exact:true})
+        await docs.click({timeout:3000})
+        await page.getByLabel('Choose document').setInputFiles({name:'Evidence.txt',mimeType:'text/plain',buffer:Buffer.from('bluebird evidence')})
+        await page.getByRole('button',{name:'Upload',exact:true}).click()
+        await page.getByRole('dialog',{name:'App documents'}).waitFor({state:'hidden',timeout:6000})
+        while(await extractOne(db)){}
+        await docs.click()
+        await page.getByLabel('Search document text').fill('bluebird')
+        await page.getByRole('button',{name:'Search',exact:true}).click()
+        await page.getByRole('dialog').getByText('bluebird evidence').waitFor({timeout:4000})
+        await page.getByRole('button',{name:'Close',exact:true}).click()
+        console.log('Uploaded and found evidence in',entry.name)
+      }
       const settings=frame.locator('[data-action="nav:settings"]').first()
       await settings.click({timeout:3000})
       if(entry.name==='Runway')await frame.locator('[data-action="setup"]').first().click({timeout:3000})

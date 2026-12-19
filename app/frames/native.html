@@ -36,7 +36,7 @@ addEventListener('message', event => {
   try {
     const json = JSON.stringify(m)
     if (json.length > 1048576 || new TextEncoder().encode(json).length > 1048576) return exceeded()
-    send({type:'app',message:JSON.parse(json)})
+    send({type:'app',message:JSON.parse(json),activated:navigator.userActivation?.isActive===true})
   } catch { exceeded() }
 })
 send({type:'shell-ready'})

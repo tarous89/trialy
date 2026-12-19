@@ -26,6 +26,8 @@ fs.rmSync(lib, { recursive: true, force: true })
 fs.cpSync(path.join(root, 'dist/platform'), lib, { recursive: true })
 // Install the locked compiler dependencies on the target architecture at staging time.
 execFileSync(process.platform==='win32'?'npm.cmd':'npm',['ci','--no-audit','--no-fund'],{cwd:path.join(lib,'vendor'),stdio:'inherit',shell:process.platform==='win32'})
+execFileSync(process.platform==='win32'?'npm.cmd':'npm',['ci','--omit=dev','--no-audit','--no-fund'],{cwd:path.join(lib,'server'),stdio:'inherit',shell:process.platform==='win32'})
+fs.copyFileSync(path.join(root,'scripts/platform-worker.mjs'),path.join(target,'scripts/platform-worker.mjs'))
 fs.copyFileSync(path.join(root, 'integration/intel-app/adapter.ts'), path.join(lib, 'adapter.ts'))
 fs.cpSync(path.join(root, 'integration/intel-app/app'), path.join(target, 'app'), { recursive: true })
 

@@ -38,6 +38,7 @@ export function bridge(pkg:Json,sdk:SDK){
     return results
   }
   async function read(name:string,input:Json){
+    if(['documents.list','documents.text','documents.quote','documents.search','connectors.list'].includes(name))return sdk(name,input??{})
     switch(name){
       case 'records.readMany':return {results:await pages(input.reads)}
       case 'records.read':return (await pages([input]))[0]
@@ -76,7 +77,7 @@ export function bridge(pkg:Json,sdk:SDK){
   }
 }
 
-export function Compat({app,sdk}:{app:Json;sdk:SDK}){
+export function Compat({app,sdk,host}:{app:Json;sdk:SDK;host:(method:string,args:any[],active:boolean)=>Promise<any>}){
   const ref=useRef<HTMLIFrameElement>(null)
   const [message,setMessage]=useState('')
   const [ready,setReady]=useState(false)
@@ -110,12 +111,24 @@ export function Compat({app,sdk}:{app:Json;sdk:SDK}){
         }
         if(m.kind==='trialy.engine'&&m.status==='unavailable') throw Error('This app needs WebAssembly. '+m.reason)
         if(m.channel!==channel)return
-        if(m.kind==='trialy.reads'){
+        if(m.kind==='trialy.document'&&m.action==='upload'){
+          const doc=await host('documents.upload',[],true)
+          if(doc)post('trialy.uploaded',{context:m.context,versionId:doc.versionId})
+        }else if(m.kind==='trialy.reads'){
           setReady(false)
           post('trialy.reads-result',{id:m.id,results:await data.fill(m.reads)})
         }else if(m.kind==='trialy.event'&&m.optimistic){
           setReady(false)
-          try{await data.save(m.changes)}
+          try{
+            const service=m.changes.find((item:Json)=>item.kind==='service')
+            if(service){
+              if(m.changes.length!==1||!['click','submit'].includes(m.event?.kind))throw Error('Use a separate action for this request')
+              const i=service.input
+              if(service.name==='email.send')await host(service.name,[{...i,requestKey:i.requestKey??crypto.randomUUID()}],true)
+              else if(service.name==='connectors.call')await host(service.name,[i.connectionId,i.operation,i.parameters,i],true)
+              else throw Error('Unsupported request')
+            }else await data.save(m.changes)
+          }
           catch(e:any){post('trialy.server-idle',{failed:true});setMessage(e.message);setReady(true);return}
           post('trialy.server-idle',await history().catch(()=>({undoActions:[]})))
           setMessage('Saved')
@@ -127,7 +140,7 @@ export function Compat({app,sdk}:{app:Json;sdk:SDK}){
     window.addEventListener('message',receive)
     frame.src='/api/platform/file/frame?runtime=compat'
     return ()=>{active=false;clearInterval(timer);window.removeEventListener('message',receive)}
-  },[app,sdk])
+  },[app,sdk,host])
   return error?<section role="alert">{error}</section>:<>
     {message&&<div role="status">{message}</div>}
     <iframe ref={ref} title={app.name} sandbox="allow-scripts" aria-busy={!ready} referrerPolicy="no-referrer"/>

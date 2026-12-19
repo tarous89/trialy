@@ -13,3 +13,6 @@ The Platform build reuses the existing website with a build-time flag. The regul
 | src/shared/AccessPanel.tsx and src/shared/AssistantLevels.tsx | Remove automation wording from the access search, sharing text and assistant description. |
 | src/shared/CreationCenter.tsx | Explain current project visibility instead of offering a restriction the server cannot save. See B52. |
 | app/web/ | The build flag, early reads, operation transport, password form and subscription cards. The deployed legacy start script is unchanged. |
+| app/web/NativeApp.tsx, Documents.tsx and native.css | Show document controls, app email recipients and subject with Cancel, and connector operation notices outside app content. |
+| app/web/Compat.tsx, src/frame-engine/local-runtime.ts and src/shared/frontend-frame.ts | Connect catalog apps to the document and connector APIs. Route outbound actions through the host. |
+| src/shared/ConnectorsPanel.tsx and src/web/main.tsx | Use Platform connector reviews, sender configuration and preview operations. Pass the session CSRF token to the upload dialog. |

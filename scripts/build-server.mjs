@@ -25,6 +25,7 @@ for (const entry of fs.readdirSync(out, { recursive: true, withFileTypes: true }
   files++
 }
 fs.cpSync(path.join(root, 'app/server/schema'), path.join(out, 'server/schema'), { recursive: true })
+for (const name of ['package.json','package-lock.json']) fs.copyFileSync(path.join(root,'app/server',name),path.join(out,'server',name))
 const { tsImport } = await import('tsx/esm/api')
 const { kitCss } = await tsImport('../src/shared/app-kit.ts', import.meta.url)
 fs.mkdirSync(path.join(out,'vendor'),{recursive:true})

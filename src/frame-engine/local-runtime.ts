@@ -83,8 +83,16 @@ export function createLocalApp({app,version,store,input}:{app:EngineApp;version:
      saves.push({kind:'undo',undoId:value?.undoId});return JSON.stringify({status:'saving'});
     }
     if(input.platformRuntime&&name==='records.propose')return JSON.stringify({error:'capability_unavailable'});
-    if(input.platformRuntime&&name==='tools.list')return JSON.stringify([...RECORD_READS,'records.save','undo.list','undo.run']);
-    if(input.platformRuntime&&/^(exchange|documents|connectors|actions|functions|email)\./.test(name))return JSON.stringify({unavailable:true,error:'capability_unavailable',rows:[],documents:[],results:[]});
+    if(input.platformRuntime&&name==='tools.list')return JSON.stringify([...RECORD_READS,'records.save','undo.list','undo.run','documents.list','documents.search','documents.text','documents.quote','connectors.list','connectors.call','email.send']);
+    if(input.platformRuntime&&['connectors.call','email.send'].includes(name)){
+     if(!['click','submit'].includes(event?.kind))return JSON.stringify({error:'user_action_required'});
+     saves.push({kind:'service',name,input:value});return JSON.stringify({status:'pending'});
+    }
+    if(input.platformRuntime&&name==='connectors.list'){
+     const hit=store.get(name,value);if(hit)return JSON.stringify(hit.result);
+     misses.push({name,input:value});return JSON.stringify({pending:true,connections:[]});
+    }
+    if(input.platformRuntime&&/^(exchange|actions|functions)\./.test(name))return JSON.stringify({unavailable:true,error:'capability_unavailable',rows:[],documents:[],results:[]});
     if(SEEDED_READS.has(name)){
      const hit=store.get(name,value);
      if(hit){if('error' in hit)throw new Error(hit.error);return JSON.stringify(hit.result??null);}

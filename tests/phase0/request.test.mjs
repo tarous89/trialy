@@ -75,7 +75,7 @@ test('a batch of 12 queries, and a save of 50 changes, are one flight in the spl
   assert.equal(saved.results[0].n, 50)
 })
 
-test('without TCP_NODELAY on the shared client a request above 1 KB takes two round trips', async () => {
+test('without TCP_NODELAY the large request takes two flights on Linux and at most two on Windows loopback', async () => {
   const nagle = await intelClient(proxy.url, { max: 1, noDelay: false })
   try {
     const flights = {}
@@ -88,7 +88,10 @@ test('without TCP_NODELAY on the shared client a request above 1 KB takes two ro
       flights[size] = proxy.flights()
     }
     console.log('flights of the split form with Nagle on, by size of the values', flights)
-    assert.equal(flights[4000], 2)
+    // Windows loopback can acknowledge the first packet before the second write.
+    // The production Linux baseline and the one-flight requirement above stay strict.
+    if (process.platform === 'win32') assert.ok([1, 2].includes(flights[4000]))
+    else assert.equal(flights[4000], 2)
   } finally { await nagle.end() }
 })
 
@@ -160,9 +163,15 @@ test('a schema change in progress refuses requests at once, and never queues beh
   const exclusive = `select pg_try_advisory_xact_lock(hashtextextended('${A.id}', 0)) as got`
   const holder = adminClient(DATABASE_URL, { max: 1 })
   try {
-    // a schema change holds the exclusive lock for 1.5 s
-    const change = holder.begin(async t => { const [{ got }] = await t.unsafe(exclusive); assert.equal(got, true); await t.unsafe('select pg_sleep(1.5)') })
-    await pause(200)
+    // Wait for the lock itself. Opening a new connection can exceed 200 ms.
+    const ready = Promise.withResolvers()
+    const change = holder.begin(async t => {
+      const [{ got }] = await t.unsafe(exclusive)
+      assert.equal(got, true)
+      ready.resolve()
+      await t.unsafe('select pg_sleep(1.5)')
+    })
+    await Promise.race([ready.promise, change])
     const started = performance.now()
     await assert.rejects(sendSplit(sql, S.request(context(A), [S.page(tableA, { status: 'active', offset: 0 }, ['q', 0])])), { code: 'PV004' })
     assert.ok(performance.now() - started < 300, 'the refused reader waited')
@@ -173,7 +182,16 @@ test('a schema change in progress refuses requests at once, and never queues beh
     // while a reader runs, the schema change does not get the lock and does not wait
     const sleep = { text: 'select to_json(pg_sleep(0.8)) as r' }
     const reader = sendSplit(sql, { args: context(A), statements: [sleep] })
-    await pause(200)
+    const until = performance.now() + 3000
+    for (;;) {
+      const [r] = await holder.unsafe(`select exists(select 1 from pg_locks
+        where locktype='advisory' and granted and mode='ShareLock'
+        and classid::bigint=(hashtextextended('${A.id}',0)>>32 & 4294967295)
+        and objid::bigint=(hashtextextended('${A.id}',0) & 4294967295)) as locked`)
+      if (r.locked) break
+      assert.ok(performance.now()<until,'reader did not acquire its lock')
+      await pause(10)
+    }
     const tried = performance.now()
     const [{ got }] = await holder.begin(t => t.unsafe(exclusive))
     assert.equal(got, false)

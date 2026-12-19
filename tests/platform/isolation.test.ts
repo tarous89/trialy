@@ -14,7 +14,7 @@ import { PlatformError, stateOf } from '../../app/server/src/db/errors.js'
 after(closeHost)
 
 // Tables without a workspace: no row policy, and no privilege for workspace roles.
-const GLOBAL_TABLES = ['templates', 'organizations', 'org_members', 'workspaces', 'org_audit', 'schema_applied', 'plans', 'org_usage', 'stripe_events', 'invitations']
+const GLOBAL_TABLES = ['mail_events', 'mail_blocked', 'templates', 'organizations', 'org_members', 'workspaces', 'org_audit', 'schema_applied', 'plans', 'org_usage', 'stripe_events', 'invitations']
 
 async function workspaceWithData(db: Database) {
   const w = await newWorkspace(db)

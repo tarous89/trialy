@@ -188,3 +188,15 @@ Home speed test run alone with PLATFORM_TEST_SPEED=1. These times measure router
 The built website ran in Chromium with the real router and database. Playwright supplied the HTTP wrapper, identity and a billing test double. Tests loaded Home, Database, Logs, Access, Team, Account and Subscription, created a project, added a company and verified it after a reload. They checked the member view excludes billing. Screenshots are review artifacts. Visual comparison with the previous service remains open.
 
 Two staging runs on local copies of the four targeted Intel files at c0bb7e2 applied all seven edits once. The staged server registered 77 operations. The full Intel production build, shared runtime memory gate, live host sessions and Stripe test-mode cycle remain open. No running service was modified.
+
+## Phase 3 and Phase 4 acceptance, 19 Dec 2026
+
+On the isolated Windows test host with PostgreSQL 16, the Phase 4 core suite passed 64 of 64 tests in 106.66 seconds against a fresh database. The protocol suite passed 11 of 11. The earlier Phase 3 baseline on PR #216 passed all five CI jobs.
+
+- A published app called the local HTTPS service. The handler observed zero held Platform database connections. Replaying a request key made no second call. The same test exercised a reviewed write and a background request.
+- The HTTPS test inbox accepted one message for each sender. Two workers competing for one message made one delivery. Cancelling an app message restored its allowance. Ten outside sends were queued on Free, the eleventh failed with plan_limit and the customer's send left the count at ten. A tampered event failed verification. Replaying a signed bounce applied it once and suppressed further delivery.
+- A 25 MiB text upload in 25 parts took 2.367 seconds through extraction and search. The test also checks preflight refusal at the Free storage ceiling, restricted record attachments and recognized text on a scan.
+- Chromium exercised all 16 catalog apps through their own save forms and fresh reads. Contracts, CRO Selection, Data Room, Partnerships and Investor Updates each uploaded and found a file. The website harness supplies the HTTP wrapper and identity.
+- In an isolated copy of the seven affected Intel files, ten edits applied once. A second pass found all ten already present. The staged worker ran one cycle against an isolated database after clean production installs of both packages.
+
+These runs did not use live email credentials, deploy the shared Intel service or measure its full memory budget. Exchange delivery and recipient verification belong to Phase 5. The D35 browser isolation risks remain open.

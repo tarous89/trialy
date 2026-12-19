@@ -1,5 +1,9 @@
 // The frame never chooses a router operation, app id, principal or table id.
 // Only the trusted host adds the identity of the version it opened.
+import {sendEmail} from '../services/mail.js'
+import {callConnector} from '../services/dispatch.js'
+import {listConnections} from '../services/connectors.js'
+import { documents,upload } from '../services/documents.js'
 import { randomUUID } from 'node:crypto'
 import { listUndo,undo } from '../records/undo.js'
 import { define } from '../router/route.js'
@@ -17,7 +21,7 @@ const U = "platform.args()->>'user'"
 
 define({
   native_call: {scope:'workspace', website:true, write:true, run:async (c,input) => {
-    known(input,['appId','versionId','method','args'])
+    known(input,['appId','versionId','method','args','activated'])
     const app = uuid(input.appId,'appId')
     const session = {...c.session, requestId:randomUUID(), appId:app, nativeVersion:uuid(input.versionId,'versionId')}
     const table = (role: unknown) => ({app,role:typeof role === 'string' && role.length <= 80 ? role : invalid('Invalid role')})
@@ -25,7 +29,20 @@ define({
     if (!Array.isArray(args) || Buffer.byteLength(JSON.stringify(input)) > 1048576) invalid('Invalid app message')
     const [arg, options] = args
     const base = [c.db,session,c.workspaceId] as const
+    const context={...c,session}
     switch (method) {
+      case 'email.send':return sendEmail(context,object(arg),input.activated===true)
+      case 'connectors.list':return listConnections(context)
+      case 'connectors.call':return callConnector(context,{connectionId:arg,operation:options,parameters:args[2],requestKey:args[3]?.requestKey??randomUUID(),records:args[3]?.records},input.activated===true)
+      case 'documents.list':
+      case 'documents.search':
+      case 'documents.quote':
+      case 'documents.text':
+        return documents(context,{...object(arg??{}),action:method.slice(10)})
+      case 'documents.begin':
+      case 'documents.abort':
+      case 'documents.finish':
+        return upload(context,{...object(arg),action:method.slice(10)})
       case 'query':
         return queryRecords(...base,{...object(options),table:table(arg)})
       case 'queryMany': {

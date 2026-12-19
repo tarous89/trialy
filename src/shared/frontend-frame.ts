@@ -280,6 +280,10 @@ export const FRAME_SCRIPT=String.raw`(()=>{'use strict';
    for(const el of root.querySelectorAll('[data-action]')){const k=el.getAttribute('data-action');if(k&&marks.includes(prefix(k))){const holder=el.closest('td,.cell,label')||el;holder.style.background='#fdecea';holder.title=message;}}
    const waiting=held;held=[];for(const e of waiting)dispatch(e);
    return;}
+  if(platformOnly&&v.kind==='trialy.uploaded'&&browserApp){
+   store.seed([],true);pendingReads.clear();eventSeq++;
+   dispatch({kind:'change',action:'document:uploaded:'+v.context,value:v.versionId,form:{}});return;
+  }
   if(platformOnly&&v.kind==='trialy.refresh'&&!serverBusy&&browserApp){
    if(v.undoActions)localInput.undoActions=v.undoActions;
    store.seed([],true);pendingReads.clear();eventSeq++;

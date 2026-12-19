@@ -110,7 +110,7 @@ definePreviews('workspace',{
         const digest=sha(content)
         const inserted=await tx.unsafe('insert into platform.app_blobs(workspace_id,digest,content) values($1,$2,$3) on conflict do nothing returning digest',[w,digest,content])
         if(inserted.length) await tx.unsafe('select platform.claim_storage($1)',[Buffer.byteLength(content)])
-        const manifest={manifest:2,runtime,scope:'workspace',roles:t.roles.filter(r=>map[r.role]).map(r=>({role:r.role,contract:r.contract,
+        const manifest={manifest:2,runtime,scope:'workspace',documents:!simple&&/documents\.(list|search|text|quote)/.test(t.source)?'write':'none',roles:t.roles.filter(r=>map[r.role]).map(r=>({role:r.role,contract:r.contract,
           fields:r.fields.map(f=>({field:f.key,kind:f.kind,mode:r.readOnly?'read':'write'}))}))}
         await tx.unsafe('insert into platform.app_versions(id,workspace_id,app_id,author,manifest,source_digest,document_digest) values($1,$2,$3,$4,$5::jsonb,$6,$6)',[versionId,w,appId,user,JSON.stringify(manifest),digest])
         await tx.unsafe("select set_config('search_path',$1,true)",[change.schema+', pg_temp'])

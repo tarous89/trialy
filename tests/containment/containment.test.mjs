@@ -65,6 +65,7 @@ addEventListener('message', async event => {
     const document_ = await (await fetch('/app?variant=' + variant)).text()
     shell.contentWindow.postMessage({ type: 'load', document: document_ }, '*')
   } else if (event.data.type === 'app' && event.data.message.type === 'results') window.received = event.data.message
+  else if (event.data.type === 'app' && event.data.message.type === 'call') window.activation.push(event.data.activated)
 })
 </script>`)
     } else if (url.pathname === '/shell') {
@@ -75,6 +76,14 @@ addEventListener('message', async event => {
     } else if (url.pathname === '/app') {
       const origin = `http://127.0.0.1:${collectorPort}`
       response.setHeader('Content-Type', 'text/plain; charset=utf-8')
+      if(url.searchParams.get('variant')==='activation'){
+        response.end(`<button>Send</button><script>
+          const call=()=>parent.postMessage({type:'call',method:'email.send',activated:true},'*')
+          call()
+          document.querySelector('button').onclick=call
+        </script>`)
+        return
+      }
       response.end(hostile.replaceAll('__OUT__', origin).replaceAll('__HOST__', `http://127.0.0.1:${host.address().port}`)
         .replaceAll('__STUN__', `127.0.0.1:${stun.address().port}`).replaceAll('__VARIANT__', url.searchParams.get('variant')))
     } else if (url.pathname === '/favicon.ico') {
@@ -114,6 +123,14 @@ for (const engine of ['chromium', 'firefox', 'webkit']) {
     const browser = await launcher.launch({ executablePath: executable(engine) })
     const report = {}
     try {
+      const activation = await browser.newPage()
+      await activation.goto(servers.hostUrl+'/host?variant=activation')
+      await activation.waitForFunction(()=>window.activation.length===1)
+      assert.deepEqual(await activation.evaluate(()=>window.activation),[false], 'app cannot forge activation')
+      await activation.frameLocator('#shell').frameLocator('iframe').getByRole('button').click()
+      await activation.waitForFunction(()=>window.activation.length===2)
+      assert.deepEqual(await activation.evaluate(()=>window.activation),[false,true], 'shell sees a trusted click')
+      await activation.close()
       for (const variant of VARIANTS) {
         servers.reset()
         const context = await browser.newContext()

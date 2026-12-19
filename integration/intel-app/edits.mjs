@@ -10,6 +10,24 @@ import path from 'node:path'
 
 export const EDITS = [
   {
+    file: 'package.json', why: 'install both locked Platform packages on the build host',
+    marker: 'npm ci --prefix app/lib/platform/server',
+    anchor: 'npm ci && bash scripts/build-max-worker.sh',
+    replace: 'npm ci && npm ci --prefix app/lib/platform/server --omit=dev --no-audit --no-fund && npm ci --prefix app/lib/platform/vendor --omit=dev --no-audit --no-fund && bash scripts/build-max-worker.sh',
+  },
+  {
+    file: 'scripts/service-workers.mjs', why: 'run delivery after the CTIS catalog is ready',
+    marker: "deferred.push('platform-worker.mjs')",
+    anchor: "if(process.env.FUNDRAISE_ENABLED!=='false')deferred.push('fundraise-worker.mjs')",
+    after: "\nif(process.env.PLATFORM_ENABLED!=='false')deferred.push('platform-worker.mjs')",
+  },
+  {
+    file: 'scripts/start-render.mjs', why: 'start the supervisor when only Platform is enabled',
+    marker: "||process.env.PLATFORM_ENABLED!=='false'",
+    anchor: "||process.env.FUNDRAISE_ENABLED!=='false'){",
+    replace: "||process.env.FUNDRAISE_ENABLED!=='false'||process.env.PLATFORM_ENABLED!=='false'){",
+  },
+  {
     file: 'proxy.ts', why: 'host routing: the single-page app and its page routes on platform.trialagents.com',
     marker: '"/platform-app"',
     anchor: '  // TrialAgents CTIS: only "/" is the app',

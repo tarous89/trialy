@@ -11,3 +11,7 @@
 .native-review button { margin: 22px 10px 0 0 }
 .native-review h2 { font-size: 18px }
 .native-page [role=alert] { color: #962e20 }
+.native-page .app-documents { max-height: 48vh; background: #f7fafc; border-bottom: 1px solid #dfe5ec }
+.app-documents fieldset, .app-documents form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px }
+.app-documents li { padding: 5px 0 }
+.app-documents input[type=search] { min-width: 220px; padding: 7px; border: 1px solid #b8c5d4; border-radius: 6px }
