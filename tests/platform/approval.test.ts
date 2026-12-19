@@ -62,3 +62,34 @@ test('a confirmation on the wrong route cannot consume a preview', async () => {
   assert.equal((await call(platform, owner, 'commit_change', input)).status, 410)
   assert.equal((await confirm()).status, 200)
 })
+
+test('an install retries the entire approval after a concurrent reader releases the workspace', { timeout: 15000 }, async t => {
+  const { platform, owner, workspace } = await setup()
+  const { db } = platform
+  const at = { workspace }
+  const catalog = await call(platform, owner, 'list_app_templates', {}, at)
+  const templateId = (catalog.body as { templates: { id: string }[] }).templates[0].id
+  const prepared = await call(platform, owner, 'prepare_workspace_change', { operation: { kind: 'install_app', templateId } }, at)
+  const { id, digest } = prepared.body as { id: string; digest: string }
+  const confirm = () => call(platform, owner, 'confirm_workspace_change', { previewId: id, digest, confirmed: true }, at)
+
+  // Keep the real shared lock until the first approval has rolled back and
+  // released its connection. No timing assumption about the database or runner.
+  let releaseReader!: () => void
+  const rolledBack = new Promise<void>(resolve => { releaseReader = resolve })
+  const approve = db.approval.bind(db)
+  const attempts = t.mock.method(db, 'approval', async (w: string, run: (scoped: Database) => Promise<unknown>) => {
+    try { return await approve(w, run) }
+    finally { releaseReader() }
+  })
+  let installing!: ReturnType<typeof confirm>
+  await db.transaction(async tx => {
+    await tx.unsafe('select pg_advisory_xact_lock_shared(hashtextextended($1, 0))', [workspace])
+    installing = confirm()
+    await rolledBack
+  })
+  const result = await installing
+  assert.equal(result.status, 200, JSON.stringify(result.body))
+  assert.ok(attempts.mock.callCount() >= 2)
+  assert.deepEqual(await confirm(), result)
+})

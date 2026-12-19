@@ -200,3 +200,11 @@ On the isolated Windows test host with PostgreSQL 16, the Phase 4 core suite pas
 - In an isolated copy of the seven affected Intel files, ten edits applied once. A second pass found all ten already present. The staged worker ran one cycle against an isolated database after clean production installs of both packages.
 
 These runs did not use live email credentials, deploy the shared Intel service or measure its full memory budget. Exchange delivery and recipient verification belong to Phase 5. The D35 browser isolation risks remain open.
+
+### Follow-up checks on 19 Dec 2026
+
+A separate run passed a 25 MiB text file with content throughout all 25 parts to the staged worker. The worker started its extraction thread and search found the marker in the final part. Elapsed time was 5.840 seconds including upload and 4.746 seconds from worker start through search. The daily measurement recorded 26,214,400 file bytes.
+
+A concurrent reader holding the shared workspace lock reproduced a 503 during app installation. The added regression test waits for rollback, releases the reader, and checks that the original confirmation succeeds on retry and returns the same receipt on replay. The wait occurs outside the approval transaction. The browser test also checks the actual connector approval link, payload display before dispatch, and cancellation of an app email.
+
+The two widget files measured 1,596,558 and 298,885 bytes locally. Both widget build modes passed the loading-speed suite with the original size limits.

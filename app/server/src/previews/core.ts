@@ -4,6 +4,7 @@
 // prepared against and to the acting principal: when any of them changed, confirmation
 // answers the interface's "changed since review" error and nothing is applied.
 import crypto from 'node:crypto'
+import { retrySchemaLock } from '../catalog/change.js'
 import { fail, invalid, notFound } from '../db/errors.js'
 import { runInWorkspace } from '../records/context.js'
 import type { Context } from '../router/types.js'
@@ -113,7 +114,7 @@ function mayApprove(context: Context, kind: PreviewKind): void {
 export async function confirmPreview(family: Family, context: Context, input: { previewId?: unknown; digest?: unknown; confirmed?: unknown }): Promise<Json> {
   if (input.confirmed !== true) invalid('confirmed: Invalid input: expected true')
   if (typeof input.digest !== 'string' || !HEX64.test(input.digest)) invalid('digest: expected 64 hexadecimal characters')
-  return context.db.approval(context.workspaceId, async db => {
+  return retrySchemaLock(() => context.db.approval(context.workspaceId, async db => {
     const scoped = { ...context, db, platform: { ...context.platform, db } }
     const stored = await load(scoped, input.previewId, true)
     if (!stored || stored.discarded) return gone(family)
@@ -137,7 +138,7 @@ export async function confirmPreview(family: Family, context: Context, input: { 
       `with u as (update platform.previews p set consumed_at = now(), result = platform.args()->'result' where ${MINE}
         and p.consumed_at is null and p.discarded_at is null returning 1) select platform.require_rows(count(*), 1) from u`)
     return result
-  })
+  }))
 }
 
 export async function discardPreview(family: Family, context: Context, input: { previewId?: unknown }): Promise<Json> {
