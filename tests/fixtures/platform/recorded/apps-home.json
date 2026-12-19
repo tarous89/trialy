@@ -10,69 +10,69 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
-     "createdAt": "2026-12-18T19:19:52.042Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.287Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "name": "Company directory",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.368Z",
+     "updatedAt": "2026-12-18T20:26:51.647Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
      "name": "Dose calculator",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "226660cf-7581-4352-905b-cd8d57017ad8"
+      "16854383-9f8a-4efe-a552-5eae6cb46ca9"
      ],
-     "updatedAt": "2026-12-18T19:19:52.216Z",
+     "updatedAt": "2026-12-18T20:26:51.475Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "e3556b58-398b-4678-87c3-6e2065694937",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
      "name": "Study tracker",
      "kind": "tracker",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.097Z",
+     "updatedAt": "2026-12-18T20:26:51.348Z",
      "description": "",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 3,
    "nextOffset": null,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 1,
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 1,
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -86,34 +86,34 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "name": "Company directory",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.368Z",
+     "updatedAt": "2026-12-18T20:26:51.647Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 1,
    "nextOffset": null,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 0
    },
-   "revision": "1cb21fe10b227f5bde4b009ac03ee392f52e3e5b8d9da6a44e7864e864e8c5a8"
+   "revision": "5165e905544bfc36ae7596ac9f66435cd3164387026b0334aa2bf8f408601d77"
   }
  },
  {
@@ -130,9 +130,9 @@
    "total": 0,
    "nextOffset": null,
    "archivedApps": {
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "31c084296527e853f9804c477fd7d76ddeffd9118d8235c48dfb586467b7be41"
+   "revision": "16a86b1f17fd055133145f5cf2933b7f30fbb3e2201f448624ceb3748f90fea6"
   }
  },
  {
@@ -146,55 +146,55 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
-     "createdAt": "2026-12-18T19:19:52.042Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.287Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "name": "Company directory",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.368Z",
+     "updatedAt": "2026-12-18T20:26:51.647Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
      "name": "Dose calculator",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "226660cf-7581-4352-905b-cd8d57017ad8"
+      "16854383-9f8a-4efe-a552-5eae6cb46ca9"
      ],
-     "updatedAt": "2026-12-18T19:19:52.216Z",
+     "updatedAt": "2026-12-18T20:26:51.475Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 3,
    "nextOffset": 2,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 1,
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 1,
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -241,69 +241,69 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
-     "createdAt": "2026-12-18T19:19:52.042Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.287Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "name": "Company directory",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.368Z",
+     "updatedAt": "2026-12-18T20:26:51.647Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
      "name": "Dose calculator",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "226660cf-7581-4352-905b-cd8d57017ad8"
+      "16854383-9f8a-4efe-a552-5eae6cb46ca9"
      ],
-     "updatedAt": "2026-12-18T19:19:52.216Z",
+     "updatedAt": "2026-12-18T20:26:51.475Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "e3556b58-398b-4678-87c3-6e2065694937",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
      "name": "Study tracker",
      "kind": "tracker",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.097Z",
+     "updatedAt": "2026-12-18T20:26:51.348Z",
      "description": "",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 3,
    "nextOffset": null,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 1,
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 1,
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -324,69 +324,69 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
-     "createdAt": "2026-12-18T19:19:52.042Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.287Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "name": "Company directory",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.368Z",
+     "updatedAt": "2026-12-18T20:26:51.647Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
      "name": "Dose calculator",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "226660cf-7581-4352-905b-cd8d57017ad8"
+      "16854383-9f8a-4efe-a552-5eae6cb46ca9"
      ],
-     "updatedAt": "2026-12-18T19:19:52.216Z",
+     "updatedAt": "2026-12-18T20:26:51.475Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "e3556b58-398b-4678-87c3-6e2065694937",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
      "name": "Study tracker",
      "kind": "tracker",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.097Z",
+     "updatedAt": "2026-12-18T20:26:51.348Z",
      "description": "",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 3,
    "nextOffset": null,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 1,
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 1,
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -407,34 +407,34 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "name": "Company directory",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.368Z",
+     "updatedAt": "2026-12-18T20:26:51.647Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 1,
    "nextOffset": null,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 0
    },
-   "revision": "1cb21fe10b227f5bde4b009ac03ee392f52e3e5b8d9da6a44e7864e864e8c5a8"
+   "revision": "5165e905544bfc36ae7596ac9f66435cd3164387026b0334aa2bf8f408601d77"
   }
  },
  {
@@ -455,41 +455,41 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
-     "createdAt": "2026-12-18T19:19:52.042Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.287Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
      "name": "Dose calculator",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "226660cf-7581-4352-905b-cd8d57017ad8"
+      "16854383-9f8a-4efe-a552-5eae6cb46ca9"
      ],
-     "updatedAt": "2026-12-18T19:19:52.216Z",
+     "updatedAt": "2026-12-18T20:26:51.475Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 1,
    "nextOffset": null,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 1,
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 1,
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -502,7 +502,7 @@
    "offset": 0,
    "limit": 20,
    "query": "",
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "kind": "tracker",
    "sort": "updated"
   },
@@ -510,41 +510,41 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
-     "createdAt": "2026-12-18T19:19:52.042Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.287Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "e3556b58-398b-4678-87c3-6e2065694937",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
      "name": "Study tracker",
      "kind": "tracker",
      "source": "component",
      "projectIds": [
-      "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+      "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
      ],
-     "updatedAt": "2026-12-18T19:19:52.097Z",
+     "updatedAt": "2026-12-18T20:26:51.348Z",
      "description": "",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 1,
    "nextOffset": null,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 1,
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 1,
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -565,41 +565,41 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
-     "createdAt": "2026-12-18T19:19:52.042Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.287Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [
     {
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
      "name": "Dose calculator",
      "kind": "generic",
      "source": "component",
      "projectIds": [
-      "226660cf-7581-4352-905b-cd8d57017ad8"
+      "16854383-9f8a-4efe-a552-5eae6cb46ca9"
      ],
-     "updatedAt": "2026-12-18T19:19:52.216Z",
+     "updatedAt": "2026-12-18T20:26:51.475Z",
      "description": "Saved custom interface",
      "placementVersion": 0,
      "canMove": true,
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "total": 3,
    "nextOffset": 2,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 1,
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 1,
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -620,26 +620,26 @@
   "response": {
    "projects": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "name": "Oncology programme",
-     "createdAt": "2026-12-18T19:19:52.021Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.265Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
-     "createdAt": "2026-12-18T19:19:52.042Z",
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+     "createdAt": "2026-12-18T20:26:51.287Z",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
     }
    ],
    "resources": [],
    "total": 0,
    "nextOffset": null,
    "archivedApps": {
-    "c72fdae2-06e2-4317-9b29-0cb9417bc3bc": 1,
-    "f1823e12-f510-487d-b408-4bb9afc91dd2": 0
+    "20f18c8e-edde-46fb-bc52-c9a798e20531": 1,
+    "74f22bd5-d54d-4014-ae04-38143ec0afb0": 0
    },
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -666,7 +666,7 @@
   "input": {},
   "status": 200,
   "response": {
-   "revision": "a523efa3a3abaa570b9cd1d5e6bc112dbf3619f0911d96413d4eab202a8f4186"
+   "revision": "e97ae9ff3383954dc4810e7b388515121b0f07bfb1b2e1a38bb1de1016db052b"
   }
  },
  {
@@ -678,7 +678,7 @@
   "input": {},
   "status": 200,
   "response": {
-   "revision": "1cb21fe10b227f5bde4b009ac03ee392f52e3e5b8d9da6a44e7864e864e8c5a8"
+   "revision": "5165e905544bfc36ae7596ac9f66435cd3164387026b0334aa2bf8f408601d77"
   }
  },
  {
@@ -703,16 +703,16 @@
   "input": {
    "items": [
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397"
     }
    ]
   },
@@ -720,8 +720,8 @@
   "response": {
    "snapshots": [
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
      "snapshot": {
       "kind": "table",
       "tabs": [
@@ -739,27 +739,27 @@
         "SYN-100 synthetic study",
         "Phase 1",
         "Planned",
-        "28fe7390-ebc4-4fdc-90a9-13c13c9da41e"
+        "89c3509a-eacb-470e-ae94-08b7a1febbc3"
        ],
        [
         "SYN-101 synthetic study",
         "Phase 2",
         "Recruiting",
-        "40238432-9a22-4b85-852f-afd0e9dbe205"
+        "6a78c21e-1b05-4376-9f72-e27bbc1324a4"
        ],
        [
         "SYN-102 synthetic study",
         "Phase 3",
         "Closed",
-        "3baa90f6-582c-49f2-a67a-29ef1b917e2e"
+        "769f3d63-80f9-4123-ab0d-1c4c3eeef886"
        ]
       ],
       "total": 9
      }
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "snapshot": {
       "kind": "fields",
       "columns": [
@@ -781,16 +781,16 @@
   "input": {
    "items": [
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397"
     }
    ]
   },
@@ -798,8 +798,8 @@
   "response": {
    "snapshots": [
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "snapshot": {
       "kind": "fields",
       "columns": [
@@ -835,16 +835,16 @@
   "input": {
    "items": [
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397"
     }
    ]
   },
@@ -862,168 +862,168 @@
   "input": {
    "items": [
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     },
     {
-     "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-     "id": "e3556b58-398b-4678-87c3-6e2065694937"
+     "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90"
     }
    ]
   },
@@ -1038,23 +1038,23 @@
   "op": "list_workspace_projects",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "workspaceFoundation": true,
    "nodes": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
-     "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "kind": "project",
      "name": "Oncology programme",
      "parent_id": null,
      "version": 0,
-     "created_at": "2026-12-18T19:19:52.021Z",
+     "created_at": "2026-12-18T20:26:51.265Z",
      "allowed_users": null,
      "ai_enabled": true,
      "archived": false,
@@ -1062,13 +1062,13 @@
      "effective_archived": false
     },
     {
-     "id": "226660cf-7581-4352-905b-cd8d57017ad8",
-     "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+     "id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "kind": "project",
      "name": "Operations",
      "parent_id": null,
      "version": 0,
-     "created_at": "2026-12-18T19:19:52.042Z",
+     "created_at": "2026-12-18T20:26:51.287Z",
      "allowed_users": null,
      "ai_enabled": true,
      "archived": false,
@@ -1083,23 +1083,23 @@
   "op": "list_workspace_projects",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "workspaceFoundation": true,
    "nodes": [
     {
-     "id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
-     "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+     "id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "kind": "project",
      "name": "Oncology programme",
      "parent_id": null,
      "version": 0,
-     "created_at": "2026-12-18T19:19:52.021Z",
+     "created_at": "2026-12-18T20:26:51.265Z",
      "allowed_users": null,
      "ai_enabled": true,
      "archived": false,
@@ -1114,9 +1114,9 @@
   "op": "list_workspace_projects",
   "actor": "outsider",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 404,
   "response": {
@@ -1129,13 +1129,13 @@
   "op": "list_workspace_projects",
   "actor": "outsider",
   "method": "GET",
-  "path": "/api/workspaces/f1823e12-f510-487d-b408-4bb9afc91dd2/organization",
+  "path": "/api/workspaces/74f22bd5-d54d-4014-ae04-38143ec0afb0/organization",
   "input": {
-   "workspaceId": "f1823e12-f510-487d-b408-4bb9afc91dd2"
+   "workspaceId": "74f22bd5-d54d-4014-ae04-38143ec0afb0"
   },
   "status": 200,
   "response": {
-   "workspaceId": "f1823e12-f510-487d-b408-4bb9afc91dd2",
+   "workspaceId": "74f22bd5-d54d-4014-ae04-38143ec0afb0",
    "workspaceFoundation": true,
    "nodes": []
   }
@@ -1160,16 +1160,16 @@
   "op": "list_project_components",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/components",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": [
    {
-    "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
-    "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-    "project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "name": "Company directory",
     "format": "frontend-js",
     "bindings": [
@@ -1179,13 +1179,13 @@
        "stage",
        "funding"
       ],
-      "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0"
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
      }
     ],
     "version": 0,
     "archived": false,
-    "created_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
-    "created_at": "2026-12-18T19:19:52.368Z",
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:51.647Z",
     "allowed_users": null,
     "ai_enabled": true,
     "execution": [],
@@ -1193,7 +1193,7 @@
     "source_access": "bindings",
     "resource_kind": "generic",
     "manifest": null,
-    "home_project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "home_project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "home_placement_version": 0,
     "archived_at": null,
     "archived_by": null,
@@ -1203,16 +1203,16 @@
     "app_role": "owner"
    },
    {
-    "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
-    "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-    "project_id": "226660cf-7581-4352-905b-cd8d57017ad8",
+    "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "project_id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
     "name": "Dose calculator",
     "format": "frontend-js",
     "bindings": [],
     "version": 0,
     "archived": false,
-    "created_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
-    "created_at": "2026-12-18T19:19:52.216Z",
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:51.475Z",
     "allowed_users": null,
     "ai_enabled": true,
     "execution": [],
@@ -1220,26 +1220,26 @@
     "source_access": "workspace",
     "resource_kind": "generic",
     "manifest": null,
-    "home_project_id": "226660cf-7581-4352-905b-cd8d57017ad8",
+    "home_project_id": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
     "home_placement_version": 0,
     "archived_at": null,
     "archived_by": null,
     "deleted_at": null,
-    "team_default_role": "editor",
+    "team_default_role": "none",
     "project_archived": false,
     "app_role": "owner"
    },
    {
-    "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
-    "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-    "project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "name": "Retired notes",
     "format": "frontend-js",
     "bindings": [],
     "version": 1,
     "archived": true,
-    "created_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
-    "created_at": "2026-12-18T19:19:52.423Z",
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:51.708Z",
     "allowed_users": null,
     "ai_enabled": true,
     "execution": [],
@@ -1247,19 +1247,19 @@
     "source_access": "workspace",
     "resource_kind": "generic",
     "manifest": null,
-    "home_project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "home_project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "home_placement_version": 0,
-    "archived_at": "2026-12-18T19:19:52.465Z",
-    "archived_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
+    "archived_at": "2026-12-18T20:26:51.761Z",
+    "archived_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
     "deleted_at": null,
     "team_default_role": "editor",
     "project_archived": false,
     "app_role": "owner"
    },
    {
-    "id": "e3556b58-398b-4678-87c3-6e2065694937",
-    "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-    "project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "name": "Study tracker",
     "format": "frontend-js",
     "bindings": [
@@ -1276,7 +1276,7 @@
        "enrolment",
        "blinded"
       ],
-      "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f"
+      "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d"
      },
      {
       "fields": [
@@ -1285,13 +1285,13 @@
        "funding",
        "headcount"
       ],
-      "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0"
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
      }
     ],
     "version": 0,
     "archived": false,
-    "created_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
-    "created_at": "2026-12-18T19:19:52.097Z",
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:51.348Z",
     "allowed_users": null,
     "ai_enabled": true,
     "execution": [],
@@ -1307,7 +1307,7 @@
        "mode": "write",
        "field": "title",
        "label": "Title",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1316,7 +1316,7 @@
        "mode": "write",
        "field": "phase",
        "label": "Phase",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1325,7 +1325,7 @@
        "mode": "write",
        "field": "status",
        "label": "Status",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1334,7 +1334,7 @@
        "mode": "write",
        "field": "sponsor",
        "label": "Sponsor",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1343,7 +1343,7 @@
        "mode": "write",
        "field": "sites",
        "label": "Sites",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1352,7 +1352,7 @@
        "mode": "write",
        "field": "lead",
        "label": "Study lead",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1361,7 +1361,7 @@
        "mode": "write",
        "field": "start_date",
        "label": "Start date",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1370,7 +1370,7 @@
        "mode": "write",
        "field": "budget",
        "label": "Budget",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1379,7 +1379,7 @@
        "mode": "write",
        "field": "enrolment",
        "label": "Enrolment",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1388,7 +1388,7 @@
        "mode": "write",
        "field": "blinded",
        "label": "Blinded",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1397,7 +1397,7 @@
        "mode": "write",
        "field": "name",
        "label": "Name",
-       "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0",
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
        "schemaVersion": 0
       },
       {
@@ -1406,7 +1406,7 @@
        "mode": "write",
        "field": "stage",
        "label": "Stage",
-       "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0",
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
        "schemaVersion": 0
       },
       {
@@ -1415,7 +1415,7 @@
        "mode": "write",
        "field": "funding",
        "label": "Funding",
-       "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0",
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
        "schemaVersion": 0
       },
       {
@@ -1424,13 +1424,13 @@
        "mode": "write",
        "field": "headcount",
        "label": "Headcount",
-       "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0",
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
        "schemaVersion": 0
       }
      ],
      "version": 1
     },
-    "home_project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "home_project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "home_placement_version": 0,
     "archived_at": null,
     "archived_by": null,
@@ -1446,16 +1446,16 @@
   "op": "list_project_components",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/components",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": [
    {
-    "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
-    "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-    "project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "name": "Company directory",
     "format": "frontend-js",
     "bindings": [
@@ -1465,13 +1465,13 @@
        "stage",
        "funding"
       ],
-      "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0"
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
      }
     ],
     "version": 0,
     "archived": false,
-    "created_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
-    "created_at": "2026-12-18T19:19:52.368Z",
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:51.647Z",
     "allowed_users": null,
     "ai_enabled": true,
     "execution": [],
@@ -1479,7 +1479,7 @@
     "source_access": "bindings",
     "resource_kind": "generic",
     "manifest": null,
-    "home_project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "home_project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "home_placement_version": 0,
     "archived_at": null,
     "archived_by": null,
@@ -1495,17 +1495,17 @@
   "op": "list_project_components",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/components?projectId=6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components?projectId=2c308b1f-d1da-4e7a-8fcb-644af11f055b",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b"
   },
   "status": 200,
   "response": [
    {
-    "id": "7a2eb526-ab87-4ff1-8a99-94e3e79306ee",
-    "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-    "project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "name": "Company directory",
     "format": "frontend-js",
     "bindings": [
@@ -1515,13 +1515,13 @@
        "stage",
        "funding"
       ],
-      "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0"
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
      }
     ],
     "version": 0,
     "archived": false,
-    "created_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
-    "created_at": "2026-12-18T19:19:52.368Z",
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:51.647Z",
     "allowed_users": null,
     "ai_enabled": true,
     "execution": [],
@@ -1529,7 +1529,7 @@
     "source_access": "bindings",
     "resource_kind": "generic",
     "manifest": null,
-    "home_project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "home_project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "home_placement_version": 0,
     "archived_at": null,
     "archived_by": null,
@@ -1539,16 +1539,16 @@
     "app_role": "owner"
    },
    {
-    "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
-    "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-    "project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "name": "Retired notes",
     "format": "frontend-js",
     "bindings": [],
     "version": 1,
     "archived": true,
-    "created_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
-    "created_at": "2026-12-18T19:19:52.423Z",
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:51.708Z",
     "allowed_users": null,
     "ai_enabled": true,
     "execution": [],
@@ -1556,19 +1556,19 @@
     "source_access": "workspace",
     "resource_kind": "generic",
     "manifest": null,
-    "home_project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "home_project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "home_placement_version": 0,
-    "archived_at": "2026-12-18T19:19:52.465Z",
-    "archived_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
+    "archived_at": "2026-12-18T20:26:51.761Z",
+    "archived_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
     "deleted_at": null,
     "team_default_role": "editor",
     "project_archived": false,
     "app_role": "owner"
    },
    {
-    "id": "e3556b58-398b-4678-87c3-6e2065694937",
-    "workspace_id": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-    "project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "name": "Study tracker",
     "format": "frontend-js",
     "bindings": [
@@ -1585,7 +1585,7 @@
        "enrolment",
        "blinded"
       ],
-      "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f"
+      "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d"
      },
      {
       "fields": [
@@ -1594,13 +1594,13 @@
        "funding",
        "headcount"
       ],
-      "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0"
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
      }
     ],
     "version": 0,
     "archived": false,
-    "created_by": "cddd7a92-f77e-41d2-b27a-921c69555671",
-    "created_at": "2026-12-18T19:19:52.097Z",
+    "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "created_at": "2026-12-18T20:26:51.348Z",
     "allowed_users": null,
     "ai_enabled": true,
     "execution": [],
@@ -1616,7 +1616,7 @@
        "mode": "write",
        "field": "title",
        "label": "Title",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1625,7 +1625,7 @@
        "mode": "write",
        "field": "phase",
        "label": "Phase",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1634,7 +1634,7 @@
        "mode": "write",
        "field": "status",
        "label": "Status",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1643,7 +1643,7 @@
        "mode": "write",
        "field": "sponsor",
        "label": "Sponsor",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1652,7 +1652,7 @@
        "mode": "write",
        "field": "sites",
        "label": "Sites",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1661,7 +1661,7 @@
        "mode": "write",
        "field": "lead",
        "label": "Study lead",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1670,7 +1670,7 @@
        "mode": "write",
        "field": "start_date",
        "label": "Start date",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1679,7 +1679,7 @@
        "mode": "write",
        "field": "budget",
        "label": "Budget",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1688,7 +1688,7 @@
        "mode": "write",
        "field": "enrolment",
        "label": "Enrolment",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1697,7 +1697,7 @@
        "mode": "write",
        "field": "blinded",
        "label": "Blinded",
-       "typeId": "49e39036-2853-4a0f-aa1a-36630ba5a46f",
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
        "schemaVersion": 0
       },
       {
@@ -1706,7 +1706,7 @@
        "mode": "write",
        "field": "name",
        "label": "Name",
-       "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0",
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
        "schemaVersion": 0
       },
       {
@@ -1715,7 +1715,7 @@
        "mode": "write",
        "field": "stage",
        "label": "Stage",
-       "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0",
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
        "schemaVersion": 0
       },
       {
@@ -1724,7 +1724,7 @@
        "mode": "write",
        "field": "funding",
        "label": "Funding",
-       "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0",
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
        "schemaVersion": 0
       },
       {
@@ -1733,13 +1733,13 @@
        "mode": "write",
        "field": "headcount",
        "label": "Headcount",
-       "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0",
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
        "schemaVersion": 0
       }
      ],
      "version": 1
     },
-    "home_project_id": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+    "home_project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
     "home_placement_version": 0,
     "archived_at": null,
     "archived_by": null,
@@ -1755,9 +1755,9 @@
   "op": "list_project_components",
   "actor": "outsider",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/components",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 404,
   "response": {
@@ -1770,20 +1770,20 @@
   "op": "move_tool",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/tools/move",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/tools/move",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "toolId": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "toolId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
    "source": "component",
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "expectedVersion": 0,
    "confirmed": true
   },
   "status": 200,
   "response": {
    "status": "saved",
-   "toolId": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "toolId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "version": 1
   }
  },
@@ -1792,12 +1792,12 @@
   "op": "move_tool",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/tools/move",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/tools/move",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "toolId": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "toolId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
    "source": "component",
-   "projectId": "226660cf-7581-4352-905b-cd8d57017ad8",
+   "projectId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
    "expectedVersion": 50,
    "confirmed": true
   },
@@ -1812,12 +1812,12 @@
   "op": "move_tool",
   "actor": "member",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/tools/move",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/tools/move",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "toolId": "e3556b58-398b-4678-87c3-6e2065694937",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "toolId": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
    "source": "component",
-   "projectId": "226660cf-7581-4352-905b-cd8d57017ad8",
+   "projectId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
    "expectedVersion": 0,
    "confirmed": true
   },
@@ -1832,12 +1832,12 @@
   "op": "move_tool",
   "actor": "member",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/tools/move",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/tools/move",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "toolId": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "toolId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
    "source": "component",
-   "projectId": "226660cf-7581-4352-905b-cd8d57017ad8",
+   "projectId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
    "expectedVersion": 1,
    "confirmed": true
   },
@@ -1852,20 +1852,20 @@
   "op": "move_tool",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/tools/move",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/tools/move",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "toolId": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "toolId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
    "source": "component",
-   "projectId": "226660cf-7581-4352-905b-cd8d57017ad8",
+   "projectId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
    "expectedVersion": 1,
    "confirmed": true
   },
   "status": 200,
   "response": {
    "status": "saved",
-   "toolId": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
-   "projectId": "226660cf-7581-4352-905b-cd8d57017ad8",
+   "toolId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
+   "projectId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
    "version": 2
   }
  },
@@ -1874,10 +1874,10 @@
   "op": "move_tool",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/tools/move",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/tools/move",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "toolId": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "toolId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
    "source": "component",
    "projectId": null,
    "expectedVersion": 2,
@@ -1894,12 +1894,12 @@
   "op": "move_tool",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/tools/move",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/tools/move",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "toolId": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "toolId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
    "source": "component",
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "expectedVersion": 0
   },
   "status": 400,
@@ -1913,12 +1913,12 @@
   "op": "move_tool",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/tools/move",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/tools/move",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "toolId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "toolId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "source": "component",
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "expectedVersion": 0,
    "confirmed": true
   },
@@ -1933,23 +1933,23 @@
   "op": "list_archived_items",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=apps",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=apps",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "apps"
   },
   "status": 200,
   "response": {
    "kind": "apps",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "count": 1,
    "items": [
     {
      "kind": "app",
-     "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+     "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
      "name": "Retired notes",
      "version": 1,
-     "archivedAt": "2026-12-18T19:19:52.465Z",
+     "archivedAt": "2026-12-18T20:26:51.761Z",
      "canRestore": true,
      "canDelete": true,
      "deleteBlockedReason": null,
@@ -1967,15 +1967,15 @@
   "op": "list_archived_items",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=tables",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=tables",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "tables"
   },
   "status": 200,
   "response": {
    "kind": "tables",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "count": 0,
    "items": [],
    "policy": "Archived items are hidden from search, totals, exports, pickers and default lists. Permanent deletion is a human owner action on the TrialAgents website."
@@ -1986,9 +1986,9 @@
   "op": "list_archived_items",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=fields",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=fields",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "fields"
   },
   "status": 400,
@@ -2002,15 +2002,15 @@
   "op": "list_archived_items",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=automations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=automations",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "automations"
   },
   "status": 200,
   "response": {
    "kind": "automations",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "count": 0,
    "items": [],
    "policy": "Archived items are hidden from search, totals, exports, pickers and default lists. Permanent deletion is a human owner action on the TrialAgents website."
@@ -2021,16 +2021,16 @@
   "op": "list_archived_items",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=apps&summaryOnly=true",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=apps&summaryOnly=true",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "apps",
    "summaryOnly": true
   },
   "status": 200,
   "response": {
    "kind": "apps",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "count": 1,
    "items": [],
    "summaryOnly": true
@@ -2041,24 +2041,24 @@
   "op": "list_archived_items",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=apps&brief=true",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=apps&brief=true",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "apps",
    "brief": true
   },
   "status": 200,
   "response": {
    "kind": "apps",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "count": 1,
    "items": [
     {
      "kind": "app",
-     "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+     "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
      "name": "Retired notes",
      "version": 1,
-     "archivedAt": "2026-12-18T19:19:52.465Z",
+     "archivedAt": "2026-12-18T20:26:51.761Z",
      "canRestore": true,
      "canDelete": true,
      "deleteBlockedReason": null
@@ -2072,15 +2072,15 @@
   "op": "list_archived_items",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=apps",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=apps",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "apps"
   },
   "status": 200,
   "response": {
    "kind": "apps",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "count": 0,
    "items": [],
    "policy": "Archived items are hidden from search, totals, exports, pickers and default lists. Permanent deletion is a human owner action on the TrialAgents website."
@@ -2091,16 +2091,16 @@
   "op": "list_archived_items",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=fields&typeId=cb444e26-c952-4cd9-ad62-de62016fb0c0",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=fields&typeId=070562ef-a416-4333-ba6e-46c61a8b43a7",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "fields",
-   "typeId": "cb444e26-c952-4cd9-ad62-de62016fb0c0"
+   "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
   },
   "status": 200,
   "response": {
    "kind": "fields",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "count": 0,
    "items": [],
    "policy": "Archived items are hidden from search, totals, exports, pickers and default lists. Permanent deletion is a human owner action on the TrialAgents website."
@@ -2111,9 +2111,9 @@
   "op": "list_archived_items",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived?kind=records",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived?kind=records",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "records"
   },
   "status": 400,
@@ -2127,26 +2127,26 @@
   "op": "prepare_workspace_change",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/previews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "operation": {
     "kind": "archive_component",
-    "componentId": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+    "componentId": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
     "expectedVersion": 1,
     "archived": false
    }
   },
   "status": 200,
   "response": {
-   "id": "6d739e0d-8066-4471-b413-fd1da917b1be",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "id": "10d63e70-f8ba-4842-aadf-07d441b5e4ad",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "workspaceFoundation": true,
    "temporary": true,
    "reviewState": "ready",
    "body": {
     "kind": "archive_component",
-    "componentId": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+    "componentId": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
     "expectedVersion": 1,
     "archived": false
    },
@@ -2158,7 +2158,7 @@
     "unavailable": [],
     "automationsRestoredDisabled": 0
    },
-   "digest": "370410144eeb640b2535e97bdfe1d6e5ac61306602ec4d5d8e96a5bce1cdcfdf"
+   "digest": "7492f09345d9c17ea7a8c028b3cb52b6d7afef8ccad35ad761f24da3b855ea9c"
   }
  },
  {
@@ -2166,19 +2166,19 @@
   "op": "confirm_workspace_change",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/previews/6d739e0d-8066-4471-b413-fd1da917b1be/confirm",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/10d63e70-f8ba-4842-aadf-07d441b5e4ad/confirm",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "previewId": "6d739e0d-8066-4471-b413-fd1da917b1be",
-   "digest": "370410144eeb640b2535e97bdfe1d6e5ac61306602ec4d5d8e96a5bce1cdcfdf",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "10d63e70-f8ba-4842-aadf-07d441b5e4ad",
+   "digest": "7492f09345d9c17ea7a8c028b3cb52b6d7afef8ccad35ad761f24da3b855ea9c",
    "confirmed": true
   },
   "status": 200,
   "response": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "workspaceFoundation": true,
    "status": "saved",
-   "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+   "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
    "version": 2
   }
  },
@@ -2187,26 +2187,26 @@
   "op": "prepare_workspace_change",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/previews",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "operation": {
     "kind": "archive_component",
-    "componentId": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+    "componentId": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
     "expectedVersion": 2,
     "archived": true
    }
   },
   "status": 200,
   "response": {
-   "id": "10db9850-f648-48d4-adde-03e98ea6be91",
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "id": "9c98c78c-c696-469f-8dc6-2414a5b8848e",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "workspaceFoundation": true,
    "temporary": true,
    "reviewState": "ready",
    "body": {
     "kind": "archive_component",
-    "componentId": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+    "componentId": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
     "expectedVersion": 2,
     "archived": true
    },
@@ -2220,7 +2220,7 @@
     "automationsPaused": 0,
     "retains": "Tables, records, fields and history stay. Automations are paused and come back switched off if you restore the app."
    },
-   "digest": "2dd4035d3f9e0084ff103c02ea4768e931726161dff95ab5b4b639e17fd170b6"
+   "digest": "0f4d985f2c7235df33f29def60c837854e66163a0bc40cfb6dbf4d1c22735154"
   }
  },
  {
@@ -2228,19 +2228,19 @@
   "op": "confirm_workspace_change",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/previews/10db9850-f648-48d4-adde-03e98ea6be91/confirm",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/9c98c78c-c696-469f-8dc6-2414a5b8848e/confirm",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "previewId": "10db9850-f648-48d4-adde-03e98ea6be91",
-   "digest": "2dd4035d3f9e0084ff103c02ea4768e931726161dff95ab5b4b639e17fd170b6",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "9c98c78c-c696-469f-8dc6-2414a5b8848e",
+   "digest": "0f4d985f2c7235df33f29def60c837854e66163a0bc40cfb6dbf4d1c22735154",
    "confirmed": true
   },
   "status": 200,
   "response": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "workspaceFoundation": true,
    "status": "saved",
-   "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+   "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
    "version": 3
   }
  },
@@ -2249,11 +2249,11 @@
   "op": "delete_archived_item",
   "actor": "member",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived/delete",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived/delete",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "app",
-   "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+   "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
    "confirmed": true
   },
   "status": 403,
@@ -2267,11 +2267,11 @@
   "op": "delete_archived_item",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived/delete",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived/delete",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "app",
-   "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d"
+   "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7"
   },
   "status": 400,
   "response": {
@@ -2284,11 +2284,11 @@
   "op": "delete_archived_item",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived/delete",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived/delete",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "app",
-   "id": "b163c412-b8cc-49ab-aaaa-834a70c8cb92",
+   "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
    "confirmed": true
   },
   "status": 409,
@@ -2302,18 +2302,18 @@
   "op": "delete_archived_item",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived/delete",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived/delete",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "app",
-   "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+   "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
    "confirmed": true
   },
   "status": 200,
   "response": {
    "status": "deleted",
    "kind": "app",
-   "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+   "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
    "keeps": []
   }
  },
@@ -2322,11 +2322,11 @@
   "op": "delete_archived_item",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/archived/delete",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/archived/delete",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "kind": "app",
-   "id": "44709aec-9c8f-43fe-80d8-c43d94ed283d",
+   "id": "28705bed-9fe4-42fb-b15e-17a37fe4f9c7",
    "confirmed": true
   },
   "status": 404,
@@ -2340,15 +2340,15 @@
   "op": "list_project_records",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/projects/6bba29e3-0eeb-433a-abd6-d89cd1c06c85/records?offset=0",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/projects/2c308b1f-d1da-4e7a-8fcb-644af11f055b/records?offset=0",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "offset": 0
   },
   "status": 200,
   "response": {
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "records": [],
    "nextOffset": null,
    "shared": true
@@ -2359,10 +2359,10 @@
   "op": "list_project_records",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/projects/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/records?offset=0",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/projects/20f18c8e-edde-46fb-bc52-c9a798e20531/records?offset=0",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "projectId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "projectId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "offset": 0
   },
   "status": 404,
@@ -2376,15 +2376,15 @@
   "op": "list_project_relationships",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/projects/6bba29e3-0eeb-433a-abd6-d89cd1c06c85/relationships?offset=0",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/projects/2c308b1f-d1da-4e7a-8fcb-644af11f055b/relationships?offset=0",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "offset": 0
   },
   "status": 200,
   "response": {
-   "projectId": "6bba29e3-0eeb-433a-abd6-d89cd1c06c85",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
    "relationships": [],
    "nextOffset": null,
    "interpretation": "Explicit relationship fields between records linked to this project. No inferred identity edges or links to records outside this project. Contextual roles/affiliations can be customer-defined relationship records linked to the project."
@@ -2395,9 +2395,9 @@
   "op": "list_maintenance_scopes",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/scopes",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/scopes",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": []
@@ -2407,9 +2407,9 @@
   "op": "list_maintenance_scopes",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/scopes",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/scopes",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": []
@@ -2419,10 +2419,10 @@
   "op": "revoke_maintenance_scope",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/scopes/c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/scopes/20f18c8e-edde-46fb-bc52-c9a798e20531",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc",
-   "scopeId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "scopeId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 404,
   "response": {
@@ -2435,13 +2435,13 @@
   "op": "read_operational_status",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/operational-status",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/operational-status",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 200,
   "response": {
-   "checkedAt": "2026-12-18T19:19:53.768Z",
+   "checkedAt": "2026-12-18T20:26:53.036Z",
    "database": "reachable",
    "worker": {
     "heartbeat_at": null,
@@ -2468,9 +2468,9 @@
   "op": "read_operational_status",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/c72fdae2-06e2-4317-9b29-0cb9417bc3bc/organization/operational-status",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/operational-status",
   "input": {
-   "workspaceId": "c72fdae2-06e2-4317-9b29-0cb9417bc3bc"
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
   },
   "status": 403,
   "response": {

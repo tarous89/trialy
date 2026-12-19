@@ -1,4 +1,5 @@
 // The two prepare-then-confirm flows of the interface, recorded step by step.
+import {foundationClient} from '../../src/web/foundation-client.js';
 import type {Harness,Person,Reply} from './harness.js';
 import type {Scenario} from './scenario.js';
 
@@ -33,3 +34,14 @@ export async function component(h:Harness,who:Person,workspaceId:string,componen
 /** The same person acting through an assistant connection (what an MCP tool call carries). Used only to seed what an
  * assistant prepared, so that the website operations that read or approve it have something to answer with. */
 export const assistant=(who:Person,name:'chatgpt'|'claude'):Person=>({...who,label:`${who.label} via ${name}`,actor:{...who.actor,origin:'ai',assistant:name,connectionFamily:'fixture-connection',clientId:'fixture-client'}});
+/** Not recorded: lets both assistants edit data and apps again, for areas that seed what an assistant prepared after
+ * the Access area lowered the organization maximum. */
+export async function allowAssistants(h:Harness,who:Person,workspaceId:string){
+ const call=foundationClient(async(path,method='GET',body)=>(await h.send(who,method,path,body)).body);
+ for(const name of ['chatgpt','claude']){
+  await call('set_assistant_maximum',{workspaceId,assistant:name,data:'edit',apps:'edit'});
+  const grid=await call('read_access_grid',{workspaceId,subject:name});
+  const changes=grid.rows.filter((r:any)=>r.kind==='table'&&!r.field&&(!r.read||!r.write)).map((r:any)=>({subject:name,kind:'table',resourceId:r.resourceId,read:true,write:true}));
+  if(changes.length)await call('save_access_grid',{workspaceId,batch:{expectedVersion:grid.version,changes}});
+ }
+}

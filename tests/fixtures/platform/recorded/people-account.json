@@ -9,7 +9,7 @@
   "status": 200,
   "response": {
    "user": {
-    "id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
     "name": "Olivia Owner",
     "email": "owner@example.invalid",
     "first_name": "Olivia",
@@ -18,13 +18,13 @@
    "csrf": "fixture-csrf",
    "workspaces": [
     {
-     "id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "name": "Helix Therapeutics",
      "ai_enabled": true,
      "role": "owner"
     },
     {
-     "id": "d9946637-3655-40a5-8f41-221c2fe28f74",
+     "id": "74f22bd5-d54d-4014-ae04-38143ec0afb0",
      "name": "Outsider Labs",
      "ai_enabled": true,
      "role": "viewer"
@@ -42,7 +42,7 @@
   "status": 200,
   "response": {
    "user": {
-    "id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "id": "df924d7a-044c-40f6-a6c9-0e9cb10c6a6e",
     "name": "Marco Member",
     "email": "member@example.invalid",
     "first_name": "Marco",
@@ -51,7 +51,7 @@
    "csrf": "fixture-csrf",
    "workspaces": [
     {
-     "id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "name": "Helix Therapeutics",
      "ai_enabled": true,
      "role": "viewer"
@@ -69,7 +69,7 @@
   "status": 200,
   "response": {
    "user": {
-    "id": "2bf7bb38-3496-464f-a950-764aaa88757e",
+    "id": "a5a549ab-1b95-457a-a2d1-d563250822c6",
     "name": "Ivan Invitee",
     "email": "invitee@example.invalid",
     "first_name": "Ivan",
@@ -171,7 +171,7 @@
   "response": {
    "workspaces": [
     {
-     "id": "ea84556b-f49a-4632-aa72-37da1fed8934",
+     "id": "16bf11b8-2cb8-40b5-a48b-42b1cba405e4",
      "name": "My account",
      "ai_enabled": true,
      "role": "owner"
@@ -190,13 +190,13 @@
   "response": {
    "workspaces": [
     {
-     "id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "name": "Helix Therapeutics",
      "ai_enabled": true,
      "role": "owner"
     },
     {
-     "id": "d9946637-3655-40a5-8f41-221c2fe28f74",
+     "id": "74f22bd5-d54d-4014-ae04-38143ec0afb0",
      "name": "Outsider Labs",
      "ai_enabled": true,
      "role": "viewer"
@@ -1867,7 +1867,7 @@
   },
   "status": 200,
   "response": {
-   "id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+   "id": "df924d7a-044c-40f6-a6c9-0e9cb10c6a6e",
    "name": "Marco Member-Rossi",
    "email": "member@example.invalid",
    "first_name": "Marco",
@@ -2019,7 +2019,7 @@
   },
   "status": 201,
   "response": {
-   "id": "8cfad882-aae0-43da-84d8-f686e77321db"
+   "id": "5b47ad18-4aee-4c52-b16c-4b7f8d194b4d"
   }
  },
  {
@@ -2049,7 +2049,7 @@
   },
   "status": 201,
   "response": {
-   "id": "04bf73c1-8f4f-4003-a4b7-2d749a2a749c",
+   "id": "05332753-d984-4f29-bf22-7c5b211a5312",
    "name": "Carla Consulting"
   }
  },
@@ -2091,7 +2091,7 @@
   "status": 200,
   "response": {
    "user": {
-    "id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "id": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
     "name": "Carla Colleague",
     "email": "colleague@example.invalid",
     "first_name": "Carla",
@@ -2100,13 +2100,13 @@
    "csrf": "fixture-csrf",
    "workspaces": [
     {
-     "id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "name": "Helix Therapeutics",
      "ai_enabled": true,
      "role": "viewer"
     },
     {
-     "id": "04bf73c1-8f4f-4003-a4b7-2d749a2a749c",
+     "id": "05332753-d984-4f29-bf22-7c5b211a5312",
      "name": "Carla Consulting",
      "ai_enabled": true,
      "role": "owner"
@@ -2119,13 +2119,13 @@
   "op": "GET /api/workspaces/:w/members",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": null,
   "status": 200,
   "response": [
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
     "role": "owner",
     "hidden_fields": [],
     "allowed_types": null,
@@ -2140,8 +2140,8 @@
     "email": "owner@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
     "role": "editor",
     "hidden_fields": [],
     "allowed_types": null,
@@ -2156,14 +2156,14 @@
     "email": "colleague@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "df924d7a-044c-40f6-a6c9-0e9cb10c6a6e",
     "role": "editor",
     "hidden_fields": [],
     "allowed_types": [
-     "b6a0b362-60bd-443d-828a-def2f4b4cf60",
-     "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
-     "4963da90-b192-46b1-ba21-c1e2acde7008"
+     "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d"
     ],
     "ai_enabled": true,
     "database_browse": true,
@@ -2182,7 +2182,7 @@
   "op": "GET /api/workspaces/:w/members",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": null,
   "status": 403,
   "response": {
@@ -2195,7 +2195,7 @@
   "op": "GET /api/workspaces/:w/members",
   "actor": "outsider",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": null,
   "status": 404,
   "response": {
@@ -2208,7 +2208,7 @@
   "op": "GET /api/workspaces/:w/members",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/d9946637-3655-40a5-8f41-221c2fe28f74/members",
+  "path": "/api/workspaces/74f22bd5-d54d-4014-ae04-38143ec0afb0/members",
   "input": null,
   "status": 403,
   "response": {
@@ -2221,19 +2221,19 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "viewer",
    "allowedTypes": [
-    "b6a0b362-60bd-443d-828a-def2f4b4cf60",
-    "4963da90-b192-46b1-ba21-c1e2acde7008"
+    "070562ef-a416-4333-ba6e-46c61a8b43a7",
+    "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d"
    ],
    "ai": false
   },
   "status": 200,
   "response": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "viewer"
   }
  },
@@ -2242,16 +2242,16 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "editor",
    "allowedTypes": null,
    "ai": true
   },
   "status": 200,
   "response": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "editor"
   }
  },
@@ -2260,14 +2260,14 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "editor",
    "allowedTypes": null,
    "ai": true,
    "hiddenFields": [
-    "8c966567-4e4b-491f-8e5c-d4ffb0dbee63.notes"
+    "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e.notes"
    ]
   },
   "status": 409,
@@ -2281,16 +2281,16 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "2bf7bb38-3496-464f-a950-764aaa88757e",
+   "userId": "a5a549ab-1b95-457a-a2d1-d563250822c6",
    "role": "viewer",
    "allowedTypes": null,
    "ai": true
   },
   "status": 200,
   "response": {
-   "userId": "2bf7bb38-3496-464f-a950-764aaa88757e",
+   "userId": "a5a549ab-1b95-457a-a2d1-d563250822c6",
    "role": "viewer"
   }
  },
@@ -2299,9 +2299,9 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+   "userId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "role": "editor",
    "allowedTypes": null,
    "ai": true
@@ -2317,9 +2317,9 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "owner",
    "allowedTypes": null,
    "ai": true
@@ -2335,12 +2335,12 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "editor",
    "allowedTypes": [
-    "d6326728-c253-4242-a22c-74d81fb2f83f"
+    "ae0cc3ae-9367-412d-81d2-73dd8741f238"
    ],
    "ai": true
   },
@@ -2355,9 +2355,9 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "member",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "editor",
    "allowedTypes": null,
    "ai": true
@@ -2373,9 +2373,9 @@
   "op": "POST /api/workspaces/:w/members",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": {
-   "userId": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+   "userId": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
    "role": "viewer",
    "allowedTypes": null,
    "ai": true
@@ -2391,13 +2391,13 @@
   "op": "POST /api/workspaces/:w/members/:userId/organization-role",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/f8057d35-820a-4c71-829c-11d42ec291a3/organization-role",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/fbd5a5b0-9769-492b-88f0-db2ad8c3951f/organization-role",
   "input": {
    "role": "owner"
   },
   "status": 200,
   "response": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "owner",
    "changed": true
   }
@@ -2407,13 +2407,13 @@
   "op": "GET /api/workspaces/:w/members",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": null,
   "status": 200,
   "response": [
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
     "role": "owner",
     "hidden_fields": [],
     "allowed_types": null,
@@ -2428,8 +2428,8 @@
     "email": "colleague@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
     "role": "owner",
     "hidden_fields": [],
     "allowed_types": null,
@@ -2444,8 +2444,8 @@
     "email": "owner@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "2bf7bb38-3496-464f-a950-764aaa88757e",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "a5a549ab-1b95-457a-a2d1-d563250822c6",
     "role": "viewer",
     "hidden_fields": [],
     "allowed_types": null,
@@ -2460,14 +2460,14 @@
     "email": "invitee@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "df924d7a-044c-40f6-a6c9-0e9cb10c6a6e",
     "role": "editor",
     "hidden_fields": [],
     "allowed_types": [
-     "b6a0b362-60bd-443d-828a-def2f4b4cf60",
-     "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
-     "4963da90-b192-46b1-ba21-c1e2acde7008"
+     "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d"
     ],
     "ai_enabled": true,
     "database_browse": true,
@@ -2486,13 +2486,13 @@
   "op": "POST /api/workspaces/:w/members/:userId/organization-role",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/f8057d35-820a-4c71-829c-11d42ec291a3/organization-role",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/fbd5a5b0-9769-492b-88f0-db2ad8c3951f/organization-role",
   "input": {
    "role": "member"
   },
   "status": 200,
   "response": {
-   "userId": "f8057d35-820a-4c71-829c-11d42ec291a3",
+   "userId": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
    "role": "member",
    "changed": true
   }
@@ -2502,7 +2502,7 @@
   "op": "POST /api/workspaces/:w/members/:userId/organization-role",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/9b4778f2-437e-42e9-ac12-16e7904a7dd6/organization-role",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/48031f36-0eba-4063-8c7c-ce582e42e5c9/organization-role",
   "input": {
    "role": "member"
   },
@@ -2517,7 +2517,7 @@
   "op": "POST /api/workspaces/:w/members/:userId/organization-role",
   "actor": "member",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7/organization-role",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/df924d7a-044c-40f6-a6c9-0e9cb10c6a6e/organization-role",
   "input": {
    "role": "owner"
   },
@@ -2532,7 +2532,7 @@
   "op": "POST /api/workspaces/:w/members/:userId/organization-role",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/21ffae17-bcd9-4707-b031-21363d9398fb/organization-role",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/4a3fce2f-fd2f-44af-ac98-62d94abcd9cf/organization-role",
   "input": {
    "role": "owner"
   },
@@ -2547,7 +2547,7 @@
   "op": "POST /api/workspaces/:w/members/:userId/organization-role",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/f8057d35-820a-4c71-829c-11d42ec291a3/organization-role",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/fbd5a5b0-9769-492b-88f0-db2ad8c3951f/organization-role",
   "input": {
    "role": "admin"
   },
@@ -2562,7 +2562,7 @@
   "op": "GET /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": null,
   "status": 200,
   "response": []
@@ -2572,18 +2572,18 @@
   "op": "GET /api/workspaces/:w/invitations/resources",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/resources",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations/resources",
   "input": null,
   "status": 200,
   "response": {
-   "workspaceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "name": "Helix Therapeutics",
-   "version": 10,
+   "version": 32,
    "canManage": true,
-   "subject": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+   "subject": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
    "people": [
     {
-     "id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+     "id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
      "name": "Olivia Owner",
      "email": "owner@example.invalid",
      "role": "owner",
@@ -2593,7 +2593,7 @@
      "claude_enabled": true
     },
     {
-     "id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+     "id": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
      "name": "Carla Colleague",
      "email": "colleague@example.invalid",
      "role": "editor",
@@ -2603,7 +2603,7 @@
      "claude_enabled": true
     },
     {
-     "id": "2bf7bb38-3496-464f-a950-764aaa88757e",
+     "id": "a5a549ab-1b95-457a-a2d1-d563250822c6",
      "name": "Ivan Invitee",
      "email": "invitee@example.invalid",
      "role": "viewer",
@@ -2613,7 +2613,7 @@
      "claude_enabled": true
     },
     {
-     "id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+     "id": "df924d7a-044c-40f6-a6c9-0e9cb10c6a6e",
      "name": "Marco Member-Rossi",
      "email": "member@example.invalid",
      "role": "editor",
@@ -2641,46 +2641,70 @@
    ],
    "rows": [
     {
-     "key": "tool:4632ac2a-b5d8-4a1b-a03a-b04b317929a4:",
+     "key": "tool:1b74bee2-8085-4eb5-8286-39eed0acd397:",
      "kind": "tool",
-     "resourceId": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+     "resourceId": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "name": "Company directory",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": true,
-     "parentId": "3c7eaad3-75ae-4361-8931-f783103a2779",
+     "parentId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "sources": []
     },
     {
-     "key": "tool:313b1991-8ba0-4362-b4c6-de56f7ff3f11:",
+     "key": "tool:ff5cfa67-4f2b-4321-954b-1025cc0196af:",
      "kind": "tool",
-     "resourceId": "313b1991-8ba0-4362-b4c6-de56f7ff3f11",
+     "resourceId": "ff5cfa67-4f2b-4321-954b-1025cc0196af",
+     "name": "Contact board",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
+     "sources": []
+    },
+    {
+     "key": "tool:5a408a69-795b-43ea-aedb-2a71148aab3e:",
+     "kind": "tool",
+     "resourceId": "5a408a69-795b-43ea-aedb-2a71148aab3e",
      "name": "Dose calculator",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": true,
-     "parentId": "e249e9a1-2eda-4b90-a9ee-38dd806d1f7f",
+     "parentId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "sources": []
     },
     {
-     "key": "tool:db651abb-ba7f-43b3-9b99-6dbabb8fa9f1:",
+     "key": "tool:7f7437af-5cb1-4e42-82e2-100898152d90:",
      "kind": "tool",
-     "resourceId": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+     "resourceId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+     "name": "Legacy contact list",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
+     "sources": []
+    },
+    {
+     "key": "tool:4a20d525-aab0-4b20-84c6-ad2b3a687e90:",
+     "kind": "tool",
+     "resourceId": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
      "name": "Study tracker",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": true,
-     "parentId": "3c7eaad3-75ae-4361-8931-f783103a2779",
+     "parentId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
      "sources": []
     },
     {
-     "key": "project:3c7eaad3-75ae-4361-8931-f783103a2779:",
+     "key": "project:09ad9a6e-0a4b-43c2-8325-d5958a0003e2:",
      "kind": "project",
-     "resourceId": "3c7eaad3-75ae-4361-8931-f783103a2779",
-     "name": "Oncology programme",
+     "resourceId": "09ad9a6e-0a4b-43c2-8325-d5958a0003e2",
+     "name": "Assistant project",
      "read": true,
      "write": true,
      "canChange": false,
@@ -2689,9 +2713,21 @@
      "sources": []
     },
     {
-     "key": "project:e249e9a1-2eda-4b90-a9ee-38dd806d1f7f:",
+     "key": "project:2c308b1f-d1da-4e7a-8fcb-644af11f055b:",
      "kind": "project",
-     "resourceId": "e249e9a1-2eda-4b90-a9ee-38dd806d1f7f",
+     "resourceId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "name": "Oncology programme 2027",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": null,
+     "sources": []
+    },
+    {
+     "key": "project:16854383-9f8a-4efe-a552-5eae6cb46ca9:",
+     "kind": "project",
+     "resourceId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
      "name": "Operations",
      "read": true,
      "write": true,
@@ -2701,16 +2737,64 @@
      "sources": []
     },
     {
-     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:name",
+     "key": "project:c03b7f37-6949-424e-b2e5-98a3e8cf82dd:",
+     "kind": "project",
+     "resourceId": "c03b7f37-6949-424e-b2e5-98a3e8cf82dd",
+     "name": "Restricted project",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": null,
+     "sources": []
+    },
+    {
+     "key": "column:d89ad3b6-f0c3-4a94-9782-fe297e4aac8d:tag",
      "kind": "column",
-     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "resourceId": "d89ad3b6-f0c3-4a94-9782-fe297e4aac8d",
+     "name": "Tag",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "tag",
+     "parentId": "d89ad3b6-f0c3-4a94-9782-fe297e4aac8d",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "table:d89ad3b6-f0c3-4a94-9782-fe297e4aac8d:",
+     "kind": "table",
+     "resourceId": "d89ad3b6-f0c3-4a94-9782-fe297e4aac8d",
+     "name": "Board notes",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "appName": "Contact board",
+     "hint": "Follows the role on Contact board",
+     "sources": []
+    },
+    {
+     "key": "column:070562ef-a416-4333-ba6e-46c61a8b43a7:name",
+     "kind": "column",
+     "resourceId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Name",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "name",
-     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "parentId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "sources": [
       {
        "id": "direct",
@@ -2720,14 +2804,14 @@
        "scope": "All records"
       },
       {
-       "id": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+       "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
        "name": "Company directory",
        "read": true,
        "write": true,
        "scope": "All records in the bound table"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -2737,16 +2821,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:stage",
+     "key": "column:070562ef-a416-4333-ba6e-46c61a8b43a7:stage",
      "kind": "column",
-     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "resourceId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Stage",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "stage",
-     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "parentId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "sources": [
       {
        "id": "direct",
@@ -2756,14 +2840,14 @@
        "scope": "All records"
       },
       {
-       "id": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+       "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
        "name": "Company directory",
        "read": true,
        "write": true,
        "scope": "All records in the bound table"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -2773,16 +2857,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:funding",
+     "key": "column:070562ef-a416-4333-ba6e-46c61a8b43a7:funding",
      "kind": "column",
-     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "resourceId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Funding",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "funding",
-     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "parentId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "sources": [
       {
        "id": "direct",
@@ -2792,14 +2876,14 @@
        "scope": "All records"
       },
       {
-       "id": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+       "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
        "name": "Company directory",
        "read": true,
        "write": true,
        "scope": "All records in the bound table"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -2809,16 +2893,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:headcount",
+     "key": "column:070562ef-a416-4333-ba6e-46c61a8b43a7:headcount",
      "kind": "column",
-     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "resourceId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Headcount",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "headcount",
-     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "parentId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "sources": [
       {
        "id": "direct",
@@ -2828,7 +2912,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -2838,16 +2922,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:founded",
+     "key": "column:070562ef-a416-4333-ba6e-46c61a8b43a7:founded",
      "kind": "column",
-     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "resourceId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Founded",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "founded",
-     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "parentId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "sources": [
       {
        "id": "direct",
@@ -2860,16 +2944,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:active",
+     "key": "column:070562ef-a416-4333-ba6e-46c61a8b43a7:active",
      "kind": "column",
-     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "resourceId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Active",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "active",
-     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "parentId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "sources": [
       {
        "id": "direct",
@@ -2882,16 +2966,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:b6a0b362-60bd-443d-828a-def2f4b4cf60:website",
+     "key": "column:070562ef-a416-4333-ba6e-46c61a8b43a7:website",
      "kind": "column",
-     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "resourceId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Website",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "website",
-     "parentId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "parentId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "sources": [
       {
        "id": "direct",
@@ -2904,28 +2988,84 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "table:b6a0b362-60bd-443d-828a-def2f4b4cf60:",
+     "key": "table:070562ef-a416-4333-ba6e-46c61a8b43a7:",
      "kind": "table",
-     "resourceId": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "resourceId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Companies",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": true,
-     "parentId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "parentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "sources": []
     },
     {
-     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:name",
+     "key": "column:cbc03179-48ca-4b9c-aeaa-d17974ca0d57:label",
      "kind": "column",
-     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "resourceId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "name": "Label",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "label",
+     "parentId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:cbc03179-48ca-4b9c-aeaa-d17974ca0d57:booth",
+     "kind": "column",
+     "resourceId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "name": "Booth",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "booth",
+     "parentId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "table:cbc03179-48ca-4b9c-aeaa-d17974ca0d57:",
+     "kind": "table",
+     "resourceId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "name": "Conference companies",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "sources": []
+    },
+    {
+     "key": "column:1d3bd8de-406f-4b51-bd54-bfac5ee4d93e:name",
+     "kind": "column",
+     "resourceId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "name": "Name",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "name",
-     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "parentId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "sources": [
       {
        "id": "direct",
@@ -2933,21 +3073,35 @@
        "read": true,
        "write": true,
        "scope": "All records"
+      },
+      {
+       "id": "ff5cfa67-4f2b-4321-954b-1025cc0196af",
+       "name": "Contact board",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      },
+      {
+       "id": "7f7437af-5cb1-4e42-82e2-100898152d90",
+       "name": "Legacy contact list",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
       }
      ],
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:email",
+     "key": "column:1d3bd8de-406f-4b51-bd54-bfac5ee4d93e:email",
      "kind": "column",
-     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "resourceId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "name": "Email",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "email",
-     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "parentId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "sources": [
       {
        "id": "direct",
@@ -2955,21 +3109,35 @@
        "read": true,
        "write": true,
        "scope": "All records"
+      },
+      {
+       "id": "ff5cfa67-4f2b-4321-954b-1025cc0196af",
+       "name": "Contact board",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      },
+      {
+       "id": "7f7437af-5cb1-4e42-82e2-100898152d90",
+       "name": "Legacy contact list",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
       }
      ],
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:company",
+     "key": "column:1d3bd8de-406f-4b51-bd54-bfac5ee4d93e:company",
      "kind": "column",
-     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "resourceId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "name": "Company",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "company",
-     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "parentId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "sources": [
       {
        "id": "direct",
@@ -2982,16 +3150,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:account_owner",
+     "key": "column:1d3bd8de-406f-4b51-bd54-bfac5ee4d93e:account_owner",
      "kind": "column",
-     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "resourceId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "name": "Account owner",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "account_owner",
-     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "parentId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "sources": [
       {
        "id": "direct",
@@ -3004,16 +3172,59 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:notes",
+     "key": "column:1d3bd8de-406f-4b51-bd54-bfac5ee4d93e:notes",
      "kind": "column",
-     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "resourceId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "name": "Notes",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "notes",
-     "parentId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "parentId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      },
+      {
+       "id": "ff5cfa67-4f2b-4321-954b-1025cc0196af",
+       "name": "Contact board",
+       "read": true,
+       "write": true,
+       "scope": "All records in the bound table"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "table:1d3bd8de-406f-4b51-bd54-bfac5ee4d93e:",
+     "kind": "table",
+     "resourceId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "name": "Contacts",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "appName": "Contact board",
+     "hint": "Follows the role on Contact board",
+     "sources": []
+    },
+    {
+     "key": "column:a6fa0887-e130-4865-8df2-d83d43fb7074:name",
+     "kind": "column",
+     "resourceId": "a6fa0887-e130-4865-8df2-d83d43fb7074",
+     "name": "Name",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "name",
+     "parentId": "a6fa0887-e130-4865-8df2-d83d43fb7074",
      "sources": [
       {
        "id": "direct",
@@ -3026,28 +3237,28 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "table:8c966567-4e4b-491f-8e5c-d4ffb0dbee63:",
+     "key": "table:a6fa0887-e130-4865-8df2-d83d43fb7074:",
      "kind": "table",
-     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
-     "name": "Contacts",
+     "resourceId": "a6fa0887-e130-4865-8df2-d83d43fb7074",
+     "name": "Member table",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": true,
-     "parentId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "parentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "sources": []
     },
     {
-     "key": "column:bad47bb0-c97c-415a-804a-235cdade2233:employee",
+     "key": "column:6483e642-ae30-4ae1-95ac-0de7440477ad:employee",
      "kind": "column",
-     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "resourceId": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "name": "Employee",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "employee",
-     "parentId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "parentId": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "sources": [
       {
        "id": "direct",
@@ -3060,16 +3271,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:bad47bb0-c97c-415a-804a-235cdade2233:salary",
+     "key": "column:6483e642-ae30-4ae1-95ac-0de7440477ad:salary",
      "kind": "column",
-     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "resourceId": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "name": "Salary",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "salary",
-     "parentId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "parentId": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "sources": [
       {
        "id": "direct",
@@ -3082,16 +3293,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:bad47bb0-c97c-415a-804a-235cdade2233:review_date",
+     "key": "column:6483e642-ae30-4ae1-95ac-0de7440477ad:review_date",
      "kind": "column",
-     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "resourceId": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "name": "Review date",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "review_date",
-     "parentId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "parentId": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "sources": [
       {
        "id": "direct",
@@ -3104,28 +3315,28 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "table:bad47bb0-c97c-415a-804a-235cdade2233:",
+     "key": "table:6483e642-ae30-4ae1-95ac-0de7440477ad:",
      "kind": "table",
-     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "resourceId": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "name": "Salaries",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": true,
-     "parentId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "parentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "sources": []
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:title",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:title",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Title",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "title",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3135,7 +3346,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3145,16 +3356,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:phase",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:phase",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Phase",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "phase",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3164,7 +3375,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3174,16 +3385,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:status",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:status",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Status",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "status",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3193,7 +3404,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3203,16 +3414,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:sponsor",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:sponsor",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Sponsor",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "sponsor",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3222,7 +3433,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3232,16 +3443,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:sites",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:sites",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Sites",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "sites",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3251,7 +3462,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3261,16 +3472,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:lead",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:lead",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Study lead",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "lead",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3280,7 +3491,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3290,16 +3501,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:start_date",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:start_date",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Start date",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "start_date",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3309,7 +3520,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3319,16 +3530,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:budget",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:budget",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Budget",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "budget",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3338,7 +3549,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3348,16 +3559,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:enrolment",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:enrolment",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Enrolment",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "enrolment",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3367,7 +3578,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3377,16 +3588,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:blinded",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:blinded",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Blinded",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "blinded",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3396,7 +3607,7 @@
        "scope": "All records"
       },
       {
-       "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+       "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
        "name": "Study tracker",
        "read": true,
        "write": true,
@@ -3406,16 +3617,16 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "column:4963da90-b192-46b1-ba21-c1e2acde7008:protocol",
+     "key": "column:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:protocol",
      "kind": "column",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Protocol",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": false,
      "field": "protocol",
-     "parentId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "parentId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "sources": [
       {
        "id": "direct",
@@ -3428,21 +3639,165 @@
      "hint": "Per-column permissions are no longer offered."
     },
     {
-     "key": "table:4963da90-b192-46b1-ba21-c1e2acde7008:",
+     "key": "table:6550ed2b-5ef6-4cc2-827c-9159b1f46b1d:",
      "kind": "table",
-     "resourceId": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "resourceId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Studies",
      "read": true,
      "write": true,
      "canChange": false,
      "canChangeWrite": true,
-     "parentId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "parentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "sources": []
     },
     {
-     "key": "database:5478d6b5-0af2-4226-a941-5bcf9b0f290e:",
+     "key": "column:ef5101f3-1a55-42ca-846e-215b1efa7a94:name",
+     "kind": "column",
+     "resourceId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "name": "Name",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "name",
+     "parentId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:ef5101f3-1a55-42ca-846e-215b1efa7a94:due",
+     "kind": "column",
+     "resourceId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "name": "Due",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "due",
+     "parentId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:ef5101f3-1a55-42ca-846e-215b1efa7a94:study",
+     "kind": "column",
+     "resourceId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "name": "Study",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "study",
+     "parentId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:ef5101f3-1a55-42ca-846e-215b1efa7a94:done_text",
+     "kind": "column",
+     "resourceId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "name": "Done (text)",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "done_text",
+     "parentId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:ef5101f3-1a55-42ca-846e-215b1efa7a94:owner",
+     "kind": "column",
+     "resourceId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "name": "Owner",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "owner",
+     "parentId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "column:ef5101f3-1a55-42ca-846e-215b1efa7a94:risk",
+     "kind": "column",
+     "resourceId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "name": "Risk",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": false,
+     "field": "risk",
+     "parentId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "sources": [
+      {
+       "id": "direct",
+       "name": "Account owner",
+       "read": true,
+       "write": true,
+       "scope": "All records"
+      }
+     ],
+     "hint": "Per-column permissions are no longer offered."
+    },
+    {
+     "key": "table:ef5101f3-1a55-42ca-846e-215b1efa7a94:",
+     "kind": "table",
+     "resourceId": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "name": "Study milestones",
+     "read": true,
+     "write": true,
+     "canChange": false,
+     "canChangeWrite": true,
+     "parentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "sources": []
+    },
+    {
+     "key": "database:20f18c8e-edde-46fb-bc52-c9a798e20531:",
      "kind": "database",
-     "resourceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "resourceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "name": "Database",
      "read": true,
      "write": true,
@@ -3451,9 +3806,9 @@
      "sources": []
     },
     {
-     "key": "external_send:5478d6b5-0af2-4226-a941-5bcf9b0f290e:",
+     "key": "external_send:20f18c8e-edde-46fb-bc52-c9a798e20531:",
      "kind": "external_send",
-     "resourceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "resourceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "name": "Send to people outside the workspace",
      "read": true,
      "write": true,
@@ -3463,9 +3818,9 @@
      "sources": []
     },
     {
-     "key": "connection:5478d6b5-0af2-4226-a941-5bcf9b0f290e:",
+     "key": "connection:20f18c8e-edde-46fb-bc52-c9a798e20531:",
      "kind": "connection",
-     "resourceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "resourceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "name": "ChatGPT",
      "read": true,
      "write": true,
@@ -3474,9 +3829,9 @@
      "sources": []
     },
     {
-     "key": "connection:5478d6b5-0af2-4226-a941-5bcf9b0f290e:claude",
+     "key": "connection:20f18c8e-edde-46fb-bc52-c9a798e20531:claude",
      "kind": "connection",
-     "resourceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+     "resourceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
      "name": "Claude",
      "read": true,
      "write": true,
@@ -3488,7 +3843,7 @@
    ],
    "tools": [
     {
-     "id": "4632ac2a-b5d8-4a1b-a03a-b04b317929a4",
+     "id": "1b74bee2-8085-4eb5-8286-39eed0acd397",
      "name": "Company directory",
      "bindings": [
       {
@@ -3497,17 +3852,44 @@
         "stage",
         "funding"
        ],
-       "typeId": "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
       }
      ]
     },
     {
-     "id": "313b1991-8ba0-4362-b4c6-de56f7ff3f11",
+     "id": "ff5cfa67-4f2b-4321-954b-1025cc0196af",
+     "name": "Contact board",
+     "bindings": [
+      {
+       "fields": [
+        "name",
+        "email",
+        "notes"
+       ],
+       "typeId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e"
+      }
+     ]
+    },
+    {
+     "id": "5a408a69-795b-43ea-aedb-2a71148aab3e",
      "name": "Dose calculator",
      "bindings": []
     },
     {
-     "id": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+     "id": "7f7437af-5cb1-4e42-82e2-100898152d90",
+     "name": "Legacy contact list",
+     "bindings": [
+      {
+       "fields": [
+        "name",
+        "email"
+       ],
+       "typeId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e"
+      }
+     ]
+    },
+    {
+     "id": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
      "name": "Study tracker",
      "bindings": [
       {
@@ -3523,7 +3905,7 @@
         "enrolment",
         "blinded"
        ],
-       "typeId": "4963da90-b192-46b1-ba21-c1e2acde7008"
+       "typeId": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d"
       },
       {
        "fields": [
@@ -3532,7 +3914,7 @@
         "funding",
         "headcount"
        ],
-       "typeId": "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
       }
      ]
     }
@@ -3545,7 +3927,7 @@
   "op": "GET /api/workspaces/:w/invitations/resources",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/resources",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations/resources",
   "input": null,
   "status": 403,
   "response": {
@@ -3558,7 +3940,7 @@
   "op": "POST /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": {
    "label": "Synthetic reviewer",
    "role": "viewer",
@@ -3568,8 +3950,8 @@
   },
   "status": 200,
   "response": {
-   "id": "b6229a7b-a192-4e8a-a51e-05e75bf9e170",
-   "path": "/join#TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+   "id": "f9aeeba5-74f7-45da-a073-06908dea4cac",
+   "path": "/join#EBwRwXT6oFjwJe0SVWrp4earmqyaosUNrfrYNQBEI_c"
   }
  },
  {
@@ -3577,20 +3959,20 @@
   "op": "POST /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": {
    "label": "Synthetic editor",
    "role": "editor",
    "accessRules": [
     {
      "kind": "table",
-     "resourceId": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "resourceId": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "read": "deny",
      "write": "deny"
     },
     {
      "kind": "tool",
-     "resourceId": "db651abb-ba7f-43b3-9b99-6dbabb8fa9f1",
+     "resourceId": "4a20d525-aab0-4b20-84c6-ad2b3a687e90",
      "read": "inherit",
      "write": "deny"
     }
@@ -3600,8 +3982,8 @@
   },
   "status": 200,
   "response": {
-   "id": "b8cc4165-ca8e-4548-8e00-f17d69350148",
-   "path": "/join#ONm0Umtv9xa_A2Xebljtk1jv97bVK65--zDE0IYp6cc"
+   "id": "9833d53d-624e-49c2-8b4b-28f5aa5cab36",
+   "path": "/join#jzFZobfAoV4M0FRB0yBS_KYsyGoByoAdmoXraNyUpeM"
   }
  },
  {
@@ -3609,7 +3991,7 @@
   "op": "POST /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": {
    "label": "To be revoked",
    "role": "viewer",
@@ -3617,13 +3999,13 @@
    "days": 30,
    "confirmed": true,
    "allowedTypes": [
-    "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+    "070562ef-a416-4333-ba6e-46c61a8b43a7"
    ]
   },
   "status": 200,
   "response": {
-   "id": "61868c1f-c95a-4dc8-93ad-7049d66e064a",
-   "path": "/join#4xZbzJht_nZxwVIVM0Es9ZbuXIM-lSoFbTEXVrpVJdo"
+   "id": "744c7677-2e8a-4178-a701-ce9a2192011d",
+   "path": "/join#CGSErxGJB_z9sjOXZxS96ngsxVkNBcawoSRHycpEJUY"
   }
  },
  {
@@ -3631,7 +4013,7 @@
   "op": "POST /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": {
    "label": "Synthetic reviewer",
    "role": "viewer",
@@ -3650,7 +4032,7 @@
   "op": "POST /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": {
    "label": "Synthetic reviewer",
    "role": "viewer",
@@ -3669,14 +4051,14 @@
   "op": "POST /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": {
    "label": "Synthetic reviewer",
    "role": "viewer",
    "accessRules": [
     {
      "kind": "column",
-     "resourceId": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
+     "resourceId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
      "field": "notes",
      "read": "deny",
      "write": "deny"
@@ -3696,14 +4078,14 @@
   "op": "POST /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": {
    "label": "Synthetic reviewer",
    "role": "viewer",
    "accessRules": [
     {
      "kind": "table",
-     "resourceId": "d6326728-c253-4242-a22c-74d81fb2f83f",
+     "resourceId": "ae0cc3ae-9367-412d-81d2-73dd8741f238",
      "read": "deny",
      "write": "deny"
     }
@@ -3722,7 +4104,7 @@
   "op": "POST /api/workspaces/:w/invitations",
   "actor": "member",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": {
    "label": "Synthetic reviewer",
    "role": "viewer",
@@ -3741,38 +4123,38 @@
   "op": "GET /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": null,
   "status": 200,
   "response": [
    {
-    "id": "61868c1f-c95a-4dc8-93ad-7049d66e064a",
+    "id": "744c7677-2e8a-4178-a701-ce9a2192011d",
     "label": "To be revoked",
     "role": "viewer",
     "allowed_types": [
-     "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+     "070562ef-a416-4333-ba6e-46c61a8b43a7"
     ],
-    "expires_at": "2027-01-17T20:13:26.582Z",
+    "expires_at": "2027-01-17T20:27:04.501Z",
     "revoked_at": null,
     "accepted_by": null,
     "accepted_at": null
    },
    {
-    "id": "b8cc4165-ca8e-4548-8e00-f17d69350148",
+    "id": "9833d53d-624e-49c2-8b4b-28f5aa5cab36",
     "label": "Synthetic editor",
     "role": "editor",
     "allowed_types": null,
-    "expires_at": "2026-12-25T20:13:26.550Z",
+    "expires_at": "2026-12-25T20:27:04.462Z",
     "revoked_at": null,
     "accepted_by": null,
     "accepted_at": null
    },
    {
-    "id": "b6229a7b-a192-4e8a-a51e-05e75bf9e170",
+    "id": "f9aeeba5-74f7-45da-a073-06908dea4cac",
     "label": "Synthetic reviewer",
     "role": "viewer",
     "allowed_types": null,
-    "expires_at": "2026-12-25T20:13:26.512Z",
+    "expires_at": "2026-12-25T20:27:04.421Z",
     "revoked_at": null,
     "accepted_by": null,
     "accepted_at": null
@@ -3784,7 +4166,7 @@
   "op": "GET /api/workspaces/:w/invitations",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": null,
   "status": 403,
   "response": {
@@ -3797,7 +4179,7 @@
   "op": "POST /api/workspaces/:w/invitations/:id/revoke",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/61868c1f-c95a-4dc8-93ad-7049d66e064a/revoke",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations/744c7677-2e8a-4178-a701-ce9a2192011d/revoke",
   "input": {},
   "status": 200,
   "response": {
@@ -3809,7 +4191,7 @@
   "op": "POST /api/workspaces/:w/invitations/:id/revoke",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/61868c1f-c95a-4dc8-93ad-7049d66e064a/revoke",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations/744c7677-2e8a-4178-a701-ce9a2192011d/revoke",
   "input": {},
   "status": 200,
   "response": {
@@ -3821,7 +4203,7 @@
   "op": "POST /api/workspaces/:w/invitations/:id/revoke",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/5478d6b5-0af2-4226-a941-5bcf9b0f290e/revoke",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations/20f18c8e-edde-46fb-bc52-c9a798e20531/revoke",
   "input": {},
   "status": 409,
   "response": {
@@ -3837,7 +4219,7 @@
   "path": "/api/invitation",
   "input": null,
   "headers": {
-   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+   "X-Trialy-Invitation": "EBwRwXT6oFjwJe0SVWrp4earmqyaosUNrfrYNQBEI_c"
   },
   "status": 200,
   "response": {
@@ -3845,20 +4227,40 @@
    "role": "viewer",
    "tables": [
     {
-     "id": "b6a0b362-60bd-443d-828a-def2f4b4cf60",
+     "id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
      "name": "Companies"
     },
     {
-     "id": "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
-     "name": "Contacts"
-    },
-    {
-     "id": "4963da90-b192-46b1-ba21-c1e2acde7008",
+     "id": "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d",
      "name": "Studies"
     },
     {
-     "id": "bad47bb0-c97c-415a-804a-235cdade2233",
+     "id": "6483e642-ae30-4ae1-95ac-0de7440477ad",
      "name": "Salaries"
+    },
+    {
+     "id": "a6fa0887-e130-4865-8df2-d83d43fb7074",
+     "name": "Member table"
+    },
+    {
+     "id": "ef5101f3-1a55-42ca-846e-215b1efa7a94",
+     "name": "Study milestones"
+    },
+    {
+     "id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "name": "Contacts"
+    },
+    {
+     "id": "d89ad3b6-f0c3-4a94-9782-fe297e4aac8d",
+     "name": "Board notes"
+    },
+    {
+     "id": "6b6d20fa-ad26-47ba-8cf0-1bf2a9bf2f54",
+     "name": "Scratch list"
+    },
+    {
+     "id": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "name": "Conference companies"
     }
    ],
    "accepted": false
@@ -3904,7 +4306,7 @@
   "path": "/api/invitation",
   "input": {},
   "headers": {
-   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+   "X-Trialy-Invitation": "EBwRwXT6oFjwJe0SVWrp4earmqyaosUNrfrYNQBEI_c"
   },
   "status": 400,
   "response": {
@@ -3922,7 +4324,7 @@
    "confirmed": true
   },
   "headers": {
-   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+   "X-Trialy-Invitation": "EBwRwXT6oFjwJe0SVWrp4earmqyaosUNrfrYNQBEI_c"
   },
   "status": 409,
   "response": {
@@ -3940,11 +4342,11 @@
    "confirmed": true
   },
   "headers": {
-   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+   "X-Trialy-Invitation": "EBwRwXT6oFjwJe0SVWrp4earmqyaosUNrfrYNQBEI_c"
   },
   "status": 200,
   "response": {
-   "workspaceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "accepted": true
   }
  },
@@ -3958,11 +4360,11 @@
    "confirmed": true
   },
   "headers": {
-   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+   "X-Trialy-Invitation": "EBwRwXT6oFjwJe0SVWrp4earmqyaosUNrfrYNQBEI_c"
   },
   "status": 200,
   "response": {
-   "workspaceId": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
    "accepted": true
   }
  },
@@ -3976,7 +4378,7 @@
    "confirmed": true
   },
   "headers": {
-   "X-Trialy-Invitation": "TbozXhf7WKgm3DOfRD4PUdodkkmpipaWO6TDNQOmTto"
+   "X-Trialy-Invitation": "EBwRwXT6oFjwJe0SVWrp4earmqyaosUNrfrYNQBEI_c"
   },
   "status": 404,
   "response": {
@@ -3989,7 +4391,7 @@
   "op": "POST /api/workspaces/:w/invitations/:id/revoke",
   "actor": "owner",
   "method": "POST",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations/b6229a7b-a192-4e8a-a51e-05e75bf9e170/revoke",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations/f9aeeba5-74f7-45da-a073-06908dea4cac/revoke",
   "input": {},
   "status": 409,
   "response": {
@@ -4002,41 +4404,41 @@
   "op": "GET /api/workspaces/:w/invitations",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/invitations",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/invitations",
   "input": null,
   "status": 200,
   "response": [
    {
-    "id": "61868c1f-c95a-4dc8-93ad-7049d66e064a",
+    "id": "744c7677-2e8a-4178-a701-ce9a2192011d",
     "label": "To be revoked",
     "role": "viewer",
     "allowed_types": [
-     "b6a0b362-60bd-443d-828a-def2f4b4cf60"
+     "070562ef-a416-4333-ba6e-46c61a8b43a7"
     ],
-    "expires_at": "2027-01-17T20:13:26.582Z",
-    "revoked_at": "2026-12-18T20:13:26.676Z",
+    "expires_at": "2027-01-17T20:27:04.501Z",
+    "revoked_at": "2026-12-18T20:27:04.595Z",
     "accepted_by": null,
     "accepted_at": null
    },
    {
-    "id": "b8cc4165-ca8e-4548-8e00-f17d69350148",
+    "id": "9833d53d-624e-49c2-8b4b-28f5aa5cab36",
     "label": "Synthetic editor",
     "role": "editor",
     "allowed_types": null,
-    "expires_at": "2026-12-25T20:13:26.550Z",
+    "expires_at": "2026-12-25T20:27:04.462Z",
     "revoked_at": null,
     "accepted_by": null,
     "accepted_at": null
    },
    {
-    "id": "b6229a7b-a192-4e8a-a51e-05e75bf9e170",
+    "id": "f9aeeba5-74f7-45da-a073-06908dea4cac",
     "label": "Synthetic reviewer",
     "role": "viewer",
     "allowed_types": null,
-    "expires_at": "2026-12-25T20:13:26.512Z",
+    "expires_at": "2026-12-25T20:27:04.421Z",
     "revoked_at": null,
-    "accepted_by": "21ffae17-bcd9-4707-b031-21363d9398fb",
-    "accepted_at": "2026-12-18T20:13:26.710Z"
+    "accepted_by": "4a3fce2f-fd2f-44af-ac98-62d94abcd9cf",
+    "accepted_at": "2026-12-18T20:27:04.623Z"
    }
   ]
  },
@@ -4045,13 +4447,13 @@
   "op": "GET /api/workspaces/:w/members",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": null,
   "status": 200,
   "response": [
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
     "role": "owner",
     "hidden_fields": [],
     "allowed_types": null,
@@ -4066,8 +4468,8 @@
     "email": "owner@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
     "role": "editor",
     "hidden_fields": [],
     "allowed_types": null,
@@ -4082,8 +4484,8 @@
     "email": "colleague@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "2bf7bb38-3496-464f-a950-764aaa88757e",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "a5a549ab-1b95-457a-a2d1-d563250822c6",
     "role": "viewer",
     "hidden_fields": [],
     "allowed_types": null,
@@ -4098,14 +4500,14 @@
     "email": "invitee@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "df924d7a-044c-40f6-a6c9-0e9cb10c6a6e",
     "role": "editor",
     "hidden_fields": [],
     "allowed_types": [
-     "b6a0b362-60bd-443d-828a-def2f4b4cf60",
-     "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
-     "4963da90-b192-46b1-ba21-c1e2acde7008"
+     "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d"
     ],
     "ai_enabled": true,
     "database_browse": true,
@@ -4118,8 +4520,8 @@
     "email": "member@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "21ffae17-bcd9-4707-b031-21363d9398fb",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "4a3fce2f-fd2f-44af-ac98-62d94abcd9cf",
     "role": "viewer",
     "hidden_fields": [],
     "allowed_types": null,
@@ -4140,11 +4542,11 @@
   "op": "GET /api/workspaces/:w/members/:userId/removal",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/21ffae17-bcd9-4707-b031-21363d9398fb/removal",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/4a3fce2f-fd2f-44af-ac98-62d94abcd9cf/removal",
   "input": null,
   "status": 200,
   "response": {
-   "userId": "21ffae17-bcd9-4707-b031-21363d9398fb",
+   "userId": "4a3fce2f-fd2f-44af-ac98-62d94abcd9cf",
    "name": "Nadia Nonmember",
    "apps": 0,
    "workspaces": 1,
@@ -4162,11 +4564,11 @@
   "op": "GET /api/workspaces/:w/members/:userId/removal",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e/removal",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/a5a549ab-1b95-457a-a2d1-d563250822c6/removal",
   "input": null,
   "status": 200,
   "response": {
-   "userId": "2bf7bb38-3496-464f-a950-764aaa88757e",
+   "userId": "a5a549ab-1b95-457a-a2d1-d563250822c6",
    "name": "Ivan Invitee",
    "apps": 0,
    "workspaces": 1,
@@ -4184,7 +4586,7 @@
   "op": "GET /api/workspaces/:w/members/:userId/removal",
   "actor": "member",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e/removal",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/a5a549ab-1b95-457a-a2d1-d563250822c6/removal",
   "input": null,
   "status": 403,
   "response": {
@@ -4197,7 +4599,7 @@
   "op": "GET /api/workspaces/:w/members/:userId/removal",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/5478d6b5-0af2-4226-a941-5bcf9b0f290e/removal",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/20f18c8e-edde-46fb-bc52-c9a798e20531/removal",
   "input": null,
   "status": 404,
   "response": {
@@ -4210,7 +4612,7 @@
   "op": "GET /api/workspaces/:w/members/:userId/removal",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/9b4778f2-437e-42e9-ac12-16e7904a7dd6/removal",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/48031f36-0eba-4063-8c7c-ce582e42e5c9/removal",
   "input": null,
   "status": 400,
   "response": {
@@ -4223,7 +4625,7 @@
   "op": "DELETE /api/workspaces/:w/members/:userId",
   "actor": "member",
   "method": "DELETE",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/a5a549ab-1b95-457a-a2d1-d563250822c6",
   "input": null,
   "status": 403,
   "response": {
@@ -4236,11 +4638,11 @@
   "op": "DELETE /api/workspaces/:w/members/:userId",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/a5a549ab-1b95-457a-a2d1-d563250822c6",
   "input": null,
   "status": 200,
   "response": {
-   "userId": "2bf7bb38-3496-464f-a950-764aaa88757e",
+   "userId": "a5a549ab-1b95-457a-a2d1-d563250822c6",
    "name": "Ivan Invitee",
    "apps": 0,
    "workspaces": 1,
@@ -4258,7 +4660,7 @@
   "op": "DELETE /api/workspaces/:w/members/:userId",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/2bf7bb38-3496-464f-a950-764aaa88757e",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/a5a549ab-1b95-457a-a2d1-d563250822c6",
   "input": null,
   "status": 404,
   "response": {
@@ -4271,11 +4673,11 @@
   "op": "DELETE /api/workspaces/:w/members/:userId",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/21ffae17-bcd9-4707-b031-21363d9398fb",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/4a3fce2f-fd2f-44af-ac98-62d94abcd9cf",
   "input": null,
   "status": 200,
   "response": {
-   "userId": "21ffae17-bcd9-4707-b031-21363d9398fb",
+   "userId": "4a3fce2f-fd2f-44af-ac98-62d94abcd9cf",
    "name": "Nadia Nonmember",
    "apps": 0,
    "workspaces": 1,
@@ -4293,7 +4695,7 @@
   "op": "DELETE /api/workspaces/:w/members/:userId",
   "actor": "owner",
   "method": "DELETE",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members/9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members/48031f36-0eba-4063-8c7c-ce582e42e5c9",
   "input": null,
   "status": 400,
   "response": {
@@ -4306,13 +4708,13 @@
   "op": "GET /api/workspaces/:w/members",
   "actor": "owner",
   "method": "GET",
-  "path": "/api/workspaces/5478d6b5-0af2-4226-a941-5bcf9b0f290e/members",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/members",
   "input": null,
   "status": 200,
   "response": [
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "9b4778f2-437e-42e9-ac12-16e7904a7dd6",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
     "role": "owner",
     "hidden_fields": [],
     "allowed_types": null,
@@ -4327,8 +4729,8 @@
     "email": "owner@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "f8057d35-820a-4c71-829c-11d42ec291a3",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "fbd5a5b0-9769-492b-88f0-db2ad8c3951f",
     "role": "editor",
     "hidden_fields": [],
     "allowed_types": null,
@@ -4343,14 +4745,14 @@
     "email": "colleague@example.invalid"
    },
    {
-    "workspace_id": "5478d6b5-0af2-4226-a941-5bcf9b0f290e",
-    "user_id": "5b701acf-5f1a-4e5a-a2df-11cf6f8d17d7",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "df924d7a-044c-40f6-a6c9-0e9cb10c6a6e",
     "role": "editor",
     "hidden_fields": [],
     "allowed_types": [
-     "b6a0b362-60bd-443d-828a-def2f4b4cf60",
-     "8c966567-4e4b-491f-8e5c-d4ffb0dbee63",
-     "4963da90-b192-46b1-ba21-c1e2acde7008"
+     "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "6550ed2b-5ef6-4cc2-827c-9159b1f46b1d"
     ],
     "ai_enabled": true,
     "database_browse": true,
