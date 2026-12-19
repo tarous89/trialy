@@ -39,7 +39,7 @@ async function keepDraft(context: Context, batch: ReturnType<typeof parseBatch>)
   const digest = crypto.createHash('sha256').update(JSON.stringify(batch)).digest('hex')
   await runInWorkspace(context.db, context.session, context.workspaceId, { write: true }, open => {
     if (!isOwner(open)) fail(403, 'owner_required', 'Only the account owner can change access')
-    planGrid(batch, open.catalog, context.workspaceId)      // refuses now what could not be saved later
+    planGrid(batch, open.catalog, open.access.apps, context.workspaceId)      // refuses now what could not be saved later
     return {
       args: { draft: { id, batch, digest } },
       statements: [`with p as (insert into platform.previews(id, workspace_id, user_id, principal, kind, operation, digest, access_version, schema_version, expires_at)
@@ -102,7 +102,7 @@ define({
       return gridGuards(() => runInWorkspace(context.db, context.session, context.workspaceId, { write: true }, open => {
         if (!isOwner(open)) fail(403, 'owner_required', 'Only the account owner can change access')
         return {
-          args: { grid: planGrid(batch, open.catalog, context.workspaceId) },
+          args: { grid: planGrid(batch, open.catalog, open.access.apps, context.workspaceId) },
           statements: [SAVE_SQL, VERSION_SQL],
           read: results => ({ saved: true, version: Number(results[1]) }),
         }

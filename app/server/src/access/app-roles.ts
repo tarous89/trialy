@@ -16,8 +16,8 @@ const APP = "(platform.args()->>'app')::uuid"
 
 // The role a person holds on an app, in SQL, for the statements that must decide inside
 // the database (rules 2 and 3 of 9.1; the snapshot applies the same rules to the caller).
-export const HOLDS = (user: string, app: string) => `(case when exists (select 1 from platform.org_people() o where o.user_id = ${user} and o.role = 'owner') then 'owner'
-  else coalesce((select am.role from platform.app_members am where am.app_id = ${app} and am.user_id = ${user}), (select ap.team_default_role from platform.apps ap where ap.id = ${app})) end)`
+export const HOLDS = (user: string, app: string) => `(case when exists (select 1 from platform.org_people() h_o where h_o.user_id = ${user} and h_o.role = 'owner') then 'owner'
+  else coalesce((select h_m.role from platform.app_members h_m where h_m.app_id = ${app} and h_m.user_id = ${user}), (select h_a.team_default_role from platform.apps h_a where h_a.id = ${app})) end)`
 
 // Everyone of the workspace with their own row on the app, when they have one.
 export const MEMBERS_SQL = `select json_build_object(

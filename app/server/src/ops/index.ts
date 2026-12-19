@@ -3,3 +3,6 @@
 import './account.js'
 import './previews.js'
 import './projects.js'
+import './access.js'
+import './access-apps.js'
+import './access-previews.js'

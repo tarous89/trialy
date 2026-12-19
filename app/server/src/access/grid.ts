@@ -89,8 +89,10 @@ export function gridRows(state: AccessState, catalog: Catalog, subject: Subject)
     rows.push(row('connection', w, assistant.name, combine(levels.map(l => l !== 'blocked')), combine(levels.map(l => l === 'edit')), subject.kind === 'assistant',
       { ...(assistant.id === 'claude' ? { field: 'claude' } : {}), ...(subject.kind === 'assistant' ? {} : { hint: HINT_OWN_LIMIT }) }))
   }
-  // Someone who cannot manage access sees what they can use, not what they cannot.
-  return manager ? rows : rows.filter(r => r.read !== false)
+  // Someone who cannot manage access sees what they can use: not what they cannot, and
+  // not a project without apps.
+  const empty = new Set(state.projects.filter(p => !state.apps.some(a => a.project_id === p.id)).map(p => p.id))
+  return manager ? rows : rows.filter(r => r.read !== false && !(r.kind === 'project' && empty.has(r.resourceId)))
 }
 
 // The people as the grid lists them. Workspace roles and the four per-person switches no

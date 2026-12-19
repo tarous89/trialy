@@ -58,7 +58,8 @@ export type Plan = {
 //   project            the same for every app in the project
 //   assistant, its row the organization's maximum Data level for that assistant
 // What has no counterpart is refused, so that nobody believes a restriction was saved.
-export function planGrid(batch: GridBatch, catalog: Catalog, workspaceId: string): Plan {
+// `apps` are the live apps as the owner's snapshot has them: an owner reaches every app.
+export function planGrid(batch: GridBatch, catalog: Catalog, apps: Map<string, { projectId: string | null }>, workspaceId: string): Plan {
   const rules = new Map<string, Rule>()
   const roles = new Map<string, { app: string; user: string; role: string }>()
   const defaults = new Map<string, string>()
@@ -92,17 +93,16 @@ export function planGrid(batch: GridBatch, catalog: Catalog, workspaceId: string
       else clear({ user: c.subject }, r => r.kind === 'user' && r.user === c.subject && r.table !== null)
       setRule({ table: null, kind: everyone ? 'team' : 'user', user: everyone ? null : c.subject, level: level(c) })
     } else {
-      let apps: string[]
+      let targets: string[]
       if (c.kind === 'tool') {
-        const app = catalog.apps.get(c.resourceId)
-        if (!app || app.archived) notFound('App unavailable')
-        apps = [c.resourceId]
+        if (!apps.has(c.resourceId)) notFound('App unavailable')
+        targets = [c.resourceId]
       } else {
-        // whether the project exists is checked in the statement: the catalog knows apps only
+        // whether the project exists is checked in the statement
         projects.add(c.resourceId)
-        apps = [...catalog.apps.values()].filter(a => a.projectId === c.resourceId && !a.archived).map(a => a.id)
+        targets = [...apps].filter(([, a]) => a.projectId === c.resourceId).map(([id]) => id)
       }
-      for (const app of apps) {
+      for (const app of targets) {
         if (everyone) {
           for (const [key, r] of roles) if (r.app === app) roles.delete(key)
           defaults.set(app, role(c))
