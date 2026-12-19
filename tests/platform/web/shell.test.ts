@@ -23,6 +23,7 @@ test('website on the rebuilt core', async t => {
   page.setDefaultTimeout(5000)
   const errors: string[] = []
   const ops: string[] = []
+  let installedId: string | undefined
   page.on('pageerror', e => errors.push(e.message))
   const base = 'https://platform.test'
   const root = path.resolve('dist/platform-web')
@@ -33,6 +34,8 @@ test('website on the rebuilt core', async t => {
       const body = req.postDataJSON()
       ops.push(body.op)
       const result = await route(platform, user, { ...body, csrf: req.headers()['x-csrf-token'] })
+      if (body.op === 'confirm_workspace_change' && result.status === 200)
+        installedId = (result.body as { appId?: string }).appId
       if (result.status >= 400) errors.push(body.op + ' ' + JSON.stringify(result.body))
       return request.fulfill({ status: result.status, json: result.body })
     }
@@ -80,6 +83,33 @@ test('website on the rebuilt core', async t => {
   await open('connectors','Add connector')
   await page.getByRole('button',{name:'Add connector'}).click()
   await page.getByRole('button',{name:'Save changes'}).waitFor()
+  // Follow the same review link an assistant gives the person. The page must show
+  // the exact destination and body before the single approved request leaves.
+  const sent: string[] = []
+  platform.transport = async req => {
+    sent.push(req.url)
+    return { status: 200, body: '{"accepted":true}', bytes: 17, durationMs: 1 }
+  }
+  const prepare = await call(platform, owner, 'prepare_connector', { config: {
+    name: 'Browser review', baseUrl: 'https://service.example.com', auth: { kind: 'none' },
+    operations: [{ id: 'submit', name: 'Submit', method: 'POST', path: '/submit', effect: 'write',
+      users: [owner.userId], apps: [], aiEnabled: true, parameters: [{ name: 'note', kind: 'text' }],
+      response: { fields: ['accepted'] } }],
+  } }, { workspace: w })
+  const { reviewId, digest } = prepare.body as { reviewId: string; digest: string }
+  const approved = await call(platform, owner, 'confirm_connector_review', { reviewId, digest, confirmed: true }, { workspace: w })
+  const proposal = await call(platform, { ...owner, principal: 'chatgpt', channel: 'conversation-chatgpt' },
+    'call_connector', { connectionId: (approved.body as { id: string }).id, operation: 'submit',
+      parameters: { note: 'Review this payload' }, requestKey: 'browser-review' }, { workspace: w })
+  assert.equal(proposal.status, 200)
+  await page.goto((proposal.body as { reviewUrl: string }).reviewUrl)
+  const review = page.getByRole('dialog', { name: 'Review connector action' })
+  await review.getByText('https://service.example.com/submit', { exact: true }).waitFor()
+  await review.getByText('Review this payload', { exact: false }).waitFor()
+  assert.equal(sent.length, 0)
+  await review.getByRole('button', { name: 'Approve and send once' }).click()
+  await review.waitFor({ state: 'hidden' })
+  assert.deepEqual(sent, ['https://service.example.com/submit'])
   await open('logs','Database changes')
   await open('access-control','Can view')
   await open('access','Profile')
@@ -94,7 +124,7 @@ test('website on the rebuilt core', async t => {
   // Use the real nested sandbox, SDK, router, approval and write path.
   const draft = await call(platform, owner, 'write_app', {
     name: 'Browser sponsors', connections: { sponsors: tables.companies.id },
-    manifest: { manifest: 2, runtime: 'native', scope: 'workspace', entry: 'main.tsx',
+    manifest: { manifest: 2, runtime: 'native', scope: 'workspace', entry: 'main.tsx', email: true,
       roles: [{ role: 'sponsors', fields: [{ field: 'name', kind: 'text', mode: 'write' }] }] },
     files: { 'label.ts':'export const label = "Add sponsor"', 'theme.css':'button { color: navy }',
     'main.tsx': `import {createRoot} from 'react-dom/client'
@@ -108,6 +138,7 @@ test('website on the rebuilt core', async t => {
       trialagents.me().then(me => { button.disabled = !me.writable; out.textContent = me.appRole })
       button.onclick = async () => {
         await trialagents.save([{role:'sponsors', kind:'create_record', values:{name:'From sandbox'}}])
+        await trialagents.email.send({sender:'trialagents',to:['test@example.invalid'],subject:'Browser cancellation',text:'Test only'})
         out.textContent = (await trialagents.query('sponsors')).rows[0].data.name
       }
     ` },
@@ -125,6 +156,10 @@ test('website on the rebuilt core', async t => {
   await page.waitForURL(base + '/apps/' + appId + '?workspaceId=' + w)
   await inner.getByRole('button').click()
   await inner.getByText('From sandbox').waitFor()
+  const outgoing = page.getByRole('status').filter({ hasText: 'Browser cancellation' })
+  assert.match(await outgoing.innerText(), /test@example.invalid/)
+  await outgoing.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByText('Email cancelled', { exact: true }).waitFor()
   const published = page.url()
   await open('templates','App templates')
   assert.equal(await page.locator('.catalog-grid article').count(),16)
@@ -132,8 +167,23 @@ test('website on the rebuilt core', async t => {
   await page.getByLabel('App name').fill('Company tracker')
   await page.getByRole('combobox',{name:'Table',exact:true}).selectOption(tables.companies.id)
   await page.getByRole('button',{name:'Review installation'}).click()
+  // Installation commits a schema change, navigates to a new document and then
+  // fetches the app's role. Verify each step before interacting with the tracker.
+  const installation = page.waitForResponse(response => {
+    const req = response.request()
+    return req.url() === base + '/api/platform' && req.method() === 'POST' &&
+      req.postDataJSON().op === 'confirm_workspace_change'
+  })
   await page.getByRole('button',{name:'Install app'}).click()
-  await page.getByRole('button',{name:'Add record'}).click()
+  const receipt = await installation
+  assert.equal(receipt.status(), 200, errors.join(', '))
+  assert.ok(installedId, 'Installation returned no app id')
+  await page.waitForURL(base + '/apps/' + installedId + '?workspaceId=' + w)
+  await page.getByText('Company tracker', {exact: true}).first().waitFor()
+  const addRecord = page.getByRole('button',{name:'Add record'})
+  await addRecord.or(page.getByRole('alert')).first().waitFor()
+  assert.deepEqual(errors, [], 'Tracker startup: ' + errors.join(', '))
+  await addRecord.click()
   await page.locator('.standard-view form input').first().fill('Tracker sponsor')
   await page.getByRole('button',{name:'Save record'}).click()
   await page.getByRole('cell',{name:'Tracker sponsor'}).waitFor()

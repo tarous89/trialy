@@ -59,7 +59,7 @@ export async function review(c: Context, s: Scope, body: Json) {
     status: 'review_required',
     reviewId: id,
     digest,
-    reviewUrl: c.platform.origin + '/?tab=connectors&workspaceId=' + s.workspaceId + '&reviewId=' + id,
+    reviewUrl: c.platform.origin + '/?tab=connectors&workspaceId=' + s.workspaceId + '&connectorReview=' + id,
   }
 }
 async function loadReview(s: Scope, i: Json, lock = false) {
@@ -220,7 +220,7 @@ define({
         const r = await loadReview(s, i, true)
         if (!i.confirmed || i.confirmed !== true || i.digest !== r.digest) invalid('Confirm the reviewed settings')
         if (r.result) return { done: r.result }
-        if (r.kind === 'call') return { call: r.body }
+        if (r.kind === 'invoke') return { call: r.body }
         const { id, expectedVersion, config } = r.body
         if (!expectedVersion) {
           if (s.access.orgRole !== 'owner') forbidden()

@@ -155,7 +155,7 @@ export async function callConnector(c: Context, i: Json, activated = false, appr
       return { answer: { id: existing.id, status: existing.status, result: existing.result, replayed: true } }
     }
     if (!s.app && op.effect !== 'read' && !approved)
-      return { answer: await review(c, s, { kind: 'call', input: i, request: req, callDigest: digest }) }
+      return { answer: await review(c, s, { kind: 'invoke', input: i, request: req, callDigest: digest }) }
     await rate(s, id, row.config)
     const callId = randomUUID(),
       background = op.execution === 'background'
