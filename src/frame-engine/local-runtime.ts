@@ -78,6 +78,13 @@ export function createLocalApp({app,version,store,input}:{app:EngineApp;version:
    const misses:{name:string;input:unknown}[]=[],seen=new Set<string>(),saves:any[]=[];let server:string|null=null;const before=version==='v2'?store.snapshot():null;
    const bridge=(raw:string):string=>{
     const request=JSON.parse(raw),name=request?.name,value=request?.input;
+    if(input.platformRuntime&&name==='undo.list')return JSON.stringify({actions:input.undoActions??[],entries:input.undoActions??[]});
+    if(input.platformRuntime&&name==='undo.run'&&['click','submit'].includes(event?.kind)){
+     saves.push({kind:'undo',undoId:value?.undoId});return JSON.stringify({status:'saving'});
+    }
+    if(input.platformRuntime&&name==='records.propose')return JSON.stringify({error:'capability_unavailable'});
+    if(input.platformRuntime&&name==='tools.list')return JSON.stringify([...RECORD_READS,'records.save','undo.list','undo.run']);
+    if(input.platformRuntime&&/^(exchange|documents|connectors|actions|functions|email)\./.test(name))return JSON.stringify({unavailable:true,error:'capability_unavailable',rows:[],documents:[],results:[]});
     if(SEEDED_READS.has(name)){
      const hit=store.get(name,value);
      if(hit){if('error' in hit)throw new Error(hit.error);return JSON.stringify(hit.result??null);}

@@ -24,7 +24,7 @@ addEventListener('message', event => {
       frame.setAttribute('sandbox','allow-scripts')
       frame.srcdoc = m.document
       document.body.append(frame)
-    } else if (frame && (m.type === 'ping' || m.type === 'result')) {
+    } else if (frame && (m.type === 'ping' || m.type === 'result' || m.type === 'data')) {
       frame.contentWindow?.postMessage(m,'*')
     }
     return

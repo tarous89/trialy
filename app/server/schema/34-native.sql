@@ -50,12 +50,12 @@ end $$;
 create or replace function platform.check_native() returns boolean language plpgsql as $$
 declare j jsonb := platform.args(); a platform.apps; v uuid := (j->>'nativeVersion')::uuid;
 begin
-  if exists(select 1 from platform.native_policy where workspace_id=(j->>'workspace')::uuid and not enabled) then
+  select * into a from platform.apps where workspace_id=(j->>'workspace')::uuid and id=(j->>'app')::uuid
+    and archived_at is null and deleted_at is null for share;
+  if not found or v is null then raise exception 'not_found' using errcode = 'PV015'; end if;
+  if a.runtime='native' and exists(select 1 from platform.native_policy where workspace_id=a.workspace_id and not enabled) then
     raise exception 'native_disabled' using errcode = 'PV015';
   end if;
-  select * into a from platform.apps where workspace_id=(j->>'workspace')::uuid and id=(j->>'app')::uuid
-    and runtime='native' and archived_at is null and deleted_at is null for share;
-  if not found or v is null then raise exception 'not_found' using errcode = 'PV015'; end if;
   if v = a.draft_version_id then
     if not (j->>'nativeOwner')::boolean then raise exception 'not_found' using errcode = 'PV015'; end if;
     if (j->>'write')::boolean then raise exception 'draft_preview' using errcode = 'PV015'; end if;

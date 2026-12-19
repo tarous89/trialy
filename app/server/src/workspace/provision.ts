@@ -1,5 +1,6 @@
 // Creating the control plane, an organization and a workspace (6.1, 9.5). All of it runs
 // as the login role in conventional transactions: none of it is on the hot path.
+import { templatesFor } from '../catalog/templates.js'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -23,7 +24,8 @@ export async function applySchema(db: Database, schemaDirectory?: string): Promi
   // A bundler moves this module; the host then says where the staged files are.
   const directory = schemaDirectory ? schemaDirectory.replace(/\/?$/, '/') : defaultSchemaDirectory()
   const text = fs.readdirSync(directory).filter(name => name.endsWith('.sql')).sort().map(name => fs.readFileSync(directory + name, 'utf8')).join('\n')
-  const digest = crypto.createHash('sha256').update(text).digest('hex')
+  const catalog = templatesFor(directory)
+  const digest = crypto.createHash('sha256').update(text).update(JSON.stringify(catalog.map(t=>t.digest))).digest('hex')
   if (appliedDigest === digest) return
   const current = async (run: (text: string) => Promise<Record<string, unknown>[]>) =>
     (await run("select to_regclass('platform.schema_applied') is not null as known"))[0].known
@@ -36,6 +38,9 @@ export async function applySchema(db: Database, schemaDirectory?: string): Promi
       // application prints notices, and these say nothing.
       await tx.unsafe('set local client_min_messages = warning')
       await tx.unsafe(text)
+      await tx.unsafe('delete from platform.templates')
+      await tx.unsafe(`insert into platform.templates(id,version,digest,definition)
+        select t->>'id',t->>'version',t->>'digest',t from jsonb_array_elements($1::jsonb) t`, [JSON.stringify(catalog)])
       await tx.unsafe('insert into platform.schema_applied(digest) values ($1) on conflict (one) do update set digest = excluded.digest, at = now()', [digest])
     })
   }

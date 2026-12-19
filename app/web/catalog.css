@@ -1,0 +1,19 @@
+.catalog-page { padding:24px; height:100%; overflow:auto; color:#172433 }
+.catalog-page h1 { font-size:24px; margin:0 0 18px }
+.catalog-toolbar,.catalog-setup label { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px }
+.catalog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(275px,100%),1fr)); gap:18px }
+.catalog-grid article { display:flex; flex-direction:column; padding:16px; border:1px solid #dfe5ec; border-radius:12px; background:white }
+.catalog-grid img { width:100%; aspect-ratio:16/9; object-fit:cover; object-position:top; border:1px solid #e8edf1; border-radius:6px }
+.catalog-grid p { flex:1; font-size:14px; line-height:1.55; margin:0 0 14px }
+.catalog-grid h2 { font-size:18px; margin:14px 0 6px }
+.catalog-page :is(select,input,button) { font:inherit; border:1px solid #bbc9d7; border-radius:7px; padding:8px 12px; background:white; max-width:100% }
+.catalog-page button { color:white; background:#184a75; cursor:pointer }
+.catalog-page button:disabled { opacity:.5 }
+.catalog-setup { max-width:680px }
+.catalog-setup button:first-of-type { background:white; color:#184a75; margin-right:12px }
+.catalog-page [role=alert] { color:#ab3220 }
+.native-page > .standard-view { overflow:auto; flex:1 }
+.standard-view table { border-collapse:collapse; width:100% }
+.standard-view td,.standard-view th { border-bottom:1px solid #ddd; padding:8px; text-align:left }
+.standard-view label { display:grid; gap:4px; margin:10px 0; max-width:480px }
+.standard-view input { font:inherit; padding:7px; border:1px solid #b8c5d4; border-radius:6px }

@@ -1,0 +1,88 @@
+import test,{after} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import path from 'node:path'
+import {chromium} from 'playwright'
+import {host,closeHost,newAccount} from '../host.js'
+import {call,caller,platformFor} from '../router-host.js'
+import {createOrganization,createWorkspace} from '../../../app/server/src/workspace/provision.js'
+after(closeHost)
+
+test('the 16 catalog apps run in the real browser engine against PostgreSQL',async t=>{
+  const {db}=await host(), platform=platformFor(db)
+  const browser=await chromium.launch({executablePath:process.env.PLATFORM_CHROMIUM||undefined})
+  t.after(()=>browser.close())
+  const owner=caller(await newAccount(db))
+  const page=await browser.newPage()
+  const root=path.resolve('dist/platform-web')
+  const errors:string[]=[],methods:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('**/*',async r=>{
+    const url=new URL(r.request().url()),p=url.pathname
+    if(url.origin!==platform.origin)return r.abort()
+    if(p==='/api/platform'){
+      const {op,input,workspace}=r.request().postDataJSON()
+      if(op==='native_call')methods.push(input.method)
+      if(op==='run_component_frontend')errors.push('Unexpected server render')
+      const result=await call(platform,owner,op,input,{workspace,csrf:r.request().headers()['x-csrf-token']})
+      if(result.status>=400)errors.push(JSON.stringify({op,input,result}).slice(0,600))
+      return r.fulfill({status:result.status,json:result.body})
+    }
+    if(p==='/api/platform/file/frame'){
+      const body=await readFile(path.join(root,'compat.html'),'utf8')
+      return r.fulfill({contentType:'text/html',body,headers:{'Content-Security-Policy':/http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(body)![1]+"; frame-ancestors 'self'; sandbox allow-scripts"}})
+    }
+    const asset=path.resolve(root,p.startsWith('/apps/')||p==='/'?'platform.html':p.replace(/^\/platform-assets\//,''))
+    if(!asset.startsWith(root+path.sep))return r.abort()
+    return r.fulfill({path:asset})
+  })
+  let workspace=''
+  const invoke=async(op:string,input:any)=>{
+    const result=await call(platform,owner,op,input,{workspace})
+    assert.equal(result.status,200,JSON.stringify(result.body).slice(0,250))
+    return result.body as any
+  }
+  async function fresh(){
+    const orgId=await createOrganization(db,{name:'Test',ownerUserId:owner.userId})
+    workspace=await createWorkspace(db,{orgId,name:'Catalog'},owner)
+  }
+  await fresh()
+  const {templates}=await invoke('list_app_templates',{})
+  assert.equal(templates.length,16)
+  for(const [index,entry] of templates.entries()){
+    if(index&&index%5===0)await fresh()
+    const preview=await invoke('prepare_workspace_change',{operation:{kind:'install_app',templateId:entry.id}})
+    const {url}=await invoke('confirm_workspace_change',{previewId:preview.id,digest:preview.digest,confirmed:true})
+    methods.length=0
+    await page.goto(url)
+    const frame=page.frameLocator('iframe[title="'+entry.name+'"]')
+    try{
+      await page.locator('iframe[aria-busy="false"],main [role=alert]').first().waitFor({timeout:8000})
+      const content=await frame.locator('#surface').innerText({timeout:1000})
+      const settings=frame.locator('[data-action="nav:settings"]').first()
+      await settings.click({timeout:3000})
+      if(entry.name==='Runway')await frame.locator('[data-action="setup"]').first().click({timeout:3000})
+      const form=frame.locator('form[data-action*="settings"],form[data-action="panel:save"]').first()
+      await form.waitFor({timeout:5000})
+      const saved=page.waitForResponse(r=>r.request().method()==='POST'&&r.request().postDataJSON()?.input?.method==='save',{timeout:6000}).catch(()=>null)
+      await form.locator('button[type=submit]').first().click({timeout:4000})
+      const response=await saved
+      assert.ok(response && response.ok(),'No successful save')
+      const result=await response.json()
+      assert.ok(result.rows.length>0)
+      const req=response.request().postDataJSON().input
+      const {appId,versionId}=req
+      // A settings form can initialize multiple tables. SQL need not return rows in input order.
+      const ids=new Set<string>()
+      for(const role of new Set(req.args[0].map((c:any)=>c.role))){
+        const savedRows=await invoke('native_call',{appId,versionId,method:'query',args:[role,{limit:100}]})
+        for(const row of savedRows.rows)ids.add(row.id)
+      }
+      assert.equal(result.rows.length,req.args[0].length)
+      for(const row of result.rows)assert.ok(ids.has(row.id),entry.name+' missing saved row '+row.id)
+      console.log('Saved and reloaded',entry.name)
+      if(!content.trim()||!methods.includes('queryMany')||/could not be shown|could not be read|not connected to its/i.test(content))errors.push(entry.name+': '+content.slice(0,250))
+    }catch(e:any){errors.push(entry.name+' '+(await page.locator('body').innerText()).slice(0,220)+' '+e.message.slice(0,100))}
+  }
+  assert.deepEqual(errors,[])
+})

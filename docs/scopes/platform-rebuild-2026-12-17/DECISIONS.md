@@ -46,7 +46,7 @@ An outside review of the scope returned 27 findings. Nineteen were settled from 
 | D21 | Restoring a merge after later edits | "agree" | Full revert only while no affected row was edited since; afterwards restore brings the archived table, column or rows back and leaves current data and app connections as they are, with a report (11.3). |
 | D22 | Schema changes an app owner may approve | "ok" | Only `create_table` and `add_column` for the app's own tables. Everything else needs an organization owner (11.3; decisions R3 and A2 of 19 November). |
 | D23 | Access to a table with no rule | "ok" | `edit` for members. Guests and links never get it; assistants stay capped by their Data level (9.1). |
-| D24 | Libraries for native apps at launch | "ok" | `react` and `react-dom` themselves, one chart library, one icon set, one date library, `htm`, the SDK and the kit style sheet, at pinned versions. The builder records the exact packages and versions here (12.3). |
+| D24 | Libraries for native apps at launch | "ok" | `react` and `react-dom` themselves, one chart library, one icon set, one date library, `htm`, the SDK and the kit style sheet, at pinned versions. The Phase 3 lockfile in `app/vendor/` pins React and React DOM 19.3.0, Recharts 3.5.1, Lucide React 0.555.0, date-fns 4.1.0, htm 3.1.1 and esbuild 0.28.2. The SDK and kit ship with the host (12.3). |
 | D25 | Fuzzy duplicate and similarity detection | "ok" | Later release. The first release matches exactly after normalisation and compares tables and columns from the catalog only (11.1). |
 
 Also settled in this round without a new owner answer, because an earlier decision already covers it: no in-place restore of an older app version (decision A12 of 19 November; TECHNICAL_SCOPE.md 12.1).

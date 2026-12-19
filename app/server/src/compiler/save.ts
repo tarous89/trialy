@@ -127,7 +127,8 @@ export function compileSave(groups: TableChanges[], path: (string | number)[], k
   parts.push(`r as (update _rev set rev = rev + 1 where table_id = any(${tables}) returning table_id, rev)`)
   // The stored result of a keyed write holds ids and versions, never values (7.3).
   if (keyed) {
-    parts.push(`k as (update platform.request_keys set result = (select jsonb_build_object('rows', coalesce(jsonb_agg(to_jsonb(changed)), '[]')) from changed)
+    parts.push(`k as (update platform.request_keys set result = (select jsonb_build_object('rows', coalesce(jsonb_agg(to_jsonb(changed)), '[]'))
+      || case when ${requestArg('app')} is null then '{}'::jsonb else jsonb_build_object('undoId',${requestArg('request')}) end from changed)
     where workspace_id = ${requestArg('workspace')}::uuid and user_id = coalesce(${requestArg('user')}, '')
       and scope = (select j #>> '{requestKey,scope}' from a) and key = (select j #>> '{requestKey,key}' from a))`)
   }

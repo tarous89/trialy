@@ -1,5 +1,7 @@
 // The frame never chooses a router operation, app id, principal or table id.
 // Only the trusted host adds the identity of the version it opened.
+import { randomUUID } from 'node:crypto'
+import { listUndo,undo } from '../records/undo.js'
 import { define } from '../router/route.js'
 import { fail, invalid, forbidden } from '../db/errors.js'
 import { known, oneOf, uuid } from '../home/input.js'
@@ -17,7 +19,7 @@ define({
   native_call: {scope:'workspace', website:true, write:true, run:async (c,input) => {
     known(input,['appId','versionId','method','args'])
     const app = uuid(input.appId,'appId')
-    const session = {...c.session, appId:app, nativeVersion:uuid(input.versionId,'versionId')}
+    const session = {...c.session, requestId:randomUUID(), appId:app, nativeVersion:uuid(input.versionId,'versionId')}
     const table = (role: unknown) => ({app,role:typeof role === 'string' && role.length <= 80 ? role : invalid('Invalid role')})
     const {method,args} = input
     if (!Array.isArray(args) || Buffer.byteLength(JSON.stringify(input)) > 1048576) invalid('Invalid app message')
@@ -36,6 +38,8 @@ define({
       }
       case 'aggregate':
         return aggregateRecords(...base,{...object(options),table:table(arg)})
+      case 'undo.list': return listUndo(...base)
+      case 'undo.run': return undo(...base,uuid(arg,'undoId'))
       case 'save': {
         if (!Array.isArray(arg) || arg.length > 50) invalid('Expected up to 50 changes')
         const changes = arg.map((change: any) => {
@@ -46,8 +50,14 @@ define({
         })
         const requestKey = options?.requestKey
         if (requestKey !== undefined && (typeof requestKey !== 'string' || !requestKey.length || requestKey.length>128)) invalid('Invalid request key')
-        return {status:'saved',...await save(...base,changes,{requestKey})}
+        return {status:'saved',undoId:session.requestId,...await save(...base,changes,{requestKey})}
       }
+      case 'revision':
+        return runInWorkspace(...base,{},({access,catalog})=>({
+          args:{},statements:[`select coalesce(sum(rev),0)::text as r from _rev
+            where table_id in (select table_id from platform.app_bindings where workspace_id=${W} and app_id=${A})`],
+          read:([revision])=>[access.accessVersion,catalog.schemaVersion,revision].join(':')
+        }))
       case 'me':
       case 'schema':
       case 'state.get':

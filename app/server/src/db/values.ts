@@ -6,7 +6,8 @@ export function valuesMessage(args: unknown): string {
   const json = JSON.stringify(args)
   // PostgreSQL text cannot hold a zero byte; JSON.stringify escapes it as \u0000, which
   // jsonb refuses. Callers validate text before this point; this is the last guard.
-  if (json.includes('\\u0000')) throw new Error('a value contains a zero byte')
+  // An escaped backslash followed by u0000 is ordinary text (for example a JS regexp).
+  if (json.includes('\\u0000') && json.replaceAll('\\\\', '').includes('\\u0000')) throw new Error('a value contains a zero byte')
   let tag: string
   do { tag = '$q' + crypto.randomBytes(6).toString('hex') + '$' } while (json.includes(tag))
   return `select set_config('platform.args', ${tag}${json}${tag}, true)`

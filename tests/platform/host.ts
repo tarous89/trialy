@@ -49,7 +49,9 @@ export async function host() {
   return shared
 }
 
-export async function closeHost() { await shared?.sql.end({ timeout: 2 }); shared = undefined; applied = undefined }
+// Let the pool drain before teardown. Forcing a close after two seconds can
+// destroy a pending connection while parallel suites are still opening sockets.
+export async function closeHost() { await shared?.sql.end({ timeout: 15 }); shared = undefined; applied = undefined }
 
 export const person = (userId: string, extra: Partial<Session> = {}): Session => ({ userId, principal: 'person', ...extra })
 export const newUser = (name = 'user') => `${name}_${crypto.randomBytes(5).toString('hex')}`

@@ -25,4 +25,11 @@ for (const entry of fs.readdirSync(out, { recursive: true, withFileTypes: true }
   files++
 }
 fs.cpSync(path.join(root, 'app/server/schema'), path.join(out, 'server/schema'), { recursive: true })
+const { tsImport } = await import('tsx/esm/api')
+const { kitCss } = await tsImport('../src/shared/app-kit.ts', import.meta.url)
+fs.mkdirSync(path.join(out,'vendor'),{recursive:true})
+for (const name of ['build.mjs','package.json','package-lock.json']) fs.copyFileSync(path.join(root,'app/vendor',name),path.join(out,'vendor',name))
+fs.writeFileSync(path.join(out,'vendor/kit.css'),kitCss())
+const { buildTemplates } = await import('../dist/platform/server/src/catalog/templates.mjs')
+fs.writeFileSync(path.join(out,'server/schema/catalog.json'), JSON.stringify(buildTemplates(path.join(root,'templates'))))
 console.log(`built ${files} files into ${path.relative(root, out)}`)

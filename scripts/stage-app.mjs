@@ -24,6 +24,8 @@ await applyEdits(target, { check: true })
 const lib = path.join(target, 'app/lib/platform')
 fs.rmSync(lib, { recursive: true, force: true })
 fs.cpSync(path.join(root, 'dist/platform'), lib, { recursive: true })
+// Install the locked compiler dependencies on the target architecture at staging time.
+execFileSync(process.platform==='win32'?'npm.cmd':'npm',['ci','--no-audit','--no-fund'],{cwd:path.join(lib,'vendor'),stdio:'inherit',shell:process.platform==='win32'})
 fs.copyFileSync(path.join(root, 'integration/intel-app/adapter.ts'), path.join(lib, 'adapter.ts'))
 fs.cpSync(path.join(root, 'integration/intel-app/app'), path.join(target, 'app'), { recursive: true })
 

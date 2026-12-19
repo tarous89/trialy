@@ -1,0 +1,14 @@
+{
+  "name": "trialagents-app-compiler",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "htm": "3.1.1",
+    "lucide-react": "0.555.0",
+    "recharts": "3.5.1",
+    "date-fns": "4.1.0"
+  }
+}

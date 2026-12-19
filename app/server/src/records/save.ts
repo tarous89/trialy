@@ -98,7 +98,7 @@ function translate(error: unknown, context: Context, changes: Change[]): never {
   throw error
 }
 
-export async function save(db: Database, session: Session, workspaceId: string, changes: Change[], options: { requestKey?: string } = {}): Promise<SaveResult> {
+export async function save(db: Database, session: Session, workspaceId: string, changes: Change[], options: { requestKey?: string; strictVersion?: boolean } = {}): Promise<SaveResult> {
   if (!Array.isArray(changes) || !changes.length || changes.length > MAX_CHANGES) invalid(`A save holds 1 to ${MAX_CHANGES} changes`)
   const requestKey = keyOf(session, workspaceId, changes, options.requestKey)
   let attempt = changes
@@ -122,6 +122,7 @@ export async function save(db: Database, session: Session, workspaceId: string, 
       if (state === STATE.replay) return replay(db, session, workspaceId, requestKey!)
       if (state !== STATE.rows) translate(error, last, attempt)
       // The slow path: what happened to the rows since the versions this save was based on.
+      if (options.strictVersion) fail(409, 'stale_value', 'A record changed after this save.')
       const conflict = await conflictState(db, session, workspaceId, attempt)
       const rebased = round === 0 ? conflict.rebased : null
       if (!rebased) {
@@ -141,8 +142,8 @@ async function replay(db: Database, session: Session, workspaceId: string, key: 
         and scope = (platform.args() #>> '{k,scope}') and key = (platform.args() #>> '{k,key}')`],
     args: { k: { scope: key.scope, key: key.key } },
     read: (results, rev) => {
-      const stored = (results[0] ?? {}) as { rows?: Saved['rows'] }
-      return { n: stored.rows?.length ?? 0, rows: stored.rows ?? [], revs: {}, dataRev: rev, replayed: true }
+      const stored = (results[0] ?? {}) as { rows?: Saved['rows']; undoId?: string }
+      return { ...(stored.undoId && {undoId:stored.undoId}), n: stored.rows?.length ?? 0, rows: stored.rows ?? [], revs: {}, dataRev: rev, replayed: true }
     },
   }))
 }

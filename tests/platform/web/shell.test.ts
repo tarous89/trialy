@@ -91,16 +91,23 @@ test('website on the rebuilt core', async t => {
   // Use the real nested sandbox, SDK, router, approval and write path.
   const draft = await call(platform, owner, 'write_app', {
     name: 'Browser sponsors', connections: { sponsors: tables.companies.id },
-    manifest: { manifest: 2, runtime: 'native', scope: 'workspace', entry: 'index.html',
+    manifest: { manifest: 2, runtime: 'native', scope: 'workspace', entry: 'main.tsx',
       roles: [{ role: 'sponsors', fields: [{ field: 'name', kind: 'text', mode: 'write' }] }] },
-    files: { 'index.html': `<button disabled>Add sponsor</button><output></output><script>
+    files: { 'label.ts':'export const label = "Add sponsor"', 'theme.css':'button { color: navy }',
+    'main.tsx': `import {createRoot} from 'react-dom/client'
+      import {flushSync} from 'react-dom'
+      import {label} from './label'
+      import './theme.css'
+      import trialagents from '@trialagents/app'
+      const root=createRoot(document.querySelector('#root'))
+      flushSync(()=>root.render(<><button disabled>{label}</button><output/></>))
       const button = document.querySelector('button'), out = document.querySelector('output')
       trialagents.me().then(me => { button.disabled = !me.writable; out.textContent = me.appRole })
       button.onclick = async () => {
         await trialagents.save([{role:'sponsors', kind:'create_record', values:{name:'From sandbox'}}])
         out.textContent = (await trialagents.query('sponsors')).rows[0].data.name
       }
-    </script>` },
+    ` },
   }, { workspace: w })
   assert.equal(draft.status, 200)
   const { url, appId } = draft.body as {url:string; appId:string}
@@ -115,8 +122,20 @@ test('website on the rebuilt core', async t => {
   await page.waitForURL(base + '/apps/' + appId + '?workspaceId=' + w)
   await inner.getByRole('button').click()
   await inner.getByText('From sandbox').waitFor()
+  const published = page.url()
+  await open('templates','App templates')
+  assert.equal(await page.locator('.catalog-grid article').count(),16)
+  await page.getByRole('button',{name:'Build from a table'}).click()
+  await page.getByLabel('App name').fill('Company tracker')
+  await page.getByRole('combobox',{name:'Table',exact:true}).selectOption(tables.companies.id)
+  await page.getByRole('button',{name:'Review installation'}).click()
+  await page.getByRole('button',{name:'Install app'}).click()
+  await page.getByRole('button',{name:'Add record'}).click()
+  await page.locator('.standard-view form input').first().fill('Tracker sponsor')
+  await page.getByRole('button',{name:'Save record'}).click()
+  await page.getByRole('cell',{name:'Tracker sponsor'}).waitFor()
   user = member
-  await page.reload()
+  await page.goto(published)
   await inner.getByText('viewer', { exact:true }).waitFor()
   assert.ok(await inner.getByRole('button').isDisabled())
   await open('access','Profile')
