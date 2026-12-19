@@ -1,6 +1,11 @@
+import {platformBuild} from '../../app/web/build.js';
+import {Password} from '../../app/web/Password.js';
 import {forgetLastKnown} from '../shared/last-known.js';
 import React,{useEffect,useState} from 'react';
 export function AccountSecurity({api}:{api:(path:string,method?:string,body?:unknown)=>Promise<any>}){
+ return platformBuild?<Password/>:<LegacySecurity api={api}/>;
+}
+function LegacySecurity({api}:{api:(path:string,method?:string,body?:unknown)=>Promise<any>}){
  const [events,setEvents]=useState<any[]>([]),[currentPassword,setCurrent]=useState(''),[newPassword,setNew]=useState(''),[confirmation,setConfirmation]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{void api('/auth/security').then(d=>setEvents(d.events)).catch(e=>setError(e.message));},[]);
  async function submit(){setBusy(true);setError('');try{if(confirmation==='password_changed'&&newPassword.length<12)throw Error('Use at least 12 characters for the new password.');await api('/auth/security','POST',{action:confirmation,currentPassword,...(confirmation==='password_changed'?{newPassword}:{})});forgetLastKnown();window.location.assign('/auth/login');}catch(e){setError((e as Error).message);setBusy(false);}}

@@ -1,3 +1,4 @@
+import {platformBuild} from '../../app/web/build.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {usePlatformChrome} from './PlatformChrome.js';
 
@@ -5,7 +6,7 @@ type Call=(name:string,args?:any)=>Promise<any>;
 type Level='edit'|'view'|'blocked';
 type Area='data'|'apps';
 const LEVELS:Level[]=['edit','view','blocked'],LABEL:Record<Level,string>={edit:'Edit',view:'View only',blocked:'Blocked'},RANK:Record<Level,number>={blocked:0,view:1,edit:2};
-const AREAS:{id:Area;name:string;what:string}[]=[{id:'data',name:'Data',what:'Reading and changing records'},{id:'apps',name:'Apps',what:'Building and changing apps and automations'}];
+const AREAS:{id:Area;name:string;what:string}[]=[{id:'data',name:'Data',what:'Reading and changing records'},{id:'apps',name:'Apps',what:platformBuild?'Building and changing apps':'Building and changing apps and automations'}];
 const lower=(a:Level,b:Level):Level=>RANK[a]<RANK[b]?a:b;
 
 /** Loads the levels once and saves one change at a time; the result is said in the platform message. */

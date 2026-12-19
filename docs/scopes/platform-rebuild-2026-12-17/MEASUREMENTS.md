@@ -170,3 +170,21 @@ It is faster for rare terms and breaks the 80 ms budget for a common one; the si
 
 - The Intel memory gate (phase 2, in Intel's CI).
 - Lines of section 20 that need the router, app hosting or the assistants (above).
+
+## 19 December 2026 — Phase 2 progress
+
+PostgreSQL 16.15, Node 24.24.0, local loopback without artificial latency, non-superuser with CREATEROLE and pg_trgm. Reproduced 42883 on an empty database before B48. The new core boots on an empty database. The protocol suite passed 11 tests, the platform suite 58 and the web suite 2. Approval tests cover simultaneous clicks, a failed receipt after a project insert, retry and the wrong confirmation route. A record confirmation including workspace lookup still takes four flights. Its underlying save takes one.
+
+Home speed test run alone with PLATFORM_TEST_SPEED=1. These times measure router and database processing on synthetic accounts in this environment. They exclude website rendering, network transit to Render and sign-in.
+
+| Operation | Rounds | p50 ms | p95 ms | p95 target ms |
+|---|---:|---:|---:|---:|
+| Home, 3 workspaces and 40 apps | 500 | 2.46 | 3.24 | 60 |
+| Access recheck, same account | 500 | 0.73 | 1.00 | 60 |
+| Miniatures, 12 cards | 200 | 3.08 | 4.62 | — |
+| Home, 50 workspaces and 100 apps | 200 | 12.65 | 14.37 | 120 |
+| Access recheck, same account | 200 | 2.28 | 4.45 | 120 |
+
+The built website ran in Chromium with the real router and database. Playwright supplied the HTTP wrapper, identity and a billing test double. Tests loaded Home, Database, Logs, Access, Team, Account and Subscription, created a project, added a company and verified it after a reload. They checked the member view excludes billing. Screenshots are review artifacts. Visual comparison with the previous service remains open.
+
+Two staging runs on local copies of the four targeted Intel files at c0bb7e2 applied all seven edits once. The staged server registered 77 operations. The full Intel production build, shared runtime memory gate, live host sessions and Stripe test-mode cycle remain open. No running service was modified.

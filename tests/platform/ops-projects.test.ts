@@ -22,6 +22,8 @@ test('projects: create, rename, archive through prepare and confirm', async () =
     call(platform, who, 'confirm_workspace_change', { previewId: preview.id, digest: preview.digest, confirmed: true, ...extra }, w)
   type Preview = { id: string; digest: string }
 
+  // A legacy caller cannot silently create a visible project while requesting restrictions.
+  assert.equal((await prepare(owner, { kind: 'create_node', name: 'Restricted', initialAccess: { rules: [] } })).status, 400)
   const prepared = await prepare(owner, { kind: 'create_node', nodeKind: 'project', name: 'Regulatory', description: 'Synthetic submissions' })
   assertRecorded(AREA, 'create a project: prepare', prepared)
   const created = await confirm(owner, prepared.body as Preview)

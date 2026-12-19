@@ -4,7 +4,7 @@
 //
 // - builds the server (scripts/build-server.mjs) and copies it to app/lib/platform/{server,shared}
 // - copies the adapter to app/lib/platform/adapter.ts and integration/intel-app/app/** to app/**
-// - copies the built website (dist/platform-web, when present) to public/platform-assets/
+// - builds and copies the website (dist/platform-web) to public/platform-assets/
 // - applies the checked edits to Intel's own files (integration/intel-app/edits.mjs)
 // - writes app/lib/platform/SOURCE.md naming the staged commit
 // Stage only a pushed, merged commit: SOURCE.md is how Intel names what it runs.
@@ -18,6 +18,9 @@ const target = process.argv[2] && path.resolve(process.argv[2])
 if (!target || !fs.existsSync(path.join(target, 'proxy.ts'))) { console.error('usage: node scripts/stage-app.mjs /path/to/intel_agent_app'); process.exit(2) }
 
 execFileSync(process.execPath, [path.join(root, 'scripts/build-server.mjs')], { stdio: 'inherit' })
+execFileSync(process.execPath, [path.join(root, 'scripts/build-platform-web.mjs')], { stdio: 'inherit' })
+// Validate every Intel anchor before replacing any assets in the target checkout.
+await applyEdits(target, { check: true })
 const lib = path.join(target, 'app/lib/platform')
 fs.rmSync(lib, { recursive: true, force: true })
 fs.cpSync(path.join(root, 'dist/platform'), lib, { recursive: true })
@@ -26,8 +29,8 @@ fs.cpSync(path.join(root, 'integration/intel-app/app'), path.join(target, 'app')
 
 const web = path.join(root, 'dist/platform-web')
 const assets = path.join(target, 'public/platform-assets')
-if (fs.existsSync(web)) { fs.rmSync(assets, { recursive: true, force: true }); fs.cpSync(web, assets, { recursive: true }) }
-else console.warn('dist/platform-web is missing: run the web build first; public/platform-assets was left as it is')
+fs.rmSync(assets, { recursive: true, force: true })
+fs.cpSync(web, assets, { recursive: true })
 
 const edits = await applyEdits(target)
 for (const edit of edits) console.log(`${edit.state.padEnd(8)} ${edit.file}: ${edit.why}`)

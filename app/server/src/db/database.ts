@@ -46,7 +46,8 @@ export class Database {
     return this.governor.run(workspace, async () => {
       const connection = await this.sql.reserve()
       const db = new Database(this.sql, this.governor)
-      const scope = db.scope = { connection, started: false, committed: false, workspace }
+      const scope = { connection, started: false, committed: false, workspace }
+      db.scope = scope
       try {
         return await run(db)
       } finally {

@@ -107,3 +107,26 @@ test('subscription: owners on the website read the plan, its use and the plans o
   const checkout = await call(platform, owner, 'start_subscription_checkout', { plan: 'startup' })
   assert.deepEqual(checkout.body, { url: 'https://stripe.test/checkout' })
 })
+
+test('checkout returns to the selected workspace and rejects a conflicting organization', async () => {
+  const { db } = await host()
+  const platform = platformFor(db, { prices: { startup: 'test-price' } })
+  const owner = caller(await newAccount(db, 'billing'))
+  const first = await call(platform, owner, 'initialize_account')
+  const [workspace] = (first.body as { workspaces: { id: string; organizationId: string }[] }).workspaces
+  const input = { workspaceId: workspace.id, organizationId: workspace.organizationId, plan: 'startup' }
+  let requests = 0
+  platform.billing!.stripe.request = async (_path, form) => {
+    requests++
+    for (const key of ['success_url', 'cancel_url']) {
+      const back = new URL(form![key])
+      assert.equal(back.origin, platform.origin)
+      assert.equal(back.searchParams.get('workspaceId'), workspace.id)
+      assert.equal(back.searchParams.get('settings'), 'subscription')
+    }
+    return { url: 'https://stripe.test/checkout' }
+  }
+  assert.equal((await call(platform, owner, 'start_subscription_checkout', { ...input, organizationId: 'wrong' })).status, 404)
+  assert.equal((await call(platform, owner, 'start_subscription_checkout', input)).status, 200)
+  assert.equal(requests, 1)
+})

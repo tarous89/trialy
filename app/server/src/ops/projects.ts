@@ -92,6 +92,7 @@ definePreviews('workspace', {
   create_node: {
     prepare: async (context, operation) => {
       if (operation.nodeKind !== undefined && operation.nodeKind !== 'project') invalid('nodeKind: Invalid input: expected "project"')
+      if (operation.initialAccess !== undefined) invalid('Projects are visible to workspace members. Set access on each app instead.')
       const prepared = { kind: 'create_node', nodeKind: 'project', name: name(operation.name), description: description(operation.description), parentId: null }
       await runInWorkspace(context.db, context.session, context.workspaceId, {}, open => { ownerOnly(open); return { args: {}, statements: ['select to_json(1) as r'], read: () => null } })
       return { operation: prepared }

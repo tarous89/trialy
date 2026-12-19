@@ -44,7 +44,7 @@ export async function readSubscription(db: Database, userId: string, organizatio
     limits: current.limits, usage: current.usage,
     plans: plans.filter(plan => plan.id !== 'free').map(plan => ({
       id: plan.id, name: plan.name, price: money(plan), limits: plan.limits, current: plan.id === current.plan,
-      action: plan.id === 'enterprise' ? 'contact' : plan.id === current.plan || !sold(plan.id) ? null : subscribed ? 'portal' : 'checkout',
+      action: plan.id === 'enterprise' ? 'contact' : current.plan === 'enterprise' || plan.id === current.plan || !sold(plan.id) ? null : subscribed ? 'portal' : 'checkout',
     })),
   }
 }

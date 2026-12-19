@@ -1,3 +1,4 @@
+import {platformBuild} from '../../../app/web/build.js';
 import {WorkspaceProgress} from '../WorkspaceActivity.js';
 import {PlatformChromeProvider,usePlatformChrome} from '../PlatformChrome.js';
 import {AssistantLinks} from '../AssistantLinks.js';
@@ -20,7 +21,7 @@ export function WorkspaceShell(props:Parameters<typeof Shell>[0]){return <Platfo
 function Shell({children,selected,onNavigate,accountName,accountEmail,embedded=false,appView=false,working=false,headerActions,onOpenApp,onNew}:{children:React.ReactNode;selected:Destination;onNavigate:(d:Destination)=>void;accountName:string;accountEmail?:string;embedded?:boolean;appView?:boolean;working?:boolean;headerActions?:React.ReactNode;onOpenApp?:()=>void;onNew?:(kind:string)=>void}){
  const platform=React.useContext(AppPlatform),chrome=usePlatformChrome(),appName=appView?chrome.appName:null,appStatus=appView?chrome.appStatus:null;
  const status=appStatus&&<span className="ty-header-status" role="status"><span>{appStatus.label}</span>{appStatus.action&&<button type="button" disabled={appStatus.action.disabled} onClick={appStatus.action.onSelect}>{appStatus.action.label}</button>}</span>;
- const destinations=platform.enabled?[{id:'home' as const,label:'Apps',icon:'grid' as const},...entries.slice(1,3),{id:'automations' as const,label:'Automations',icon:'automation' as const},{id:'connectors' as const,label:'Connectors',icon:'chain' as const},entries[3]]:entries;
+ const destinations=platform.enabled?[{id:'home' as const,label:'Apps',icon:'grid' as const},...entries.slice(1,3),...(platformBuild?[]:[{id:'automations' as const,label:'Automations',icon:'automation' as const}]),{id:'connectors' as const,label:'Connectors',icon:'chain' as const},entries[3]]:entries;
  const [newMenu,setNewMenu]=useState(false);
  const [open,setOpen]=useState(!appView),toggle=useRef<HTMLButtonElement>(null);
  useEffect(()=>{setOpen(!appView);},[appView,embedded?selected:undefined]);

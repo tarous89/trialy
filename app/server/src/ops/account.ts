@@ -35,13 +35,14 @@ const billingOf = (context: Context) => context.platform.billing ?? fail(503, 's
 
 // The organization an account operation is about: the one of the given workspace, else
 // the first organization the person owns.
-async function organizationOf(context: Context, input: { workspaceId?: string; organizationId?: string }): Promise<{ id: string; name: string; role: string }> {
+async function organizationOf(context: Context, input: { workspaceId?: string; organizationId?: string }): Promise<{ id: string; name: string; role: string; workspaceId: string }> {
   const rows = await accountWorkspaces(context.db, context.caller.userId)
-  const row = input.organizationId ? rows.find(r => r.organizationId === input.organizationId)
+  const row = input.organizationId && input.workspaceId ? rows.find(r => r.id === input.workspaceId && r.organizationId === input.organizationId)
+    : input.organizationId ? rows.find(r => r.organizationId === input.organizationId)
     : input.workspaceId ? rows.find(r => r.id === input.workspaceId)
     : rows.find(r => r.role === 'owner') ?? rows[0]
   if (!row) return notFound('Organization not found')
-  return { id: row.organizationId, name: row.organization, role: row.role }
+  return { id: row.organizationId, name: row.organization, role: row.role, workspaceId: row.id }
 }
 
 define({
@@ -99,13 +100,19 @@ define({
   // POST /api/account/subscription/checkout {plan}
   start_subscription_checkout: {
     scope: 'account', write: true, website: true,
-    run: async (context, input) => startCheckout(context.db, billingOf(context), context.caller, (await organizationOf(context, input)).id, String(input.plan ?? '')),
+    run: async (context, input) => {
+      const org = await organizationOf(context, input)
+      return startCheckout(context.db, billingOf(context), context.caller, org.id, String(input.plan ?? ''), org.workspaceId)
+    },
   },
 
   // POST /api/account/subscription/portal
   open_subscription_portal: {
     scope: 'account', write: true, website: true,
-    run: async (context, input) => openPortal(context.db, billingOf(context), context.caller.userId, (await organizationOf(context, input)).id),
+    run: async (context, input) => {
+      const org = await organizationOf(context, input)
+      return openPortal(context.db, billingOf(context), context.caller.userId, org.id, org.workspaceId)
+    },
   },
 
   // GET W/members

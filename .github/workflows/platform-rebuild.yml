@@ -5,9 +5,9 @@ name: Platform rebuild
 on:
   push:
     branches: [main, 'claude/platform-rebuild-**']
-    paths: ['app/**', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
+    paths: ['app/**', 'src/web/**', 'src/shared/**', 'scripts/build-platform-web.mjs', 'scripts/build-server.mjs', 'scripts/stage-app.mjs', 'index.html', 'vite.config.ts', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
   pull_request:
-    paths: ['app/**', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
+    paths: ['app/**', 'src/web/**', 'src/shared/**', 'scripts/build-platform-web.mjs', 'scripts/build-server.mjs', 'scripts/stage-app.mjs', 'index.html', 'vite.config.ts', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -43,6 +43,22 @@ jobs:
         run: node --import tsx --test tests/platform/*.test.ts
         env:
           PLATFORM_TEST_DATABASE_URL: postgres://platform_app:platform@127.0.0.1:5432/platform_core
+      - name: Build the Platform server and website
+        run: |
+          node scripts/build-server.mjs
+          node scripts/build-platform-web.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the built website on the new router and database
+        run: node --import tsx --test tests/platform/web/*.test.ts
+        env:
+          PLATFORM_TEST_DATABASE_URL: postgres://platform_app:platform@127.0.0.1:5432/platform_core
+          PLATFORM_SCREENSHOTS: platform-screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: platform-screenshots
+          path: platform-screenshots/*.png
+          retention-days: 14
   containment:
     name: native app containment (Chromium, Firefox, WebKit)
     runs-on: ubuntu-24.04

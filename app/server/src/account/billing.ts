@@ -10,6 +10,9 @@ export type Stripe = { request: (path: string, form?: Record<string, string>, id
 export type Billing = { stripe: Stripe; prices: { startup?: string; business?: string }; origin: string }
 type PaidPlan = 'startup' | 'business'
 
+const subscriptionUrl = (billing: Billing, workspaceId?: string) =>
+  `${billing.origin}/?tab=access&settings=subscription${workspaceId ? '&workspaceId=' + encodeURIComponent(workspaceId) : ''}`
+
 const LIVE = new Set(['active', 'trialing', 'past_due'])
 const METADATA = 'platform_organization'
 
@@ -83,14 +86,14 @@ async function ownedOrganization(db: Database, userId: string, orgId: string): P
 
 // Starts checkout for one organization. The organization id is set on the subscription
 // itself, because later subscription events carry the subscription's metadata.
-export async function startCheckout(db: Database, billing: Billing, user: { userId: string; email: string }, orgId: string, plan: string): Promise<{ url: string }> {
+export async function startCheckout(db: Database, billing: Billing, user: { userId: string; email: string }, orgId: string, plan: string, workspaceId?: string): Promise<{ url: string }> {
   if (plan !== 'startup' && plan !== 'business') fail(400, 'invalid_input', 'Choose the Startup or the Business plan')
   const price = billing.prices[plan as PaidPlan]
   if (!price) fail(503, 'billing_unavailable', 'Subscriptions are not available at the moment')
   const org = await ownedOrganization(db, user.userId, orgId)
   if (org.plan === 'enterprise') fail(409, 'conflict', 'This organization has an Enterprise agreement')
   if (org.billing?.subscription) fail(409, 'conflict', 'This organization already has a subscription. Use Manage subscription to change it.')
-  const back = `${billing.origin}/?tab=access&settings=subscription`
+  const back = subscriptionUrl(billing, workspaceId)
   const session = await billing.stripe.request('/checkout/sessions', {
     mode: 'subscription', 'line_items[0][price]': price as string, 'line_items[0][quantity]': '1',
     success_url: `${back}&checkout=done&session={CHECKOUT_SESSION_ID}`, cancel_url: back,
@@ -112,10 +115,10 @@ export async function finishCheckout(db: Database, billing: Billing, userId: str
 }
 
 // Changing between Startup and Business, and cancelling, go through Stripe's portal.
-export async function openPortal(db: Database, billing: Billing, userId: string, orgId: string): Promise<{ url: string }> {
+export async function openPortal(db: Database, billing: Billing, userId: string, orgId: string, workspaceId?: string): Promise<{ url: string }> {
   const org = await ownedOrganization(db, userId, orgId)
   if (!org.billing?.customer) fail(409, 'conflict', 'This organization has no subscription to manage')
-  const session = await billing.stripe.request('/billing_portal/sessions', { customer: org.billing!.customer as string, return_url: `${billing.origin}/?tab=access&settings=subscription` })
+  const session = await billing.stripe.request('/billing_portal/sessions', { customer: org.billing!.customer as string, return_url: subscriptionUrl(billing, workspaceId) })
   if (typeof session.url !== 'string') fail(503, 'billing_unavailable', 'Subscriptions are not available at the moment')
   return { url: session.url }
 }
