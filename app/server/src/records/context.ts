@@ -46,12 +46,18 @@ export async function runInWorkspace<T>(db: Database, session: Session, workspac
   let reloaded = false
   let waited = 0
   for (;;) {
+    let sent = false
     try {
-      return await send(context, options, build(context))
+      const work = build(context)
+      sent = true
+      return await send(context, options, work)
     } catch (error) {
-      // A refusal worked out from a cached snapshot never reached the database, so nothing
-      // has validated that snapshot: look again before telling someone they have no access.
-      if (error instanceof PlatformError && (error.status === 403 || error.status === 404) && !reloaded) {
+      // A refusal worked out from the cached snapshot or catalog never reached the database,
+      // so nothing has validated them: look again before refusing. That holds for every
+      // refusal decided before the flight (a conflict or an unknown field as much as "no
+      // access"), and for "no access" and "not found" in general.
+      const unvalidated = !sent || (error instanceof PlatformError && (error.status === 403 || error.status === 404))
+      if (error instanceof PlatformError && unvalidated && !reloaded) {
         reloaded = true
         context = await openContext(db, session, workspaceId, { access: true, catalog: true })
         continue

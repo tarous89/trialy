@@ -10,8 +10,9 @@ import type { Session } from '../access/snapshot.js'
 import { isLinkList, uniqueColumns } from '../catalog/types.js'
 import { compileQuery } from '../compiler/query.js'
 import { prepare as checkValues } from '../records/validate.js'
-import { NOTHING, runInWorkspace } from './common.js'
+import { NOTHING } from './common.js'
 import { isObject, list, Problems, uuid, type Json } from './input.js'
+import { runInWorkspace } from '../records/context.js'
 import { uniqueCheck, type Candidate, type Taken } from './uniqueness.js'
 
 type Issue = { field: string | null; row: number | null; code: string; message: string }

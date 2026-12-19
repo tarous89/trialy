@@ -10,8 +10,9 @@ import type { Filter } from '../compiler/filter.js'
 import type { Query } from '../compiler/query.js'
 import type { Context } from '../router/types.js'
 import type { PreviewKind } from '../previews/core.js'
-import { approvedBy, NOTHING, W, runInWorkspace } from './common.js'
+import { approvedBy, NOTHING, W } from './common.js'
 import { viewOf } from './tables.js'
+import { runInWorkspace } from '../records/context.js'
 import { isObject, oneOf, Problems, text, uuid, version, type Json } from './input.js'
 
 const KINDS = ['table', 'list', 'form', 'comparison', 'dashboard', 'timeline', 'calendar'] as const

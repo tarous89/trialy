@@ -7,8 +7,9 @@ import { notFound } from '../db/errors.js'
 import type { Session } from '../access/snapshot.js'
 import { ARGS, isUuid, Values } from '../compiler/values.js'
 import { fieldOf } from './fields.js'
-import { filled, runInWorkspace } from './common.js'
+import { filled } from './common.js'
 import { integer, Problems, type Json } from './input.js'
+import { runInWorkspace } from '../records/context.js'
 import { locate, type Located } from './locate.js'
 
 const PAGE = 25

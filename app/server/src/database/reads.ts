@@ -10,9 +10,10 @@ import type { Session } from '../access/snapshot.js'
 import { compileAggregate, type Groups } from '../compiler/aggregate.js'
 import type { Filter } from '../compiler/filter.js'
 import { compileQuery, type Page, type Query } from '../compiler/query.js'
-import { filled, NOTHING, runInWorkspace } from './common.js'
+import { filled, NOTHING } from './common.js'
 import { integer, oneOf, Problems, text, uuid, type Json } from './input.js'
 import { META_SQL, schemaEntry, type Meta } from './tables.js'
+import { runInWorkspace } from '../records/context.js'
 import { loadView, viewQuery, type ViewConfig } from './views.js'
 
 // ----- read_database_table ----------------------------------------------------------------

@@ -1,8 +1,5 @@
 // Small pieces the Database modules share.
-import type { Database } from '../db/database.js'
-import { fail, PlatformError } from '../db/errors.js'
-import type { Session } from '../access/snapshot.js'
-import { openContext, runInWorkspace as run, type Options, type Work } from '../records/context.js'
+import { fail } from '../db/errors.js'
 import type { Context as RouterContext } from '../router/types.js'
 import type { Context as Open } from '../records/context.js'
 
@@ -24,23 +21,4 @@ export const approvedBy = (context: RouterContext, previewId: string): Record<st
 export function ownerOnly(open: Pick<Open, 'access'>): void {
   if (open.access.orgRole !== 'owner') fail(403, 'owner_required', 'Only an organization owner can change tables')
   if (open.access.archived) fail(409, 'workspace_archived', 'This workspace is archived and cannot be changed.')
-}
-
-// runInWorkspace for operations that can refuse while they build their statements (an
-// invalid field, a stale version). Such a refusal is worked out from the cached snapshot
-// and catalog before any flight has validated them, and the runner looks again only for
-// 403 and 404; here the other refusals are checked against fresh copies too, once.
-export async function runInWorkspace<T>(db: Database, session: Session, workspaceId: string, options: Options, build: (context: Open) => Work<T>): Promise<T> {
-  let unvalidated = false
-  const attempt = () => run<T>(db, session, workspaceId, options, context => {
-    try { return build(context) } catch (error) {
-      unvalidated = error instanceof PlatformError && error.status !== 403 && error.status !== 404
-      throw error
-    }
-  })
-  try { return await attempt() } catch (error) {
-    if (!unvalidated) throw error
-    await openContext(db, session, workspaceId, { access: true, catalog: true })
-    return attempt()
-  }
 }
