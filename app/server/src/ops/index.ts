@@ -3,3 +3,4 @@
 import './account.js'
 import './previews.js'
 import './projects.js'
+import './logs.js'
