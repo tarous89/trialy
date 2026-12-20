@@ -45,6 +45,30 @@ export function Review({ preview: p, approve, open, panel, draftUrl }: Props) {
       )}
       <h3>{label}</h3>
       {p.shown?.effect && <p>{p.shown.effect}</p>}
+      {p.kind === 'schema_change' && p.shown?.impact && (
+        <>
+          <p>
+            {op.steps.map((s: Json) => s.kind.replaceAll('_', ' ')).join(', ')} · {p.shown.impact.rows} affected rows ·{' '}
+            {p.shown.impact.apps.length} connected apps · {p.shown.impact.views.length} saved views
+          </p>
+          {p.shown.impact.background && <p>This change will run in the background.</p>}
+          {p.shown.impact.fullRevert === false && (
+            <p role="alert">
+              Some items changed after the merge. Only archived items will return. Current values and app connections
+              will stay in place.
+            </p>
+          )}
+          {p.shown.impact.fullRevert === true && (
+            <p>This restores the archived items and reverses the merge, including app connections and links.</p>
+          )}
+          {p.shown.impact.peopleGainingAccess.length > 0 && (
+            <p role="alert">
+              {p.shown.impact.peopleGainingAccess.length} people will gain access to the merged data. Check their IDs
+              below.
+            </p>
+          )}
+        </>
+      )}
       {publish && (
         <>
           <p>Only publish code you trust. Review the draft and its permissions before publishing.</p>
@@ -116,7 +140,18 @@ export function WebsiteReview({
 }) {
   const [p, set] = useState<Json>(),
     [error, notice] = useState(''),
-    [done, saved] = useState(false)
+    [done, saved] = useState<Json>()
+  useEffect(() => {
+    if (done?.status !== 'applying') return
+    const timer = setInterval(
+      () =>
+        call('schema_job', { workspaceId, previewId })
+          .then(saved)
+          .catch((e) => notice(e.message)),
+      2000,
+    )
+    return () => clearInterval(timer)
+  }, [done?.status, call, workspaceId, previewId])
   useEffect(() => {
     call('read_panel_preview', { workspaceId, previewId })
       .then(set)
@@ -127,15 +162,26 @@ export function WebsiteReview({
       <a href="/">TrialAgents</a>
       {error && <p role="alert">{error}</p>}
       {done ? (
-        <h2>Change saved</h2>
+        <>
+          <h2>
+            {done.status === 'applying'
+              ? 'Applying change…'
+              : done.status === 'failed'
+                ? 'Change failed. Review the current schema and try again.'
+                : 'Change saved'}
+          </h2>
+          {done.objects?.[0]?.reverted === false && (
+            <p>Archived items restored. Later edits and app connections were kept.</p>
+          )}
+          {p?.kind === 'schema_change' && <a href={'/?tab=database&workspaceId=' + workspaceId}>Return to Database</a>}
+        </>
       ) : p ? (
         <Review
           preview={p}
           open={(url) => location.assign(url)}
           approve={async (op, input) => {
             try {
-              await call(op, { workspaceId, ...input })
-              saved(true)
+              saved((await call(op, { workspaceId, ...input })) ?? { status: 'saved' })
             } catch (e: any) {
               notice(e.message)
             }

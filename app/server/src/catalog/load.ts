@@ -9,10 +9,10 @@ const latest = new Map<string, number>()   // workspace -> the newest schema ver
 
 const CATALOG_SQL = `select json_build_object(
   'workspace', platform.request_workspace(),
-  'tables', coalesce((select json_agg(t) from (select id, key, label, physical_name, origin_app_id, searchable, archived_at is not null as archived, version
+  'tables', coalesce((select json_agg(t) from (select id, key, label, physical_name, origin_app_id, indexes, searchable, archived_at is not null as archived, version
      from platform.tables where workspace_id = (platform.visible_workspaces())[1] and deleted_at is null) t), '[]'::json),
   'columns', coalesce((select json_agg(c order by c.position, c.key) from (select id, table_id, key, label, physical_name, kind, multiple, required, unique_key, choices,
-       target_table_id, derivation, settings, position, archived_at is not null as archived
+       target_table_id, derivation, settings, aliases, position, archived_at is not null as archived
      from platform.columns where workspace_id = (platform.visible_workspaces())[1] and deleted_at is null) c), '[]'::json),
   'apps', coalesce((select json_agg(a) from (select id, name, project_id, scope, archived_at is not null as archived
      from platform.apps where workspace_id = (platform.visible_workspaces())[1] and deleted_at is null) a), '[]'::json),
@@ -22,7 +22,7 @@ const CATALOG_SQL = `select json_build_object(
 
 type Loaded = {
   workspace: { schemaVersion: number }
-  tables: { id: string; key: string; label: string; physical_name: string; origin_app_id: string | null; searchable: string[]; archived: boolean; version: number }[]
+  tables: { id: string; key: string; label: string; physical_name: string; origin_app_id: string | null; indexes: string[][]; searchable: string[]; archived: boolean; version: number }[]
   columns: (Omit<Column, 'tableId' | 'physical' | 'uniqueKey' | 'targetTableId'> & { table_id: string; physical_name: string; unique_key: boolean; target_table_id: string | null })[]
   apps: { id: string; name: string; project_id: string | null; scope: 'workspace' | 'project'; archived: boolean }[]
   bindings: { app_id: string; role: string; table_id: string }[]
@@ -32,7 +32,7 @@ type Loaded = {
 function build(workspaceId: string, loaded: Loaded): Catalog {
   const tables = new Map<string, Table>()
   for (const t of loaded.tables) {
-    tables.set(t.id, { id: t.id, key: t.key, label: t.label, physical: t.physical_name, originAppId: t.origin_app_id, searchable: t.searchable ?? [],
+    tables.set(t.id, { id: t.id, key: t.key, label: t.label, physical: t.physical_name, originAppId: t.origin_app_id, indexes:t.indexes??[], searchable: t.searchable ?? [],
       archived: t.archived, version: t.version, columns: [], byId: new Map(), byKey: new Map() })
   }
   for (const c of loaded.columns) {
@@ -40,7 +40,7 @@ function build(workspaceId: string, loaded: Loaded): Catalog {
     if (!table) continue
     const column: Column = { id: c.id, tableId: c.table_id, key: c.key, label: c.label, physical: c.physical_name, kind: c.kind, multiple: c.multiple,
       required: c.required, uniqueKey: c.unique_key, choices: c.choices, targetTableId: c.target_table_id, derivation: c.derivation, settings: c.settings,
-      position: c.position, archived: c.archived }
+      aliases:c.aliases??[], position: c.position, archived: c.archived }
     table.byId.set(column.id, column)
     if (!column.archived) { table.columns.push(column); table.byKey.set(column.key, column) }
   }

@@ -122,4 +122,30 @@ test('the 16 catalog apps run in the real browser engine against PostgreSQL',asy
     }catch(e:any){releaseList?.();holdList=undefined;errors.push(entry.name+' '+(await page.locator('body').innerText()).slice(0,220)+' '+e.message.slice(0,100))}
   }
   assert.deepEqual(errors,[])
+  // The installed apps keep their original code, version and role names.
+  await fresh()
+  const schema=async(step:Record<string,unknown>)=>{
+    const p=await invoke('plan_schema_change',{steps:[step]})
+    return invoke('commit_change',{previewId:p.id,digest:p.digest,confirmed:true})
+  }
+  const trackers:string[]=[]
+  for(const key of ['north','south']){
+    const {objects:[{id:tableId}]}=await schema({kind:'create_table',label:key,key,columns:[{key:'name',label:'Name',kind:'text'}]})
+    await invoke('save_records',{requestKey:randomUUID(),changes:[{kind:'create_record',table:tableId,values:{name:key+' record'}}]})
+    for(let i=0;i<(key==='north'?2:1);i++){
+      const p=await invoke('prepare_workspace_change',{operation:{kind:'install_app',templateId:'standard',tool:'tracker',tableId,name:key+' tracker '+i}})
+      const {url}=await invoke('confirm_workspace_change',{previewId:p.id,digest:p.digest,confirmed:true})
+      trackers.push(url)
+    }
+  }
+  const merge=await schema({kind:'merge_tables',from:'south',into:'north',column_map:{name:'name'}})
+  for(const url of trackers){
+    await page.goto(url)
+    for(const text of ['north record','south record'])await page.getByRole('cell',{name:text}).waitFor({timeout:15000})
+  }
+  await schema({kind:'restore_merge',requestId:merge.requestId})
+  await page.goto(trackers[2])
+  await page.getByRole('cell',{name:'south record'}).waitFor({timeout:15000})
+  assert.equal(await page.getByRole('cell',{name:'north record'}).count(),0)
+  assert.deepEqual(errors,[])
 })

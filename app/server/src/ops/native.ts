@@ -46,7 +46,8 @@ function bindings(open: Open, id: string | null, manifest: Json, connections: Js
       if (fields.has(field)) invalid('Duplicate field')
       fields.add(field)
       const mode = oneOf(f.mode,'mode',['read','write'] as const)
-      const column = view.byKey.get(field)
+      const previousId=previous?.fields.get(field)?.columnId
+      const column = previousId?view.fields.find(f=>f.column.id===previousId):view.byKey.get(field)
       if (!column || column.column.kind !== f.kind) return invalid('Missing or incompatible field ' + field)
       if (mode === 'write' && !column.writable) forbidden('Field is read-only')
       const was = previous?.fields.get(field)

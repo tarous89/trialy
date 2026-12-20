@@ -8,7 +8,7 @@ import { save } from '../records/save.js'
 import { expression, wire } from '../compiler/columns.js'
 import { uuid } from '../home/input.js'
 import type { Context } from '../router/types.js'
-import type { Column } from '../catalog/types.js'
+import {hasColumn,type Column } from '../catalog/types.js'
 
 type Json = Record<string, any>
 const normal = (s: string) =>
@@ -53,7 +53,10 @@ function describe(c: Context, i: Json) {
         stats,
         changes,
         ...(i.exact === true
-          ? views.map((v) => 'select to_json(count(*)) as r from ' + v.table.physical + ' where _archived_at is null')
+          ? views.map((v) => {
+            const counts=v.fields.map(({column})=>'count('+expression(catalog,v.table,column).sql+')')
+            return `select to_json(array[count(*)${counts.map(x=>','+x).join('')}]) as r from ${v.table.physical} t where _archived_at is null`
+          })
           : []),
       ],
       read: ([raw, meta, ...counts]) => {
@@ -72,11 +75,14 @@ function describe(c: Context, i: Json) {
                   .filter((f) => fields.some((v) => v.column.id === f.columnId)),
               })),
           )
-          const columns = fields.map(({ column: f, writable }) => {
+          const columns = fields.map(({ column: f, writable },index) => {
             const stat = stats.fields?.[f.physical] ?? {}
             return {
               id: f.id,
               key: f.key,
+              aliases:f.aliases,
+              indexable:hasColumn(f)&&!f.multiple,
+              populated:(counts[n] as number[]|undefined)?.[index+1],
               label: f.label,
               kind: f.kind,
               required: f.required,
@@ -96,9 +102,10 @@ function describe(c: Context, i: Json) {
             key: t.key,
             label: t.label,
             version: t.version,
+            indexes:t.indexes?.filter(ix=>ix.every(k=>fields.some(f=>f.key===k))),
             originAppId: t.originAppId && access.apps.has(t.originAppId) ? t.originAppId : null,
             estimate: stats.estimate ?? null,
-            count: counts[n],
+            count: (counts[n] as number[]|undefined)?.[0],
             lastChange: (meta as Json).last?.[t.id] ?? null,
             bindings,
             unbound: !bindings.length,
@@ -186,7 +193,11 @@ define({
     scope: 'workspace',
     write: true,
     run: async (c, i) => {
-      const op = i.operation
+      const op = i.operation??(i.steps?{kind:'schema_change',steps:i.steps,schemaVersion:i.schemaVersion}:null)
+      if(op?.kind==='schema_change'){
+        const p=await preparePreview('data',c,op)
+        return {...p,impact:(p.summary as Json).impact}
+      }
       if (!['create_type', 'update_type', 'migrate_type'].includes(op?.kind))
         return invalid('Choose a supported table change')
       const impact = await runInWorkspace(c.db, c.session, c.workspaceId, {}, ({ catalog, access }) => {

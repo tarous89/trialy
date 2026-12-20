@@ -36,7 +36,7 @@ export function Catalog({workspaceId,call}:Props){
       {!data.canInstall&&<p>Ask an organization owner to install an app.</p>}
       <div className="catalog-grid">{data.templates.filter((t:Json)=>t.name.toLowerCase().includes(search.trim().toLowerCase())).map((t:Json)=>
         <article key={t.id}><img loading="lazy" alt="" src={'/platform-assets/catalog/'+t.id+'.jpg'}/><h2>{t.name}</h2><p>{t.description}</p>
-        <button disabled={!data.canInstall} onClick={()=>{choose(t);setLinks({});setError('')}}>Set up {t.name}</button></article>)}</div>
+        <button disabled={!data.canInstall} onClick={()=>{choose(t);setLinks(Object.fromEntries(t.roles.filter((r:Json)=>r.choices[0]?.suggested).map((r:Json)=>[r.role,r.choices[0].id])));setError('')}}>Set up {t.name}</button></article>)}</div>
     </>}
     {choice&&data&&<div className="catalog-setup">
       {review?<><h2>{review.name}</h2><p>Team access · {review.teamRole}</p>

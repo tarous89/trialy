@@ -27,6 +27,8 @@ process.once('SIGTERM', () => {
 async function run() {
   if (workerData?.lane === 'extract') {
     const { extractOne } = await load('services/extraction')
+    const {applyPendingSchema}=await load('database/plans')
+    await applyPendingSchema(db)
     while (!stop && (await extractOne(db))) {}
     return
   }
@@ -69,6 +71,8 @@ async function run() {
       day = today
       daily = (async () => {
         await measure(db)
+        const { expireSchema } = await load('database/retention')
+        await expireSchema(db)
         if (process.env.STRIPE_SECRET_KEY)
           await reconcileAll(db, {
             prices: {

@@ -21,13 +21,16 @@ const lowerLevel = (a: Level, b: Level): Level => (a === 'view' || b === 'view' 
 
 // A column the caller cannot read through its source: a lookup whose source table is closed.
 function sourceReadable(catalog: Catalog, table: Table, column: Column, readable: (tableId: string) => boolean): boolean {
+  if (column.derivation?.kind === 'computed') return column.derivation.inputs.every(id=>{
+    const input=table.byId.get(id)
+    return input && !input.archived && sourceReadable(catalog,table,input,readable)
+  })
   if (column.derivation?.kind !== 'lookup') return true
   const via = table.byId.get(column.derivation.via)
   return !!via?.targetTableId && readable(via.targetTableId) && !!catalog.tables.get(via.targetTableId)
 }
 
 const enterable = (column: Column) => !column.derivation && (hasColumn(column) || isLinkList(column))
-const visible = (column: Column) => !(column.derivation?.kind === 'computed' && !hasColumn(column))   // inlined calculations arrive in phase 7
 
 export function resolveTable(catalog: Catalog, snapshot: AccessSnapshot, ref: TableRef): TableView {
   const readable = (tableId: string) => snapshot.tables.has(tableId)
@@ -35,7 +38,7 @@ export function resolveTable(catalog: Catalog, snapshot: AccessSnapshot, ref: Ta
     const table = catalog.tables.get(ref) ?? catalog.tablesByKey.get(ref)
     const level = table && !table.archived ? snapshot.tables.get(table.id) : undefined
     if (!table || !level) return notFound('Table not found')
-    const fields = table.columns.filter(c => visible(c) && sourceReadable(catalog, table, c, readable))
+    const fields = table.columns.filter(c => sourceReadable(catalog, table, c, readable))
       .map(column => ({ key: column.key, column, writable: level === 'edit' && enterable(column) }))
     return { table, fields, byKey: new Map(fields.map(f => [f.key, f])), canWrite: level === 'edit' && !snapshot.archived, projectId: null, readable }
   }
@@ -54,7 +57,7 @@ export function resolveTable(catalog: Catalog, snapshot: AccessSnapshot, ref: Ta
         return column && !column.archived ? [{ key, column, writable: level === 'edit' && f.mode === 'write' && enterable(column) }] : []
       })
     : table.columns.map(column => ({ key: column.key, column, writable: level === 'edit' && enterable(column) }))
-  const fields = bound.filter(f => visible(f.column) && sourceReadable(catalog, table, f.column, readable))
+  const fields = bound.filter(f => sourceReadable(catalog, table, f.column, readable))
   return { table, fields, byKey: new Map(fields.map(f => [f.key, f])), canWrite: level === 'edit' && !snapshot.archived,
     projectId: app.scope === 'project' ? app.projectId : null, readable }
 }

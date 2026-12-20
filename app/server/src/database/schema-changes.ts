@@ -3,6 +3,7 @@
 // reviewed, then applied as one schema change. An organization owner approves them
 // (11.3, decision D22). A field that is removed is archived, never dropped.
 import { fail, invalid, notFound } from '../db/errors.js'
+import {protectFields} from './alter.js'
 import { schemaChange, type SchemaChange } from '../catalog/change.js'
 import { addColumns, createTable } from '../catalog/ddl.js'
 import { uniqueColumns, type Catalog, type Column, type Table } from '../catalog/types.js'
@@ -80,7 +81,7 @@ function diff(catalog: Catalog, table: Table, fields: InterfaceField[], migratio
   const leaving = [...out.archived, ...out.replaced.map(r => r.column)]
   for (const { column } of out.kept) {
     const d = column.derivation
-    const needs = d?.kind === 'formula' ? d.columns : d?.kind === 'lookup' ? [d.via] : []
+    const needs = d?.kind === 'formula' ? d.columns : d?.kind === 'lookup' ? [d.via] : d?.kind==='computed'?d.inputs:[]
     if (needs.some(id => leaving.some(c => c.id === id))) fail(409, 'migration_required', `${column.label} is calculated from a field this change removes`)
   }
   if (fields.length && !fields.some(f => !isDerived(f))) invalid('fields: A table needs at least one field that is entered')
@@ -111,6 +112,8 @@ const readable = (open: Open) => (tableId: string) => open.access.tables.has(tab
 // Checks every new column against the catalog without creating anything.
 function checkColumns(open: Open, fields: InterfaceField[], ownTableId?: string): void {
   for (const f of fields.filter(f => !isDerived(f))) columnFor(f, open.catalog, readable(open), ownTableId)
+  const all=ownTableId?[...fields,...(open.catalog.tables.get(ownTableId)?.columns??[]).map(c=>fieldOf(open.catalog,open.catalog.tables.get(ownTableId)!,c))]:fields
+  for(const f of fields.filter(f=>f.lookup))derivedColumnFor(f,all,Object.fromEntries(all.map(v=>[v.key,v.key])),open.catalog)
 }
 
 // ----- applying -----------------------------------------------------------------------------
@@ -118,11 +121,24 @@ function checkColumns(open: Open, fields: InterfaceField[], ownTableId?: string)
 const actorOf = (context: Context) => ({ userId: context.session.userId, principal: context.session.principal, requestId: context.requestId })
 
 // New columns: the entered ones first, then the calculated ones, which refer to them by id.
-async function addFields(change: SchemaChange, open: Open, tableId: string, all: InterfaceField[], added: InterfaceField[], ids: Record<string, string>): Promise<Record<string, string>> {
+export async function addFields(change: SchemaChange, open: Open, tableId: string, all: InterfaceField[], added: InterfaceField[], ids: Record<string, string>): Promise<Record<string, string>> {
   const plain = added.filter(f => !isDerived(f))
   if (plain.length) Object.assign(ids, await addColumns(change, tableId, plain.map(f => columnFor(f, open.catalog, readable(open), tableId))))
-  const derived = added.filter(isDerived)
+  const derived = added.filter(f=>isDerived(f)&&!f.computed)
   if (derived.length) Object.assign(ids, await addColumns(change, tableId, derived.map(f => derivedColumnFor(f, all, ids, open.catalog))))
+  const pending=added.filter(f=>f.computed)
+  if(pending.length){
+    const {translate}=await import('./calculate.js')
+    while(pending.length){
+      const n=pending.findIndex(f=>f.computed!.fields.every(k=>Object.hasOwn(ids,k)&&!pending.some(p=>p.key===k)))
+      if(n<0)return invalid('Missing or circular calculation input')
+      const [f]=pending.splice(n,1),c=f.computed!
+      const inline=c.fields.some(k=>all.some(x=>x.key===k&&isDerived(x)))
+      Object.assign(ids,await addColumns(change,tableId,[{key:f.key,label:f.name,kind:f.kind,derivation:{
+        kind:'computed',inputs:c.fields.map(k=>ids[k]),body:c.source,sql:translate(f,all),inline
+      }}]))
+    }
+  }
   return ids
 }
 
@@ -134,6 +150,7 @@ async function applyEdit(context: Context, operation: Json, previewId: string): 
   const open = await openContext(context.db, context.session, context.workspaceId, { catalog: true, access: true })
   const table = editable(open, operation)
   const plan = diff(open.catalog, table, fields, migration)
+  protectFields(open,table,[...plan.archived,...plan.replaced.map(x=>x.column)])
   const steps = conversions(table, fields, mappings)
   return schemaChange(context.db, context.workspaceId, actorOf(context), async change => {
     await requireOwner(change)
@@ -172,10 +189,15 @@ async function applyEdit(context: Context, operation: Json, previewId: string): 
 const checkOnly = (context: Context, check: (open: Open) => void): Promise<null> =>
   runInWorkspace(context.db, context.session, context.workspaceId, {}, open => { check(open); return { args: {}, statements: [NOTHING], read: () => null } })
 
+async function validate(fields:unknown){
+  if((fields as InterfaceField[]).some(f=>f.computed)) (await import('./calculate.js')).validateCalculations(fields as InterfaceField[])
+}
+
 export const schemaPreviews: Record<string, Kind> = {
   create_type: {
     prepare: async (context, operation) => {
       const prepared = parseTable(operation, false)
+      await validate(prepared.fields)
       await checkOnly(context, open => { ownerOnly(open); checkColumns(open, prepared.fields as InterfaceField[]) })
       return { operation: prepared }
     },
@@ -200,10 +222,12 @@ export const schemaPreviews: Record<string, Kind> = {
   update_type: {
     prepare: async (context, operation) => {
       const prepared = parseTable(operation, true)
+      await validate(prepared.fields)
       let removed:string[] = []
       await checkOnly(context, open => {
         const plan = diff(open.catalog, editable(open, prepared), prepared.fields as InterfaceField[], false)
         removed=plan.archived.map(f=>f.key)
+        protectFields(open,editable(open,prepared),plan.archived)
         checkColumns(open, plan.added, String(prepared.typeId))
       })
       return { operation: prepared, shown: { calculationPreview: [], ...(removed.length && {websiteOnly:true,removed}) } }
@@ -214,11 +238,13 @@ export const schemaPreviews: Record<string, Kind> = {
   migrate_type: {
     prepare: async (context, operation) => {
       const prepared = parseMigration(operation)
+      await validate(prepared.fields)
       const fields = prepared.fields as InterfaceField[]
       // One flight: every record of the table, live and archived, to show what each will hold.
       const shown = await runInWorkspace(context.db, context.session, context.workspaceId, {}, open => {
         const table = editable(open, prepared)
         const plan = diff(open.catalog, table, fields, true)
+        protectFields(open,table,[...plan.archived,...plan.replaced.map(x=>x.column)])
         checkColumns(open, [...plan.added, ...plan.replaced.map(r => r.field)], table.id)
         const steps = conversions(table, fields, prepared.mappings as Record<string, Mapping>)
         const view = resolveTable(open.catalog, open.access, table.id)

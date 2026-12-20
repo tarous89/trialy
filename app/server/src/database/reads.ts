@@ -112,11 +112,10 @@ export async function readRecords(db: Database, session: Session, workspaceId: s
       read: results => {
         const page: Page = compiled.read(results)
         return {
-          // `derived` and `display` held calculated values and their rendering; calculated
-          // fields are ordinary values of `data` now.
+          // Calculated values travel in data, with an explicit status for the editor.
           rows: page.rows.map(row => ({
             id: row.id, type_id: view.table.id, workspace_id: workspaceId, data: filled(row.data), version: row.version, state: row.archived ? 'archived' : 'draft',
-            created_at: new Date(row.createdAt).toISOString(), updated_at: new Date(row.updatedAt).toISOString(), derived: {}, display: {},
+            created_at: new Date(row.createdAt).toISOString(), updated_at: new Date(row.updatedAt).toISOString(), derived: Object.fromEntries(view.fields.filter(f=>f.column.derivation).map(f=>[f.key,{status:row.data[f.key]==null?'empty':'ok'}])), display: {},
           })),
           total: page.total ?? 0, limit: query.limit, offset: query.offset, ...(query.month ? { month: query.month } : {}),
         }

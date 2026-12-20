@@ -261,6 +261,9 @@ begin
   end if;
   select role into org_role from platform.org_members where org_id = w.org_id and user_id = a->>'user';
   perform set_config('search_path', w.schema_name || ', pg_temp', true);
+  -- Keep interactive reads on the request's backend. Starting an additional
+  -- process for a bounded top-N sort can cost more than the entire scan.
+  perform set_config('max_parallel_workers_per_gather', '0', true);
   perform set_config('lock_timeout', '3000', true);
   perform set_config('platform.deadline',
     (clock_timestamp() + make_interval(secs => coalesce((a->>'budgetMs')::numeric, 15000) / 1000.0))::text, true);

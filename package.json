@@ -28,6 +28,7 @@
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^2.0.3",
     "@modelcontextprotocol/sdk": "^1.32.1",
+    "acorn": "8.19.2",
     "compression": "^1.8.2",
     "connect-pg-simple": "^10.0.0",
     "date-fns": "4.1.0",

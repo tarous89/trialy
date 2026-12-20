@@ -72,7 +72,7 @@ const entries = [
   ],
   [
     'plan_schema_change',
-    'Plan an operation for review. Use kind create_type, update_type or migrate_type with name and complete fields [{key,name,kind}]. For changes include typeId and expectedVersion. For migrations include mappings and reason.',
+    'Plan an operation for review. Use kind schema_change with schemaVersion from describe_schema and steps. For merges use one step: merge_tables {from,into,column_map,match?}, merge_columns {table,from,into,rule}, merge_rows {table,keep,absorb,field_rule} or restore_merge {requestId}. Rules: keep_into, keep_from, prefer_non_empty, concatenate. Approve merges and archives on the website. Use kind create_type, update_type or migrate_type with name and complete fields [{key,name,kind}]. For changes include typeId and expectedVersion. For migrations include mappings and reason.',
     { operation: obj },
     ['operation'],
   ],
@@ -277,7 +277,7 @@ function select(name, i) {
         ]
       return allowedExchange(i.operation?.kind) ? ['prepare_workspace_change', { operation: i.operation }] : []
     case 'plan_schema_change':
-      return ['create_type', 'update_type', 'migrate_type'].includes(i.operation?.kind) ? ['plan_schema_change', i] : []
+      return ['create_type', 'update_type', 'migrate_type','schema_change'].includes(i.operation?.kind) ? ['plan_schema_change', i] : []
     default:
       return [name, i]
   }

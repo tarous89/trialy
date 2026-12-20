@@ -14,11 +14,11 @@ export async function maintain(db: Database) {
     await tx.unsafe(`delete from platform.connector_reviews where expires_at<now()`)
     await tx.unsafe(`delete from platform.approval_tokens where expires_at<now()`)
     await tx.unsafe(`delete from platform.request_keys where created_at<now()-interval '7 days'`)
-    await tx.unsafe(`delete from platform.previews where expires_at<now()-interval '7 days'`)
+    await tx.unsafe(`delete from platform.previews where expires_at<now()-interval '7 days' and (result->>'status') is distinct from 'applying'`)
     const [stats] = await tx.unsafe(`select
       (select count(*) from platform.email_outbox where status='queued' and not_before<now()-interval '2 minutes') as email,
       (select count(*) from platform.document_versions where extraction='pending' and created_at<now()-interval '30 minutes') as extraction,
-      exists(select 1 from platform.document_versions where extraction='pending' and (lease_until is null or lease_until<now())) as heavy`)
+      (exists(select 1 from platform.document_versions where extraction='pending' and (lease_until is null or lease_until<now())) or exists(select 1 from platform.previews where kind='schema_change' and consumed_at is not null and result->>'status'='applying')) as heavy`)
     return stats
   })
 }

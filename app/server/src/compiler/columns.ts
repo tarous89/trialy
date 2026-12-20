@@ -51,6 +51,11 @@ function lookup(catalog: Catalog, table: Table, column: Column, alias: string, j
 
 export function expression(catalog: Catalog, table: Table, column: Column, alias = 't', joins?: Joins): Expression {
   if (column.derivation?.kind === 'lookup') return lookup(catalog, table, column, alias, joins)
+  const d=column.derivation
+  if (d?.kind==='computed' && d.inline && d.sql) {
+    const sql=d.sql.replace(/@(\d+)@/g,(_,n)=>expression(catalog,table,table.byId.get(d.inputs[Number(n)])!,alias,joins).sql)
+    return {sql:'('+sql+')',type:sqlType(column),shape:'scalar'}
+  }
   if (isLinkList(column)) {
     return { sql: `(select coalesce(json_agg(l.target_id order by l.position, l.target_id), '[]'::json) from ${linkTable(column)} l where l.source_id = ${alias}.id)`, type: 'uuid', shape: 'links' }
   }

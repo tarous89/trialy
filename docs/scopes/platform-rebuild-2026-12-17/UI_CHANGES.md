@@ -23,3 +23,7 @@ The Platform build reuses the existing website with a build-time flag. The regul
 ## Phase 6 — 19 December 2026
 
 The assistant workspace opens Home, apps, the catalog, tables and records, documents, connectors, exchange, reviews and activity inside the conversation. Standard and catalog apps use the website renderers with a private host transport. Native apps offer a website link. Draft publication shows team access, connected tables and service permissions before approval. A limit notice has one link to the website's account settings. The signed-in website can reopen an assistant review using its workspace and preview ID. Its existing session and CSRF checks apply.
+
+## Phase 7 — 20 December 2026
+
+Database now opens Schema tools on demand. It shows app connections, estimated or exact counts, similar fields and tables, duplicate groups, merge and recovery controls, and a link back after a review. The calculation editor explains nulls, text and dates. Installation suggests compatible tables by template contract first, then field overlap. A review names affected rows, views, apps, expanded access and whether recovery can undo the entire merge. A large change shows an applying state.

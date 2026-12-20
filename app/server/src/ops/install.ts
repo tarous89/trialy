@@ -5,6 +5,7 @@ import { schemaChange } from '../catalog/change.js'
 import { createTable } from '../catalog/ddl.js'
 import { requireOwner } from '../database/schema-steps.js'
 import { openContext } from '../records/context.js'
+import {runInWorkspace} from '../records/context.js'
 import { fail, forbidden, invalid, notFound } from '../db/errors.js'
 import { known, oneOf, text, uuid } from '../home/input.js'
 import type { Context } from '../router/types.js'
@@ -30,11 +31,15 @@ async function catalog(c:Context,id?:string) {
 define({
   list_app_templates:{scope:'workspace',run:async c=>{
     const {open,tables,templates}=await catalog(c)
+    const contracts=await runInWorkspace(c.db,c.session,c.workspaceId,{},()=>({args:{},statements:[`select coalesce(json_agg(json_build_object('id',b.table_id,'contract',r->>'contract')),'[]'::json) as r
+      from platform.app_bindings b join platform.apps a on a.id=b.app_id join platform.app_versions v on v.id=a.current_version_id
+      cross join lateral jsonb_array_elements(v.manifest->'roles') r where a.archived_at is null and r->>'role'=b.role and a.workspace_id=(platform.args()->>'workspace')::uuid`],read:([r])=>r as Json[]}))
+    const score=(r:Role,t:Table)=>r.contract&&contracts.some(b=>b.id===t.id&&b.contract===r.contract)?2:r.fields.length/Math.max(1,t.columns.length)
     return {canInstall:open.access.orgRole==='owner' && !open.access.archived,
       tables:tables.map(t=>({id:t.id,label:t.label})),
       templates:templates.map(({id,name,version,description,roles})=>({id,name,version,description,
         roles:roles.map(r=>({role:r.role,label:r.label,optional:r.optional,readOnly:r.readOnly,contract:r.contract,
-          choices:tables.filter(t=>compatible(r,t)).map(t=>({id:t.id,label:t.label}))}))}))}
+          choices:tables.filter(t=>compatible(r,t)).sort((a,b)=>score(r,b)-score(r,a)||a.label.localeCompare(b.label)).map(t=>({id:t.id,label:t.label,suggested:score(r,t)>=0.6}))}))}))}
   }},
 })
 

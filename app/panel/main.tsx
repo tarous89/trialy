@@ -153,6 +153,10 @@ function Workspace({ v, go }: { v: Json; go: (v: Json) => void }) {
     try {
       const token = await request(w, 'begin_approval', { op, input })
       const receipt = await request(w, op, input, token)
+      if(receipt.status==='applying'){
+        saved('Applying change in the background')
+        return
+      }
       if (receipt.url && op === 'confirm_app_service_review') setLink(receipt.url)
       saved(
         data?.kind === 'publish_app'

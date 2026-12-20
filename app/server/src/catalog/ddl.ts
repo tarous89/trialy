@@ -1,5 +1,5 @@
-// Creating workspace tables and columns (6.3, 6.4). The first, minimal part of the schema
-// tools: phase 7 puts plans, approval and the larger changes (merge, restore) on top of it.
+// Creating workspace tables and columns (6.3, 6.4). The schema planner and the
+// installer share these physical operations under the exclusive workspace lock.
 // Every identifier here is generated (hex) or comes from the catalog; values travel as
 // parameters.
 import crypto from 'node:crypto'
@@ -36,12 +36,12 @@ const FORMULA = { sum: (a: string[]) => a.join(' + '), product: (a: string[]) =>
 
 // The column definition inside create table or alter table add column; '' for a column
 // that has no storage of its own (a multiple link, a lookup, an inlined calculation).
-function definition(change: SchemaChange, physicalOf: (columnId: string) => string, targetPhysical: (tableId: string) => string, c: Stored): string {
+export function definition(change: SchemaChange, physicalOf: (columnId: string) => string, targetPhysical: (tableId: string) => string, c: Stored): string {
   const { column, physical } = c
   const d = column.derivation
-  if (d?.kind === 'lookup' || (d?.kind === 'computed' && (d.sql === null || d.inputs.length > 0))) return ''
+  if (d?.kind === 'lookup' || (d?.kind === 'computed' && (d.sql === null || d.inline))) return ''
   if (d?.kind === 'formula') return `${physical} double precision generated always as (${FORMULA[d.op](d.columns.map(physicalOf))}) stored`
-  if (d?.kind === 'computed') return `${physical} ${sqlType(column)} generated always as (${d.sql}) stored`
+  if (d?.kind === 'computed') return `${physical} ${sqlType(column)} generated always as (${d.sql!.replace(/@(\d+)@/g, (_, n) => physicalOf(d.inputs[Number(n)]))}) stored`
   if (column.kind === 'relationship') {
     if (column.multiple) return ''
     return `${physical} uuid references ${change.schema}.${targetPhysical(column.targetTableId!)} on delete set null`
@@ -81,7 +81,7 @@ async function secondary(change: SchemaChange, table: { id: string; physical: st
 const searchExpression = (physicals: string[]) =>
   physicals.length ? `lower(${physicals.map(p => `coalesce(${p}, '')`).join(" || ' ' || ")})` : `''::text`
 
-async function rebuildSearch(change: SchemaChange, tablePhysical: string, physicals: string[], exists: boolean): Promise<void> {
+export async function rebuildSearch(change: SchemaChange, tablePhysical: string, physicals: string[], exists: boolean): Promise<void> {
   const t = `${change.schema}.${tablePhysical}`
   if (exists) await change.tx.unsafe(`alter table ${t} drop column _search`)
   await change.tx.unsafe(`alter table ${t} add column _search text generated always as (${searchExpression(physicals)}) stored;
@@ -194,7 +194,7 @@ export async function addIndex(change: SchemaChange, tableId: string, keys: stri
   const physicals = keys.map(key => {
     const c = columns.find(x => x.key === key)
     const d = c?.derivation as Derivation | null
-    if (!c || c.multiple || d?.kind === 'lookup' || (d?.kind === 'computed' && (d.sql === null || d.inputs.length > 0))) return invalid(`Field "${key}" cannot be indexed`)
+    if (!c || c.multiple || d?.kind === 'lookup' || (d?.kind === 'computed' && (d.sql === null || d.inline))) return invalid(`Field "${key}" cannot be indexed`)
     return String(c.physical_name)
   })
   await tx.unsafe(`create index on ${schema}.${row.physical_name}(${physicals.join(', ')}, id) where _archived_at is null`)

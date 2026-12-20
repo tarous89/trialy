@@ -6,7 +6,7 @@ export type FieldKind = 'text' | 'number' | 'money' | 'date' | 'boolean' | 'sele
 export type Derivation =
   | { kind: 'formula'; op: 'sum' | 'product' | 'difference' | 'ratio'; columns: string[] }             // column ids of the same row
   | { kind: 'lookup'; via: string; column: string | null; op: 'value' | 'first' | 'sum' | 'count' | 'min' | 'max' | 'join' }
-  | { kind: 'computed'; inputs: string[]; sql: string | null; body: string }                             // translated in phase 7
+  | { kind: 'computed'; inputs: string[]; sql: string | null; body: string; inline?: boolean }
 
 export type Column = {
   id: string
@@ -22,6 +22,7 @@ export type Column = {
   targetTableId: string | null
   derivation: Derivation | null
   settings: Record<string, unknown> | null
+  aliases?: string[]
   position: number
   archived: boolean
 }
@@ -32,6 +33,7 @@ export type Table = {
   label: string
   physical: string
   originAppId: string | null
+  indexes?: string[][]
   searchable: string[]
   archived: boolean
   version: number
@@ -55,7 +57,7 @@ export type Catalog = {
 export const linkTable = (column: Column): string => 'l_' + column.physical.slice(2)
 
 export const isStored = (column: Column): boolean =>
-  !column.derivation || column.derivation.kind === 'formula' || (column.derivation.kind === 'computed' && column.derivation.sql !== null && column.derivation.inputs.length === 0)
+  !column.derivation || column.derivation.kind === 'formula' || (column.derivation.kind === 'computed' && column.derivation.sql !== null && !column.derivation.inline)
 
 // The PostgreSQL type of a column's value (6.3). A field that holds a list (the interface
 // allows one for text, numbers, choices, people and documents) is an array of that type; a

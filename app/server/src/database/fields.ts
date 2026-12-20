@@ -23,6 +23,7 @@ export type InterfaceField = {
   key: string; name: string; kind: FieldKind; required: boolean; ai: boolean
   description?: string; options?: string[]; targetTypeId?: string; unique?: boolean; multiple?: boolean
   range?: { min?: number | string; max?: number | string }; format?: string; normalize?: string[]; uniqueWith?: string[]
+  computed?: {fields:string[];source:string}
   lookup?: { reference: string; field: string; aggregate: typeof LOOKUP_OPS[number] }
   renderer?: Json
   formula?: { operator: typeof FORMULA_OPS[number]; fields: string[] }
@@ -30,7 +31,8 @@ export type InterfaceField = {
 
 // ----- catalog -> interface -----------------------------------------------------------
 
-function derivationOf(catalog: Catalog, table: Table, d: Derivation | null): Pick<InterfaceField, 'formula' | 'lookup'> {
+function derivationOf(catalog: Catalog, table: Table, d: Derivation | null): Pick<InterfaceField, 'formula' | 'lookup' | 'computed'> {
+  if(d?.kind==='computed')return {computed:{fields:d.inputs.map(id=>table.byId.get(id)?.key??id),source:d.body}}
   if (d?.kind === 'formula') return { formula: { operator: d.op, fields: d.columns.map(id => table.byId.get(id)?.key ?? id) } }
   if (d?.kind === 'lookup') {
     const via = table.byId.get(d.via)
@@ -110,8 +112,13 @@ export function parseFields(input: unknown): InterfaceField[] {
       if (!ok) invalid(`${zodPath(n, 'lookup')}: Invalid input`)
       f = { ...f, lookup: { reference: lookup.reference, field: lookup.field, aggregate: lookup.aggregate ?? 'first' } }
     }
-    // Calculations written as code are translated by the schema tools (decision B24).
-    if (f.computed !== undefined) fail(400, 'capability_unavailable', 'Fields calculated by code cannot be created yet')
+    // The parser runs only after the declaration and input list have been bounded.
+    if (f.computed !== undefined) {
+      const c=f.computed
+      if(!isObject(c)||!Array.isArray(c.fields)||c.fields.length>20||c.fields.some(k=>typeof k!=='string'||!KEY.test(k))||
+         typeof c.source!=='string'||!c.source.trim()||c.source.length>4096||f.multiple||f.lookup||f.formula||
+         !['text','number','money','date','boolean'].includes(String(f.kind))) invalid('Invalid calculation or result kind')
+    }
     const filled: Json = { ...f, required: f.required ?? false, ai: f.ai ?? true, ...(typeof f.description === 'string' ? { description: f.description.trim() } : {}) }
     return Object.fromEntries(FIELD_KEYS.filter(key => filled[key] !== undefined).map(key => [key, filled[key]])) as InterfaceField
   })
@@ -120,8 +127,8 @@ export function parseFields(input: unknown): InterfaceField[] {
   if (problems.length) invalid(problems.map(p => `fields: ${p}`).join('; '))
   for (const f of fields) {
     if (f.kind === 'relationship' && !f.targetTypeId) invalid(`fields: ${f.name} needs a table to link to`)
-    if ((f.formula || f.lookup) && (f.required || f.unique)) invalid(`fields: ${f.name} is calculated and cannot be required or unique`)
-    if (f.formula && f.formula.fields.some(key => !fields.some(x => x.key === key && (x.kind === 'number' || x.kind === 'money') && !x.multiple && !x.formula && !x.lookup))) {
+    if ((f.formula || f.lookup || f.computed) && (f.required || f.unique)) invalid(`fields: ${f.name} is calculated and cannot be required or unique`)
+    if (f.formula && f.formula.fields.some(key => !fields.some(x => x.key === key && (x.kind === 'number' || x.kind === 'money') && !x.multiple && !x.formula && !x.lookup && !x.computed))) {
       invalid(`fields: ${f.name} adds up fields that are not single numbers of this table`)
     }
     if (f.lookup && !fields.some(x => x.key === f.lookup!.reference && x.kind === 'relationship' && !x.lookup)) invalid(`fields: ${f.name} looks up through a field that is not a link`)
@@ -129,7 +136,7 @@ export function parseFields(input: unknown): InterfaceField[] {
   return fields
 }
 
-export const isDerived = (f: InterfaceField): boolean => !!(f.formula || f.lookup)
+export const isDerived = (f: InterfaceField): boolean => !!(f.formula || f.lookup || f.computed)
 
 function settingsOf(f: InterfaceField): Json | undefined {
   const out: Json = {}
@@ -160,6 +167,8 @@ export function derivedColumnFor(f: InterfaceField, fields: InterfaceField[], co
   }
   const via = fields.find(x => x.key === f.lookup!.reference)!
   const source = catalog.tables.get(via.targetTypeId ?? '')?.byKey.get(f.lookup!.field)
+  if (source && (source.multiple||source.derivation?.kind==='lookup'||source.derivation?.kind==='computed'&&source.derivation.inline)) invalid('Choose a single stored value for the lookup')
+  if (f.lookup!.aggregate==='sum'&&source&&!['number','money'].includes(source.kind)) invalid('Only numeric values can be added')
   if (!source && f.lookup!.aggregate !== 'count') invalid(`fields: ${f.name} looks up a field the linked table does not have`)
   const op = f.lookup!.aggregate === 'first' && !via.multiple ? 'value' : f.lookup!.aggregate
   return { ...base, kind: f.kind, derivation: { kind: 'lookup', via: columnIds[via.key], column: source?.id ?? null, op } }
@@ -169,7 +178,7 @@ export function derivedColumnFor(f: InterfaceField, fields: InterfaceField[], co
 // required, its options, the assistant flag and the declared checks. Everything else is a
 // different column and goes through a migration.
 export function sameColumn(before: InterfaceField, after: InterfaceField): boolean {
-  const shape = (f: InterfaceField) => JSON.stringify([f.kind, f.multiple ?? false, f.targetTypeId ?? null, f.formula ?? null, f.lookup ?? null])
+  const shape = (f: InterfaceField) => JSON.stringify([f.kind, f.multiple ?? false, f.targetTypeId ?? null, f.formula ?? null, f.lookup ?? null, f.computed?.fields, f.computed?.source])
   return shape(before) === shape(after)
 }
 export const settingsFor = settingsOf
