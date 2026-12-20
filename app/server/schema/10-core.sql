@@ -490,27 +490,30 @@ begin
   if principal is null or principal = '' then
     raise exception 'a change without an actor is refused' using errcode = 'PV010';
   end if;
-  head := format('insert into %I._audit(request_id, user_id, principal, app_id, action, table_id, row_id, changes, detail) select %L::uuid, %L, %L, %L::uuid, ',
-    tg_table_schema, nullif(current_setting('platform.request', true), ''), nullif(current_setting('platform.user', true), ''), principal,
-    nullif(current_setting('platform.app', true), ''));
+  -- Keep actor values out of the dynamic query text in error context.
+  head := format('insert into %I._audit(request_id, user_id, principal, app_id, action, table_id, row_id, changes, detail) select $1::uuid, $2, $3, $4::uuid, ', tg_table_schema);
   if tg_op = 'INSERT' then
-    execute head || format($f$'row.insert', %L::uuid, n.id,
+    head := head || format($f$'row.insert', %L::uuid, n.id,
       (select jsonb_object_agg(e.key, jsonb_build_array(null, platform.audit_value(e.value))) from jsonb_each(to_jsonb(n)) e where e.key like 'c\_%%' and e.value <> 'null'::jsonb),
       jsonb_build_object('v', n._version)
       from new_rows n$f$, tg_argv[0]);
   elsif tg_op = 'UPDATE' then
-    execute head || format($f$case when o._archived_at is null and n._archived_at is not null then 'row.archive'
+    -- Retain the lateral projection so the planner cannot re-evaluate to_jsonb(o)
+    -- for every field compared and again for every changed field.
+    head := head || format($f$case when o._archived_at is null and n._archived_at is not null then 'row.archive'
         when o._archived_at is not null and n._archived_at is null then 'row.restore' else 'row.update' end, %L::uuid, n.id,
       (select jsonb_object_agg(e.key, jsonb_build_array(platform.audit_value(j.old -> e.key), platform.audit_value(e.value))) from jsonb_each(j.new) e
         where e.key like 'c\_%%' and (j.old -> e.key) is distinct from e.value),
       jsonb_build_object('v', n._version)
-      from old_rows o join new_rows n on n.id = o.id, lateral (select to_jsonb(o) as old, to_jsonb(n) as new) j$f$, tg_argv[0]);
+      from old_rows o join new_rows n on n.id = o.id, lateral (select to_jsonb(o) as old, to_jsonb(n) as new offset 0) j$f$, tg_argv[0]);
   else
-    execute head || format($f$'row.delete', %L::uuid, o.id,
+    head := head || format($f$'row.delete', %L::uuid, o.id,
       (select jsonb_object_agg(e.key, jsonb_build_array(platform.audit_value(e.value), null)) from jsonb_each(to_jsonb(o)) e where e.key like 'c\_%%' and e.value <> 'null'::jsonb),
       jsonb_build_object('v', o._version)
       from old_rows o$f$, tg_argv[0]);
   end if;
+  execute head using nullif(current_setting('platform.request', true), ''), nullif(current_setting('platform.user', true), ''),
+    principal, nullif(current_setting('platform.app', true), '');
   return null;
 end $$;
 
@@ -533,12 +536,13 @@ begin
   end if;
   execute format($f$
     insert into %1$I._audit(request_id, user_id, principal, app_id, action, table_id, row_id, changes)
-    select %2$L::uuid, %3$L, %4$L, %5$L::uuid, 'row.update', %6$L::uuid, c.source_id,
-      jsonb_build_object(%7$L, jsonb_build_object(%8$L, jsonb_agg(c.target_id order by c.target_id)))
-    from %9$I c group by c.source_id$f$,
-    tg_table_schema, nullif(current_setting('platform.request', true), ''), nullif(current_setting('platform.user', true), ''), principal,
-    nullif(current_setting('platform.app', true), ''), tg_argv[0], tg_argv[1],
-    case when tg_op = 'INSERT' then 'added' else 'removed' end, case when tg_op = 'INSERT' then 'new_rows' else 'old_rows' end);
+    select $1::uuid, $2, $3, $4::uuid, 'row.update', $5::uuid, c.source_id,
+      jsonb_build_object($6, jsonb_build_object($7, jsonb_agg(c.target_id order by c.target_id)))
+    from %2$I c group by c.source_id$f$,
+    tg_table_schema, case when tg_op = 'INSERT' then 'new_rows' else 'old_rows' end)
+    using nullif(current_setting('platform.request', true), ''), nullif(current_setting('platform.user', true), ''),
+      principal, nullif(current_setting('platform.app', true), ''), tg_argv[0], tg_argv[1],
+      case when tg_op = 'INSERT' then 'added' else 'removed' end;
   return null;
 end $$;
 
@@ -549,17 +553,12 @@ begin
   if principal is null or principal = '' then
     raise exception 'a change without an actor is refused' using errcode = 'PV010';
   end if;
-  if tg_op = 'INSERT' then
-    execute format($f$insert into %1$I._audit(request_id, user_id, principal, app_id, action, table_id, row_id, detail)
-      select %2$L::uuid, %3$L, %4$L, %5$L::uuid, 'row.project', n.table_id, n.row_id, jsonb_build_object('added', jsonb_agg(n.project_id))
-      from new_rows n group by n.table_id, n.row_id$f$,
-      tg_table_schema, nullif(current_setting('platform.request', true), ''), nullif(current_setting('platform.user', true), ''), principal, nullif(current_setting('platform.app', true), ''));
-  else
-    execute format($f$insert into %1$I._audit(request_id, user_id, principal, app_id, action, table_id, row_id, detail)
-      select %2$L::uuid, %3$L, %4$L, %5$L::uuid, 'row.project', o.table_id, o.row_id, jsonb_build_object('removed', jsonb_agg(o.project_id))
-      from old_rows o group by o.table_id, o.row_id$f$,
-      tg_table_schema, nullif(current_setting('platform.request', true), ''), nullif(current_setting('platform.user', true), ''), principal, nullif(current_setting('platform.app', true), ''));
-  end if;
+  execute format($f$insert into %1$I._audit(request_id, user_id, principal, app_id, action, table_id, row_id, detail)
+    select $1::uuid, $2, $3, $4::uuid, 'row.project', r.table_id, r.row_id, jsonb_build_object($5, jsonb_agg(r.project_id))
+    from %2$I r group by r.table_id, r.row_id$f$,
+    tg_table_schema, case when tg_op = 'INSERT' then 'new_rows' else 'old_rows' end)
+    using nullif(current_setting('platform.request', true), ''), nullif(current_setting('platform.user', true), ''),
+      principal, nullif(current_setting('platform.app', true), ''), case when tg_op = 'INSERT' then 'added' else 'removed' end;
   return null;
 end $$;
 

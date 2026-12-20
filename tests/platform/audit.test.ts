@@ -14,6 +14,53 @@ import { provision as provisionRecovery } from '../../app/server/src/database/re
 
 after(closeHost)
 
+test('a bulk update keeps only changed values, including nulls, on the right audit row', async () => {
+  const { db } = await host()
+  const w = await newWorkspace(db)
+  const who = person(w.owner)
+  const table = await newTable(db, w, { key:'batch', label:'Batch', columns:[
+    {key:'name',label:'Name',kind:'text'}, {key:'score',label:'Score',kind:'number'}
+  ] })
+  const rows = Array.from({length:50}, (_,i) => ({id:crypto.randomUUID(), i}))
+  await save(db, who, w.workspaceId, rows.map(({id,i}) => ({
+    kind:'create_record', table:table.id, id, values:{name:'row '+i, score:i}
+  })))
+  await save(db, who, w.workspaceId, rows.map(({id,i}) => ({
+    kind:'update_record', table:table.id, id, expectedVersion:1, values:{score:i%2 ? null : i+10}
+  })))
+  const [workspace] = await db.run('select schema_name from platform.workspaces where id=$1', [w.workspaceId])
+  const score = await physical(db, w.workspaceId, table.id, 'score')
+  const log = await db.run(`select row_id,user_id,changes from ${workspace.schema_name}._audit where table_id=$1 and action='row.update'`, [table.id])
+  assert.equal(log.length, rows.length)
+  for (const {id,i} of rows) {
+    const entry = log.find(r => r.row_id === id)
+    assert.equal(entry?.user_id,w.owner)
+    assert.deepEqual(entry?.changes,{[score]:[i,i%2 ? null : i+10]})
+  }
+})
+
+test('a failed audit statement does not embed the actor in its SQL error context', async () => {
+  const { db } = await host()
+  const w = await newWorkspace(db)
+  const table = await newTable(db, w, {key:'sample',label:'Sample',columns:[{key:'name',label:'Name',kind:'text'}]})
+  const [workspace] = await db.run('select schema_name from platform.workspaces where id=$1', [w.workspaceId])
+  const target = await physical(db, w.workspaceId, table.id)
+  const marker = 'actor_' + crypto.randomUUID()
+  await db.transaction(async tx => {
+    await tx.unsafe("select set_config('platform.user',$1,true),set_config('platform.principal','person',true),set_config('platform.app','bad-id',true)", [marker])
+    await tx.unsafe(`do $$ declare context text; begin
+      insert into ${workspace.schema_name}.${target}(id) values(gen_random_uuid());
+      raise exception 'expected invalid application ID';
+    exception when invalid_text_representation then
+      get stacked diagnostics context = pg_exception_context;
+      perform set_config('platform.test_context',context,true);
+    end $$`)
+    const [row] = await tx.unsafe("select current_setting('platform.test_context') as context")
+    assert.match(String(row.context), /audit_rows/)
+    assert.equal(String(row.context).includes(marker), false)
+  })
+})
+
 test('every row change is in the log, with its actor', async () => {
   const { db } = await host()
   const w = await newWorkspace(db)
