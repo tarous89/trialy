@@ -40,3 +40,18 @@ four exact paths in `src/intel_mcp/bootstrap.py`. Test with
 At release deploy the web service first. Verify both registered resources, both consent flows,
 revocation, private tool visibility and the panel in each host before publishing the plugins.
 Shared-service memory measurement, admin and information pages remain release work.
+
+## Billing and delivery configuration
+
+The website and the daily worker follow Intel's explicit `STRIPE_MODE`. Test mode uses
+`STRIPE_SECRET_KEY_TEST`, `STRIPE_WEBHOOK_SECRET_TEST`, `PLATFORM_STRIPE_PRICE_STARTUP_TEST`
+and `PLATFORM_STRIPE_PRICE_BUSINESS_TEST`. Live mode uses the corresponding names without
+`_TEST`. Set both distinct recurring price IDs for the selected mode. A missing or mismatched
+API key or incomplete price map disables checkout and daily reconciliation. Never switch
+the shared production service into test mode for a rehearsal. Use a disposable database
+and Stripe test mode for the upgrade, cancellation and repeated webhook checks.
+
+The Platform also needs `PLATFORM_CONNECTOR_ENCRYPTION_KEY` for stored connection credentials
+and `PLATFORM_RESEND_WEBHOOK_SECRET` for signed delivery events. Check both sender domains,
+delivery to a designated test inbox and event replay before cutover. Keep key values out
+of source control and logs.

@@ -11,3 +11,4 @@ test-results/
 playwright-report/
 .claude/worktrees/
 tests/platform/bench/.dataset.json
+__pycache__/

@@ -40,6 +40,7 @@ async function run() {
   const { runExchangeJobs } = await load('exchange/worker')
   const { backgroundCall } = await load('services/dispatch')
   const { reconcileAll } = await load('account/billing')
+  const { stripeConfig } = await load('account/stripe-config')
   const tasks = new Set()
   let day = '',
     daily
@@ -73,17 +74,15 @@ async function run() {
         await measure(db)
         const { expireSchema } = await load('database/retention')
         await expireSchema(db)
-        if (process.env.STRIPE_SECRET_KEY)
+        const config = stripeConfig()
+        if (config)
           await reconcileAll(db, {
-            prices: {
-              startup: process.env.PLATFORM_STRIPE_PRICE_STARTUP,
-              business: process.env.PLATFORM_STRIPE_PRICE_BUSINESS,
-            },
+            prices: config.prices,
             origin: 'https://platform.trialagents.com',
             stripe: {
               async request(path) {
                 const r = await fetch('https://api.stripe.com/v1' + path, {
-                  headers: { Authorization: 'Bearer ' + process.env.STRIPE_SECRET_KEY },
+                  headers: { Authorization: 'Bearer ' + config.key },
                   signal: AbortSignal.timeout(15000),
                 })
                 if (!r.ok) throw Error('Stripe unavailable')

@@ -13,7 +13,8 @@ import { Database, type Sql } from './server/src/db/database.mjs'
 import { applySchema } from './server/src/workspace/provision.mjs'
 import { route } from './server/src/router/route.mjs'
 import { handleStripeEvent, type Billing } from './server/src/account/billing.mjs'
-import type { Caller, Platform, Request, Response } from './server/src/router/types.mjs'
+import { stripeConfig } from './server/src/account/stripe-config.mjs'
+import type { Caller, Platform, Request as OperationRequest, Response as OperationResponse } from './server/src/router/types.mjs'
 import './server/src/ops/index.mjs'
 
 export const PLATFORM_ORIGIN = 'https://platform.trialagents.com'
@@ -54,7 +55,7 @@ function build(): { platform: Platform; ready: Promise<void> | null } {
   const sql = getSql()
   ;(sql.options as unknown as { socket?: unknown }).socket ??= noDelaySocket
   const db = new Database(sql as unknown as Sql)
-  const prices = { startup: process.env.PLATFORM_STRIPE_PRICE_STARTUP?.trim() || undefined, business: process.env.PLATFORM_STRIPE_PRICE_BUSINESS?.trim() || undefined }
+  const config = stripeConfig()
   const platform: Platform = {
     db, origin: PLATFORM_ORIGIN, brand: 'TrialAgents', frameUrl: '/api/platform/file/frame',
     accounts: {
@@ -69,7 +70,7 @@ function build(): { platform: Platform; ready: Promise<void> | null } {
         return createHash('sha256').update(caller.userId + Date.now()).digest('hex').slice(0, 32)
       },
     },
-    billing: prices.startup || prices.business ? { stripe, prices, origin: PLATFORM_ORIGIN } : undefined,
+    billing: config ? { stripe, prices: config.prices, origin: PLATFORM_ORIGIN } : undefined,
   }
   return { platform, ready: null }
 }
@@ -111,7 +112,7 @@ export async function websiteCaller(request: CookieRequest): Promise<Caller | nu
 }
 
 // One operation for a caller the route has authenticated.
-export async function runPlatform(caller: Caller | null, request: Request): Promise<Response> {
+export async function runPlatform(caller: Caller | null, request: OperationRequest): Promise<OperationResponse> {
   return route(await platform(), caller, request, (error, requestId) => console.error('[platform]', requestId, request.op, error instanceof Error ? error.message : error))
 }
 

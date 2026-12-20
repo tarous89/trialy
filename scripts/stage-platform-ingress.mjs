@@ -7,15 +7,22 @@ if (!root) throw Error('usage: node scripts/stage-platform-ingress.mjs /path/to/
 const target = path.resolve(root, 'src/intel_mcp')
 const bootstrap = path.join(target, 'bootstrap.py')
 let source = await readFile(bootstrap, 'utf8')
-if (!source.includes('from .platform_ingress import PlatformIngress')) {
-  const anchor = 'app = CtisIngress(OutsourceIngress(FeasibilityIngress(FundraiseIngress(app))))'
-  if (source.split(anchor).length !== 2) throw Error('Check the current ingress chain in bootstrap.py')
-  source = source.replace(
-    anchor,
-    'from .platform_ingress import PlatformIngress\napp = PlatformIngress(' + anchor.slice(6) + ')',
-  )
+// Preserve the entry points of all existing products. Upgrade earlier staging
+// copies that installed the Platform on the outside of the chain.
+const original = 'CtisIngress(OutsourceIngress(FeasibilityIngress(FundraiseIngress(app))))'
+const staged = original.replace('FundraiseIngress(app)', 'FundraiseIngress(PlatformIngress(app))')
+const statement = 'from .platform_ingress import PlatformIngress'
+const endings = source.includes('\r\n') ? '\r\n' : '\n'
+const expected = statement + endings + 'app = ' + staged
+// The old script inserted a bare LF even on a CRLF checkout.
+for (const newline of ['\n', '\r\n']) {
+  const previous = statement + newline + 'app = PlatformIngress(' + original + ')'
+  source = source.replace(previous, expected)
 }
-if (!source.includes('app = PlatformIngress(')) throw Error('Check the Platform ingress in bootstrap.py')
+if (!source.includes(statement)) source = source.replace('app = ' + original, expected)
+if (source.split(expected).length !== 2 || source.split('PlatformIngress(').length !== 2 ||
+    source.split(statement).length !== 2 || source.includes('app = ' + original))
+  throw Error('Check the current ingress chain in bootstrap.py')
 if (!process.argv.includes('--check')) {
   await copyFile(
     path.join(import.meta.dirname, '../integration/shared-mcp/platform_ingress.py'),
