@@ -205,6 +205,26 @@ test('website on the rebuilt core', async t => {
   assert.ok(await inner.getByRole('button').isDisabled())
   await open('access','Profile')
   assert.equal(await page.getByRole('tab', { name: 'Subscription' }).count(), 0)
+  // On phones the drawer occupies most of the viewport. It must not cover
+  // the landing screen, a chosen destination or the project creation form.
+  user = owner
+  await page.setViewportSize({ width: 390, height: 844 })
+  const drawer = page.locator('#ty-navigation-drawer')
+  const expand = page.getByRole('button', { name: 'Expand navigation' })
+  await expand.waitFor()
+  await page.goto(base + '/?tab=home')
+  await page.getByText('Study tracker', {exact:false}).first().waitFor()
+  await expand.click()
+  await drawer.getByRole('button', { name: 'Database', exact: true }).click()
+  await drawer.waitFor({ state: 'hidden' })
+  await page.getByText('Browser company', {exact:true}).first().waitFor()
+  await expand.click()
+  await drawer.getByRole('button', { name: 'New', exact:true }).click()
+  await drawer.getByRole('menuitem', { name: 'Project' }).click()
+  await drawer.waitFor({ state: 'hidden' })
+  await page.getByRole('textbox', {name:'Name',exact:true}).waitFor()
+  await page.setViewportSize({ width: 1360, height: 900 })
+  await drawer.waitFor()
   for (const op of ['read_account_home', 'read_account_schema', 'read_database_table', 'read_workspace_activity',
     'read_access_grid', 'prepare_workspace_change', 'confirm_workspace_change', 'read_subscription', 'list_members',
     'list_invitation_resources', 'read_assistant_levels', 'prepare_change', 'commit_change']) assert.ok(ops.includes(op), op)
