@@ -9,7 +9,7 @@ import { platformResource } from "@/app/lib/platform-resource";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  if (process.env.PLATFORM_ENABLED==='false') return new Response(null,{status:404});
+  if (process.env.PLATFORM_ENABLED!=='true') return new Response(null,{status:404});
   const form = await request.formData().catch(() => null);
   if (!form) return oauthError("invalid_request", "Form-encoded OAuth parameters are required.");
   const resource = form.get("resource");

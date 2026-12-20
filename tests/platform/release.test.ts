@@ -5,6 +5,44 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { stripeConfig } from '../../app/server/src/account/stripe-config.js'
+import request from 'supertest'
+import { baseApp } from '../../src/server/app.js'
+import { platformInformation } from '../../app/shared/platform-information.js'
+import vm from 'node:vm'
+
+test('only explicit enablement adds a worker and never changes the five existing startup groups', async () => {
+  const { EDITS } = await import(new URL('../../integration/intel-app/edits.mjs', import.meta.url).href)
+  const changes = EDITS.filter((edit: {file:string}) => edit.file === 'scripts/service-workers.mjs')
+  assert.equal(changes.length, 1)
+  const injection = changes[0].after
+  for (const mode of [undefined, 'false', 'preview', '1', 'true']) {
+    const loops = ['pipeline-worker.mjs', 'outsource-worker.mjs', 'ctis-worker.mjs']
+    const deferred = ['feasibility-worker.mjs', 'fundraise-worker.mjs']
+    vm.runInNewContext(injection, {process:{env:{PLATFORM_ENABLED:mode}},loops,deferred})
+    assert.deepEqual(loops, ['pipeline-worker.mjs', 'outsource-worker.mjs', 'ctis-worker.mjs'])
+    assert.deepEqual(deferred, ['feasibility-worker.mjs', 'fundraise-worker.mjs', ...(mode === 'true' ? ['platform-worker.mjs'] : [])])
+  }
+})
+
+test('public plugin links reach help or the published policy before the signed-out app fallback', async () => {
+  const site = request(baseApp())
+  for (const [section, title] of [['about', 'TrialAgents Platform'], ['connectors', 'Connect an assistant'], ['support', 'Platform support']]) {
+    const response = await site.get('/' + section + '/').expect(200).expect('Content-Type', /text\/html/)
+    assert.ok(response.text.includes('<h1>' + title + '</h1>'))
+    assert.doesNotMatch(response.text, /ty-boot|<script/)
+    if (section === 'connectors') {
+      for (const file of ['plugins/chatgpt/mcp.json', 'plugins/claude/.mcp.json']) {
+        const manifest = JSON.parse(await readFile(file, 'utf8'))
+        assert.ok(response.text.includes(manifest.mcpServers['trialagents-platform'].url))
+      }
+    }
+  }
+  await site.get('/privacy?return=https://example.invalid').expect(302).expect('Location', 'https://trialagents.com/privacy-policy')
+  await site.get('/terms').expect(302).expect('Location', 'https://trialagents.com/terms-of-service')
+  await site.get('/support/extra').expect(404)
+  assert.equal(platformInformation('__proto__'), null)
+  assert.equal(platformInformation('constructor'), null)
+})
 
 test('checkout and reconciliation select one complete Stripe environment', () => {
   const live = {

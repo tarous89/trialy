@@ -6,8 +6,11 @@ file is used.
 
 | File in `intel_agent_app` | Edit | Why |
 |---|---|---|
+| Production builds in `max-agent.yml`, `public-site.yml`, `site-agent.yml` and `workspace-redesign.yml` | Install the staged lockfiles before building Next.js | A clean checkout excludes nested `node_modules` |
+| `.github/workflows/workspace-redesign.yml` | Watch Platform paths, install both packages, run the worker once and measure with Platform enabled on a synthetic, non-superuser database | Detect a broken or missing worker before accepting memory figures |
+| `proxy.ts` | Route the five public plugin listing destinations to `/platform-info/[section]` on the Platform host | Serve signed-out help pages and direct privacy and terms requests to the existing TrialAgents policies |
 | `package.json` | Install the locked server and compiler packages in the Render build | Match the target architecture |
-| `scripts/service-workers.mjs` | Start Platform, Pipeline and Outsource with the other deferred workers after the CTIS catalog is ready when Platform and CTIS are enabled. Keep the two-minute fallback and each service's enable flag. | Limit simultaneous worker heaps while importing the catalog |
+| `scripts/service-workers.mjs` | Defer only the new Platform worker until CTIS is ready or the original timeout fires. Keep every sibling in its existing startup group. | Preserve existing startup and delivery behavior |
 | `scripts/start-render.mjs` | Include Platform in the supervisor condition | Allow Platform to run independently |
 | `proxy.ts` | On host `platform.trialagents.com`, `/` and the page routes `/apps/…`, `/shared-app`, `/join-app`, `/join`, `/shared`, `/collect`, `/exchange` rewrite to `/platform-app` | Host routing (section 4; Appendix A §3e) |
 | `app/auth/page.tsx` | `platformReturn`: on the Platform host, `?return=` may be `/` with parameters or one of the page routes above; added to the destination after sign-in | Return addresses (5.2) |
@@ -31,7 +34,11 @@ supply the audience only when absent. Intel checks the issuer, grant and resourc
 
 The checked edits extend Intel's OAuth configuration, audience validation, connection locks,
 consent wording and both account connection routes. The consent page explains direct sends.
-`PLATFORM_ENABLED=false` disables the handlers, metadata, shims and new audience grants.
+Only `PLATFORM_ENABLED=true` enables the full integration. A missing, false or unknown value
+keeps it off. Use `PLATFORM_ENABLED=preview` for MCP discovery and unauthenticated challenges
+only. Even a supplied bearer token is refused without introspection in preview. Web operations,
+new grants, workers, billing and webhook dispatch require the exact value `true`.
+Use the same mode on the MCP forwarder. Do not cut over the domain or publish during preview.
 
 For the sibling MCP checkout run `node scripts/stage-platform-ingress.mjs /path/to/intel_mcp --check`
 before staging without the flag. The script checks the existing ingress chain and installs the
@@ -39,7 +46,7 @@ four exact paths in `src/intel_mcp/bootstrap.py`. Test with
 `python -B -m unittest discover -s integration/shared-mcp` in an environment with httpx and Starlette.
 At release deploy the web service first. Verify both registered resources, both consent flows,
 revocation, private tool visibility and the panel in each host before publishing the plugins.
-Shared-service memory measurement, admin and information pages remain release work.
+Check the information pages and shared-service memory results on each staged build. Admin integration requires separate verification.
 
 ## Billing and delivery configuration
 

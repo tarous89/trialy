@@ -5,6 +5,8 @@ exact public paths there, as the CTIS, Pipeline and Outsource ingresses do, and 
 
 Staged from tarous89/trialy (integration/shared-mcp). Edit it there, not here.
 """
+import asyncio
+import os
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 
 import httpx
@@ -44,6 +46,9 @@ class _NoCookies(DefaultCookiePolicy):
 class PlatformIngress:
     def __init__(self, app, *, transport=None):
         self.app = app
+        self.mode = os.environ.get("PLATFORM_ENABLED")
+        # Bound concurrent in-memory uploads independently of the other products.
+        self.capacity = asyncio.Semaphore(2)
         self.client = httpx.AsyncClient(
             base_url=UPSTREAM, transport=transport, trust_env=False,
             cookies=CookieJar(policy=_NoCookies()),
@@ -60,16 +65,27 @@ class PlatformIngress:
             return
         if scope["type"] != "http" or scope["path"] not in RESOURCES | DISCOVERIES:
             return await self.app(scope, receive, send)
+        if self.mode not in ("true", "preview"):
+            return await Response(status_code=404)(scope, receive, send)
         allowed = ("GET", "HEAD") if scope["path"] in DISCOVERIES else ("POST", "GET", "DELETE")
         if scope["method"] not in allowed:
             return await Response(status_code=405, headers={"Allow": ", ".join(allowed)})(scope, receive, send)
+        if self.capacity.locked():
+            return await Response(status_code=503, headers={"Retry-After": "2"})(scope, receive, send)
+        async with self.capacity:
+            await self.forward(scope, receive, send)
+
+    async def forward(self, scope, receive, send):
         request = Request(scope, receive)
         body = bytearray()
-        async for chunk in request.stream():
-            if len(body) + len(chunk) > MAX_BODY:
-                return await Response(status_code=413)(scope, receive, send)
-            body.extend(chunk)
+        if self.mode == "true":
+            async for chunk in request.stream():
+                if len(body) + len(chunk) > MAX_BODY:
+                    return await Response(status_code=413)(scope, receive, send)
+                body.extend(chunk)
         headers = {k: v for k, v in request.headers.items() if k in REQUEST_HEADERS}
+        if self.mode == "preview":
+            headers = {"accept": "application/json, text/event-stream"}
         headers["accept-encoding"] = "identity"
         outbound = self.client.build_request(request.method, scope["path"], headers=headers, content=bytes(body))
         try:

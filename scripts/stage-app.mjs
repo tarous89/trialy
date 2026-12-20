@@ -24,6 +24,8 @@ await applyEdits(target, { check: true })
 const lib = path.join(target, 'app/lib/platform')
 fs.rmSync(lib, { recursive: true, force: true })
 fs.cpSync(path.join(root, 'dist/platform'), lib, { recursive: true })
+// Intel's root-only /node_modules rule does not cover these two installs.
+fs.writeFileSync(path.join(lib, '.gitignore'), 'node_modules/\n')
 fs.cpSync(path.join(root,'mcp'),path.join(lib,'mcp'),{recursive:true})
 // Install the locked compiler dependencies on the target architecture at staging time.
 execFileSync(process.platform==='win32'?'npm.cmd':'npm',['ci','--no-audit','--no-fund'],{cwd:path.join(lib,'vendor'),stdio:'inherit',shell:process.platform==='win32'})

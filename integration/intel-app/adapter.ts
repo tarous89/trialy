@@ -18,7 +18,9 @@ import type { Caller, Platform, Request as OperationRequest, Response as Operati
 import './server/src/ops/index.mjs'
 
 export const PLATFORM_ORIGIN = 'https://platform.trialagents.com'
-export const platformEnabled = () => process.env.PLATFORM_ENABLED !== 'false'
+export const platformEnabled = () => process.env.PLATFORM_ENABLED === 'true'
+// The routing rehearsal never accepts a grant, starts a worker or opens a database.
+export const platformDiscoveryEnabled = () => platformEnabled() || process.env.PLATFORM_ENABLED === 'preview'
 
 // The key behind CSRF tokens. PLATFORM_CONTEXT_KEY when set; otherwise derived from a
 // secret the Intel service already has, so that no new variable is required and no
@@ -129,6 +131,7 @@ import { platformHttp, protectedResource } from './mcp/http.mjs'
 
 type Host='claude'|'chatgpt'
 async function authorize(token:string,audience:string){
+  if (!platformEnabled()) return null
   const info=await introspectAccessToken(token)
   if(!info.active || !info.sub || !String(info.scope).split(' ').includes(OAUTH_SCOPE) || info.resource!==audience)return null
   const [user]=await getSql()`SELECT id,email,first_name AS "firstName",last_name AS "lastName" FROM users WHERE id=${info.sub}`

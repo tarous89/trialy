@@ -27,7 +27,7 @@ const oauthEdits = [
     "file": "app/lib/oauth-validation.ts",
     "why": "Platform OAuth audiences",
     "anchor": "...(process.env.FEASIBILITY_ENABLED",
-    "replace": "...(process.env.PLATFORM_ENABLED!=='false'?[platformResource(),platformResource(true)]:[]),\n      ...(process.env.FEASIBILITY_ENABLED",
+    "replace": "...(process.env.PLATFORM_ENABLED==='true'?[platformResource(),platformResource(true)]:[]),\n      ...(process.env.FEASIBILITY_ENABLED",
     "marker": "[platformResource(),platformResource(true)]"
   },
   {
@@ -41,7 +41,7 @@ const oauthEdits = [
     "file": "app/lib/oauth-account-lock.ts",
     "why": "Platform OAuth audiences",
     "anchor": "||(process.env.FEASIBILITY_ENABLED",
-    "replace": "||(process.env.PLATFORM_ENABLED!=='false'&&(resource===platformResource()||resource===platformResource(true)))||(process.env.FEASIBILITY_ENABLED",
+    "replace": "||(process.env.PLATFORM_ENABLED==='true'&&(resource===platformResource()||resource===platformResource(true)))||(process.env.FEASIBILITY_ENABLED",
     "marker": "resource===platformResource()"
   },
   {
@@ -137,7 +137,70 @@ const oauthEdits = [
   }
 ]
 
+// A clean Intel checkout has the two lockfiles but no nested node_modules.
+// Install before the build, including jobs that build other routes in the same Next app.
+const platformBuilds = [
+  ['workspace-redesign', '      - run: npx next build'],
+  ['max-agent', '      - run: npx tsc --noEmit'],
+  ['site-agent', '      - name: Production build and type checks'],
+  ['public-site', '      - name: Native production build and TypeScript checks'],
+].map(([workflow, anchor]) => ({
+  file: `.github/workflows/${workflow}.yml`, why: 'install locked Platform packages before the production build',
+  marker: 'name: Install staged Platform dependencies',
+  anchor,
+  before: `      - name: Install staged Platform dependencies
+        run: |
+          npm ci --prefix app/lib/platform/server --omit=dev --no-audit --no-fund
+          npm ci --prefix app/lib/platform/vendor --omit=dev --no-audit --no-fund
+`,
+}))
+
 export const EDITS = [
+  ...platformBuilds,
+  {
+    file: '.github/workflows/workspace-redesign.yml', why: 'run the memory gate when the Platform worker, routes or staged assets change',
+    marker: "      - 'scripts/platform-worker.mjs'",
+    anchor: "      - 'scripts/fundraise-worker.mjs'",
+    after: `
+      - 'scripts/platform-worker.mjs'
+      - 'app/lib/platform/**'
+      - 'app/platform/**'
+      - 'app/platform-app/**'
+      - 'app/api/platform/**'
+      - 'public/platform-assets/**'`,
+  },
+  {
+    file: '.github/workflows/workspace-redesign.yml', why: 'install locked dependencies and verify the Platform worker before measuring all service loops',
+    marker: 'name: Verify the staged Platform worker',
+    anchor: '      - run: PYTHONPATH=report_worker node scripts/workspace-runtime-memory.mjs\n        env:',
+    before: `      - name: Verify the staged Platform worker
+        env:
+          PLATFORM_ENABLED: 'true'
+          DATABASE_URL: postgresql://platform_ci:synthetic-only@127.0.0.1:5432/runtime_memory
+        run: |
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "create role platform_ci login createrole password 'synthetic-only'" -c 'alter database runtime_memory owner to platform_ci'
+          sudo -u postgres psql -d runtime_memory -v ON_ERROR_STOP=1 -c 'create extension if not exists pg_trgm'
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "create table public.users(id text primary key, email text not null unique, first_name text not null default '', last_name text not null default '', organization text, password_hash text, email_verified boolean not null default false, created_at timestamptz not null default now(), updated_at timestamptz not null default now())"
+          node scripts/platform-worker.mjs --once
+`,
+  },
+  {
+    file: '.github/workflows/workspace-redesign.yml', why: 'measure the enabled Platform with the same non-superuser as the worker check',
+    marker: 'RUNTIME_MEMORY_DATABASE_URL: postgresql://platform_ci:',
+    anchor: '          RUNTIME_MEMORY_DATABASE_URL: postgresql://postgres:synthetic-test-only@127.0.0.1:5432/runtime_memory',
+    replace: `          PLATFORM_ENABLED: 'true'
+          RUNTIME_MEMORY_DATABASE_URL: postgresql://platform_ci:synthetic-only@127.0.0.1:5432/runtime_memory`,
+  },
+  {
+    file: 'proxy.ts', why: 'serve the public Platform listing destinations without opening the workspace',
+    marker: 'const platformInfo=',
+    anchor: '  // TrialAgents CTIS: only "/" is the app',
+    before: `  const platformInfo=hostname==="platform.trialagents.com"&&/^\\/(about|connectors|support|privacy|terms)\\/?$/.exec(pathname);
+  if(platformInfo){
+    const url=request.nextUrl.clone();url.pathname="/platform-info/"+platformInfo[1];return NextResponse.rewrite(url);
+  }
+`,
+  },
   ...oauthEdits,
   {
     file: 'package.json', why: 'install both locked Platform packages on the build host',
@@ -149,28 +212,13 @@ export const EDITS = [
     file: 'scripts/service-workers.mjs', why: 'run delivery after the CTIS catalog is ready',
     marker: "deferred.push('platform-worker.mjs')",
     anchor: "if(process.env.FUNDRAISE_ENABLED!=='false')deferred.push('fundraise-worker.mjs')",
-    after: "\nif(process.env.PLATFORM_ENABLED!=='false')deferred.push('platform-worker.mjs')",
-  },
-  {
-    file: 'scripts/service-workers.mjs', why: 'avoid starting sibling loops while CTIS imports its catalog on the shared host',
-    marker: 'const platformCatalogStart=',
-    anchor: 'let released=false',
-    before: `// On the shared Platform host, keep the short-lived catalog import separate
-// from the other worker heaps. The existing two-minute fallback still applies.
-const platformCatalogStart=process.env.PLATFORM_ENABLED!=='false'&&loops.includes('ctis-worker.mjs')
-if(platformCatalogStart){
-  for(const file of ['pipeline-worker.mjs','outsource-worker.mjs']){
-    const index=loops.indexOf(file)
-    if(index>=0)deferred.push(...loops.splice(index,1))
-  }
-}
-`,
+    after: "\nif(process.env.PLATFORM_ENABLED==='true')deferred.push('platform-worker.mjs')",
   },
   {
     file: 'scripts/start-render.mjs', why: 'start the supervisor when only Platform is enabled',
-    marker: "||process.env.PLATFORM_ENABLED!=='false'",
+    marker: "||process.env.PLATFORM_ENABLED==='true'",
     anchor: "||process.env.FUNDRAISE_ENABLED!=='false'){",
-    replace: "||process.env.FUNDRAISE_ENABLED!=='false'||process.env.PLATFORM_ENABLED!=='false'){",
+    replace: "||process.env.FUNDRAISE_ENABLED!=='false'||process.env.PLATFORM_ENABLED==='true'){",
   },
   {
     file: 'proxy.ts', why: 'host routing: the single-page app and its page routes on platform.trialagents.com',
@@ -223,7 +271,7 @@ if(platformCatalogStart){
     anchor: '    if (await publicationWebhook(event))',
     before: `    {
       const object=event.data?.object as {metadata?:Record<string,string>;subscription_details?:{metadata?:Record<string,string>}}|undefined;
-      if(process.env.PLATFORM_ENABLED!=="false" && (object?.metadata?.platform_organization||object?.subscription_details?.metadata?.platform_organization)){
+      if(process.env.PLATFORM_ENABLED==="true" && (object?.metadata?.platform_organization||object?.subscription_details?.metadata?.platform_organization)){
         const {platformWebhook}=await import("@/app/lib/platform/adapter");
         if(await platformWebhook(event))return NextResponse.json({received:true});
       }
