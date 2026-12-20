@@ -1,11 +1,14 @@
-import {fork,type ChildProcess} from 'node:child_process'
+import type {ChildProcess} from 'node:child_process'
 import {existsSync,readFileSync} from 'node:fs'
 import path from 'node:path'
 import {fail,invalid} from '../db/errors.js'
 import {sdk} from '../../../frames/sdk.js'
 
 type Files=Record<string,string|{base64:string}>
-const directory=()=>path.resolve(process.cwd(),existsSync('app/lib/platform/vendor/build.mjs')?'app/lib/platform/vendor':'app/vendor')
+// The compiler is a separate Node process with its own locked dependencies.
+// Resolve it at runtime so Next does not bundle it as a relative app module.
+const {fork}=process.getBuiltinModule('child_process')
+const directory=()=>path.resolve(/* turbopackIgnore: true */ process.cwd(),existsSync('app/lib/platform/vendor/build.mjs')?'app/lib/platform/vendor':'app/vendor')
 let child:ChildProcess|undefined,idle:NodeJS.Timeout|undefined,queued=0
 let tail=Promise.resolve()
 async function compile(files:Files,entry:string){
