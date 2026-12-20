@@ -6,6 +6,9 @@ file is used.
 
 | File in `intel_agent_app` | Edit | Why |
 |---|---|---|
+| Production builds in `max-agent.yml`, `public-site.yml`, `site-agent.yml` and `workspace-redesign.yml` | Install the staged lockfiles before building Next.js | A clean checkout excludes nested `node_modules` |
+| `.github/workflows/workspace-redesign.yml` | Watch Platform paths, install both packages, run the worker once and measure with Platform enabled on a synthetic, non-superuser database | Detect a broken or missing worker before accepting memory figures |
+| `proxy.ts` | Route the five public plugin listing destinations to `/platform-info/[section]` on the Platform host | Serve signed-out help pages and direct privacy and terms requests to the existing TrialAgents policies |
 | `package.json` | Install the locked server and compiler packages in the Render build | Match the target architecture |
 | `scripts/service-workers.mjs` | Start Platform, Pipeline and Outsource with the other deferred workers after the CTIS catalog is ready when Platform and CTIS are enabled. Keep the two-minute fallback and each service's enable flag. | Limit simultaneous worker heaps while importing the catalog |
 | `scripts/start-render.mjs` | Include Platform in the supervisor condition | Allow Platform to run independently |
@@ -39,7 +42,7 @@ four exact paths in `src/intel_mcp/bootstrap.py`. Test with
 `python -B -m unittest discover -s integration/shared-mcp` in an environment with httpx and Starlette.
 At release deploy the web service first. Verify both registered resources, both consent flows,
 revocation, private tool visibility and the panel in each host before publishing the plugins.
-Shared-service memory measurement, admin and information pages remain release work.
+Check the information pages and shared-service memory results on each staged build. Admin integration requires separate verification.
 
 ## Billing and delivery configuration
 

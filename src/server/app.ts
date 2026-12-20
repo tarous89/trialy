@@ -1,4 +1,5 @@
 import {addTemplateCardRoute} from './apps.js';
+import {platformInformation} from '../../app/shared/platform-information.js';
 import {addWidgetPartRoute} from './widget-parts.js';
 import {importReport} from '../domain/import-report.js';
 import {withResponseCancellation} from './response-cancellation.js';
@@ -64,6 +65,12 @@ export function baseApp(requestsPerMinute=180) {
  });
  // L4.5: the plugin widget's second part, public code loaded by the widget right after its first screen.
  addWidgetPartRoute(app);
+ app.get(/^\/(about|connectors|support|privacy|terms)\/?$/, (req,res,next)=>{
+  const page=platformInformation(req.params[0]);
+  if(!page)return next();
+  if('location' in page)return res.redirect(302,page.location);
+  return res.type('html').send(page.html);
+ });
  app.get('/health',(_req,res)=>res.json({status:'ok',service:'trialy'}));return app;
 }
 export function addApi(app:express.Express,s:Service,human:RequestHandler) {
