@@ -18,7 +18,7 @@ import {retryFrontendBusy} from './frontend-retry.js';
 import {ChangeSummary} from './ChangeSummary.js';
 import {EmbeddedNavigation} from './ui/PageNavigation.js';
 import {TrackerRecordForm} from './TrackerRecordForm.js';
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {useAccessRecheck} from './useAccessRecheck.js';
 import {AppUnavailable} from './AppUnavailable.js';
 import {IntegrationDialog} from './IntegrationDialog.js';
@@ -281,14 +281,16 @@ export function FrontendCodeRuntime({active=true,component,previewId,initialOutp
   setSavedPhase(null);setAdding(false);blocked.current=false;saveReceipt.current=null;frame.current?.contentWindow?.postMessage({kind:'trialy.save-idle',channel:channel.current,blocked:false},'*');return true;
  }
  async function retrySaved(latest=false){if(busyRef.current)return;if(latest&&saveReceipt.current?.saved)saveReceipt.current.reloadLatest=true;busyRef.current=true;setBusy(true);try{await finishSave();}catch(e){actionError(e);}finally{busyRef.current=false;if(live.current)setBusy(false);}}
- useEffect(()=>{live.current=true;if(requests.current.signal.aborted)requests.current=new AbortController();if(initialOutput){output.current=mergeTrackerSnapshot(null,initialOutput);if(output.current.browser&&!output.current.verify)output.current={...output.current,verify:{state:null,event:{kind:'open'}}};state.current=initialOutput.state;setStandard(!!initialOutput.tracker);setFill(!!initialOutput.tracker||initialOutput.runtime==='trialy-frontend-js-v2');setFrameUrl(initialOutput.frameUrl);setProposal(initialOutput.proposal);onBusyChange?.(false);prefetch(output.current);}else{const last=!previewId?recall(component):null;if(last){output.current=last;state.current=last.state;setStandard(!!last.tracker);setFill(!!last.tracker||last.runtime==='trialy-frontend-js-v2');setFrameUrl(last.frameUrl);}void run();}return()=>{live.current=false;cancelPrefetch();requests.current.abort();};},[]);
+ // Install the initial output and message listener before a cached frame can signal readiness.
+ useLayoutEffect(()=>{live.current=true;if(requests.current.signal.aborted)requests.current=new AbortController();if(initialOutput){output.current=mergeTrackerSnapshot(null,initialOutput);if(output.current.browser&&!output.current.verify)output.current={...output.current,verify:{state:null,event:{kind:'open'}}};state.current=initialOutput.state;setStandard(!!initialOutput.tracker);setFill(!!initialOutput.tracker||initialOutput.runtime==='trialy-frontend-js-v2');setFrameUrl(initialOutput.frameUrl);setProposal(initialOutput.proposal);onBusyChange?.(false);prefetch(output.current);}else{const last=!previewId?recall(component):null;if(last){output.current=last;state.current=last.state;setStandard(!!last.tracker);setFill(!!last.tracker||last.runtime==='trialy-frontend-js-v2');setFrameUrl(last.frameUrl);}void run();}return()=>{live.current=false;cancelPrefetch();requests.current.abort();};},[]);
  const [integration,setIntegration]=useState<{role:string}|null>(null);
  const [upload,setUpload]=useState<{context:string}|null>(null);
  const routeKey=JSON.stringify([navigation?.route,navigation?.reset]),lastRoute=useRef(routeKey),lastReset=useRef(navigation?.reset);
  useEffect(()=>{if(lastRoute.current!==routeKey){lastRoute.current=routeKey;if(lastReset.current!==navigation?.reset){lastReset.current=navigation?.reset;state.current=null;blocked.current=false;setProposal(null);setFooter(null);setRecordReview(null);}setCustomDirty(false);void run();}},[routeKey]);
  useEffect(()=>{navigation?.setDirty(localEdits);return()=>navigation?.setDirty(false);},[localEdits,navigation?.setDirty]);
  useEffect(()=>{if(component&&component!==current.current){current.current=component;void run();}},[component]);
- useEffect(()=>{const receive=(e:MessageEvent)=>{if(e.source!==frame.current?.contentWindow)return;if(e.data?.kind==='trialy.ready'){browserSent.current=null;engineLoaded.current=null;setReady(true);send();}
+ // Only trialy.ready starts a document. A later iframe load must not repaint over edits.
+ useLayoutEffect(()=>{const receive=(e:MessageEvent)=>{if(e.source!==frame.current?.contentWindow)return;if(e.data?.kind==='trialy.ready'){browserSent.current=null;engineLoaded.current=null;setReady(true);send();}
   // 5.1: the frame says whether it can run the app itself; a host that refuses WebAssembly stays on server mode (D21).
   else if(e.data?.kind==='trialy.engine'){const c=current.current;if(e.data.status==='unavailable')engineAvailable=false;else if(e.data.status==='loaded'){engineAvailable=true;if(c)engineLoaded.current=c.id+':'+c.version;}else if(e.data.status==='mismatch')engineLoaded.current=null;}
   else if(e.data?.kind==='trialy.viewport'&&['phone','panel','wide'].includes(e.data.width))viewport.current={width:e.data.width,coarse:!!e.data.coarse};
@@ -344,7 +346,7 @@ export function FrontendCodeRuntime({active=true,component,previewId,initialOutp
  {connectorReviews[0]&&embedded?<div className="ty-actions"><a className="ty-button ty-button--primary" href={connectorReviews[0].reviewUrl} target="_blank" rel="noopener noreferrer">Review request in TrialAgents</a></div>:connectorReviews[0]&&<ConnectorReview reviewId={connectorReviews[0].reviewId} call={call} onClose={()=>setConnectorReviews(r=>r.slice(1))} onConfirmed={result=>{setConnectorReviews(r=>r.slice(1));void run({kind:'click',action:'connector:completed',form:{result:JSON.stringify(result)}});}}/>}
  {reviewProposal&&proposal&&<div className="ty-content-overlay"><section className="ty-confirm-dialog" role="dialog" aria-modal="true" aria-label="Review app changes"><h2>Review changes</h2><ChangeSummary value={proposal.summary??proposal.body}/><button disabled={busy} onClick={async()=>{try{await call('discard_workspace_preview',{previewId:proposal.id});setProposal(null);setReviewProposal(false);blocked.current=false;}catch(e){actionError(e);}}}>Keep editing</button><button disabled={busy} onClick={async()=>{setBusy(true);try{saveReceipt.current??={proposal};await finishSave();setError('');}catch(e){setReviewProposal(false);actionError(e);}finally{setBusy(false);}}}>Save changes</button></section></div>}
  {!ready&&(loadFailed?<div role="status">The app is taking longer to load. <button onClick={retryLoad}>Retry loading</button></div>:<div className="ty-runtime-loading" aria-busy="true" aria-label="Loading app"/>)}
- {(frameUrl||platform.frameDocument)&&<iframe inert={adding||!!recordReview||!!savedPhase} ref={frame} title="Saved frontend code" sandbox={platform.enabled?"allow-scripts allow-popups allow-popups-to-escape-sandbox":"allow-scripts"} referrerPolicy="no-referrer" src={platform.frameDocument?undefined:frameUrl} srcDoc={platform.frameDocument} onLoad={send} style={{width:'100%',height:detailsOpen?'100%':height+'px',border:0,display:'block'}}/>}
+ {(frameUrl||platform.frameDocument)&&<iframe inert={adding||!!recordReview||!!savedPhase} ref={frame} title="Saved frontend code" sandbox={platform.enabled?"allow-scripts allow-popups allow-popups-to-escape-sandbox":"allow-scripts"} referrerPolicy="no-referrer" src={platform.frameDocument?undefined:frameUrl} srcDoc={platform.frameDocument} style={{width:'100%',height:detailsOpen?'100%':height+'px',border:0,display:'block'}}/>}
  </section>;
 }
 

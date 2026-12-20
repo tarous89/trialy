@@ -87,8 +87,19 @@ test('A mounted embedded app pauses checks while its platform panel is hidden',a
  const draft=await call('prepare_workspace_change',{operation:{kind:'save_component',content:{name:'Panel check fixture',format:'frontend-js',source:'return {html:\'<h1>Panel check</h1><label>Draft note<input aria-label="Draft note"></label>\'};'}}});
  const saved=await call('confirm_workspace_change',{previewId:draft.id,digest:draft.digest});
  await page.route('**/fixture/tool',route=>route.request().postDataJSON().name==='read_account_schema'?route.fulfill({json:{content:[],structuredContent:{result:{tables:[],nextOffset:null}}}}):route.continue());
- await page.clock.install();const c=counters(page),{root}=await openHome(page,true);await root.getByRole('button',{name:'Open Panel check fixture',exact:true}).click();const frame=root.frameLocator('iframe[title="Saved frontend code"]');
+ await page.clock.install();const c=counters(page),{root}=await openHome(page,true);
+ // The frame can signal readiness before its load event. Deliver that event after the first edit.
+ await root.locator('body').evaluate(()=>{
+  document.addEventListener('load',function hold(event){
+   if(!event.target.matches?.('iframe[title="Saved frontend code"]'))return;
+   event.stopImmediatePropagation();document.removeEventListener('load',hold,true);
+   const frame=event.target;window.releaseFrameLoad=()=>frame.dispatchEvent(new Event('load'));
+  },true);
+ });
+ await root.getByRole('button',{name:'Open Panel check fixture',exact:true}).click();const frame=root.frameLocator('iframe[title="Saved frontend code"]');
  await frame.getByLabel('Draft note').fill('Retain while in Database');
+ await expect.poll(()=>root.locator('body').evaluate(()=>!!window.releaseFrameLoad)).toBe(true);
+ await root.locator('body').evaluate(()=>window.releaseFrameLoad());
  await root.getByRole('button',{name:'Expand navigation',exact:true}).click();await root.getByRole('navigation',{name:'Main navigation',exact:true}).getByRole('button',{name:'Database',exact:true}).click();
  const before={...c};await tick(page);expect(c.access).toBe(before.access);expect(c.home).toBe(before.home);expect(c.run).toBe(before.run);
  await expect(frame.getByLabel('Draft note')).toHaveValue('Retain while in Database');
