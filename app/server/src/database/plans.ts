@@ -210,7 +210,7 @@ async function execute(
       throw e
     })
     if (plan.checks !== digest) return changed()
-    if (report.background && !job) return { status: 'applying', requestId, how }
+    if (report.background && !job) return changed()
     const objects: unknown[] = []
     for (const action of actions) {
       const item = await action()

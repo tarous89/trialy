@@ -124,8 +124,9 @@ export async function reviewRestore(c: SchemaChange, catalog: Catalog, request: 
     )
     for (const r of bad) changed.push((im.table ?? im.name) + ' ' + (r.k as string[]).join('/'))
   }
-  // New references to inserted records have no before image. Never let a
-  // cascading delete erase a link added after review.
+  // A redirected FK must go back to the source table. Even a new reference
+  // to a pre-existing destination row would prevent that. Other FKs only
+  // need checking for references to rows the inverse would delete.
   if (meta.tables)
     for (const t of catalog.tables.values())
       for (const f of t.byId.values())
@@ -133,15 +134,19 @@ export async function reviewRestore(c: SchemaChange, catalog: Catalog, request: 
           const rel = s + '.' + (f.multiple ? linkTable(f) : t.physical),
             col = f.multiple ? 'target_id' : f.physical
           const k = f.multiple ? 'jsonb_build_array(r.source_id,r.target_id)' : 'jsonb_build_array(r.id)'
+          const redirected = meta.links.some(([, field]) => field === f.id)
+          const atRisk = redirected
+            ? `r.${col} is not null`
+            : `r.${col} in (select new_id from ${s}._merge_map where request_id=${rid} and inserted)`
           const [added] = await tx.unsafe(
-            `select 1 from ${rel} r join ${s}._merge_map m on m.new_id=r.${col} and m.request_id=${rid} and m.inserted
-   where not exists(select 1 from ${s}._recovery b where b.request_id=${rid} and b.relation=$1 and b.k=${k}) limit 1`,
+            `select 1 from ${rel} r where ${atRisk} and not exists(
+             select 1 from ${s}._recovery b where b.request_id=${rid} and b.relation=$1 and b.k=${k} and b.after_data is not null) limit 1`,
             [rel],
           )
           if (added) changed.push('New link ' + f.key)
         }
   const [count] = await tx.unsafe(`select count(*) n from ${s}._recovery where request_id=${rid}`)
-  return { meta, source, target, changed, affected: Number(count.n), fields }
+  return { meta, source, target, changed: changed.sort(), affected: Number(count.n), fields }
 }
 export async function restore(c: SchemaChange, catalog: Catalog, request: string) {
   const { schema: s, tx } = c,

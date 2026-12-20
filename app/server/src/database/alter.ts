@@ -95,6 +95,12 @@ export async function alteration(
   const t = tableFor(catalog, s.table, s.kind === 'restore_table')
   refs.add(t)
   const rel = schema + '.' + t.physical
+  // Another step in the same transaction may already have changed the
+  // search column. Never rebuild it from the preview's original field list.
+  async function currentTable() {
+    const [row] = await tx.unsafe('select searchable from platform.tables where id=$1', [t.id])
+    return { ...t, searchable: row.searchable as string[] }
+  }
   if (s.kind === 'rename_table') {
     const name = label(s.label ?? s.name)
     await requireFreeName(c, name, t.id)
@@ -137,7 +143,7 @@ export async function alteration(
     if (!f) return invalid('Choose an archived field')
     return async () => {
       await restoreColumns(c, [f.id])
-      await resetSearch(c, { ...t }, [], [f])
+      await resetSearch(c, await currentTable(), [], [f])
     }
   }
   if (['add_index', 'drop_index', 'set_searchable'].includes(s.kind)) {
@@ -197,7 +203,7 @@ export async function alteration(
         if (viewFields(v.config as ViewConfig).includes(f.key)) invalid('Update view ' + v.name + ' first')
       return async () => {
         await archiveColumn(c, f)
-        await resetSearch(c, { ...t }, [f], [])
+        await resetSearch(c, await currentTable(), [f], [])
       }
     }
     if (s.kind === 'set_derivation') {
@@ -256,7 +262,7 @@ export async function alteration(
       invalid('Some values cannot be converted', { invalidValues: Number(check.n) })
     if (f.uniqueKey) await uniqueness(expr, kind)
     return async () => {
-      const row = { ...t }
+      const row = await currentTable()
       if (f.uniqueKey) await setUnique(c, row, f, null)
       await resetSearch(c, row, [f], [])
       await tx.unsafe(`alter table ${rel} alter column ${p} type ${sqlType({ kind })} using ${expr}`)

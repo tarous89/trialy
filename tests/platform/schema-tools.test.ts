@@ -335,6 +335,33 @@ test('recovery detects a changed binding and keeps the new connection', async ()
   assert.equal(binding.mode, 'read')
   assert.equal(binding.column_id, tables.studies.columnIds.status)
 })
+test('new links through a redirected field require partial recovery, including links to pre-existing targets', async () => {
+  const { db, admin, apply, add, read, plan, commit } = await scenario()
+  const contacts = await newTable(db, admin, {
+    key: 'contacts',
+    label: 'Contacts',
+    columns: [{ key: 'name', label: 'Name', kind: 'text' }],
+  })
+  const notes = await newTable(db, admin, {
+    key: 'notes',
+    label: 'Notes',
+    columns: [{ key: 'contact', label: 'Contact', kind: 'relationship', targetTableId: contacts.id }],
+  })
+  const original = (await read('companies'))[0]
+  await add(contacts.id, { name: 'Another company' })
+  const merge = await apply({ kind: 'merge_tables', from: contacts.id, into: 'companies' })
+  const recover = { kind: 'restore_merge', requestId: merge.requestId }
+  const early = await plan(recover)
+  assert.equal(early.impact.fullRevert, true)
+  await add(notes.id, { contact: original.id })
+  const later = await plan(recover)
+  assert.equal(later.impact.fullRevert, false)
+  await commit(early, 409)
+  assert.equal((await commit(later)).objects[0].reverted, false)
+  assert.equal((await read(notes.id))[0].data.contact, original.id)
+  assert.equal((await read(contacts.id)).length, 1)
+  assert.equal((await read('companies')).length, 4)
+})
 test('90-day worker cleanup removes expired images and retired data, preserving live values', async () => {
   const { db, w, admin, apply, add, read, op } = await scenario()
   const t = await newTable(db, admin, {
@@ -361,6 +388,25 @@ test('90-day worker cleanup removes expired images and retired data, preserving 
   assert.equal((await op('query_records', { table: t.id, archived: 'all' })).rows.length, 1)
   assert.equal((await read(t.id))[0].data.a, 'Stay')
   assert.equal((await db.run(`select count(*)::int as n from ${schema_name}._recovery`))[0].n, 0)
+})
+test('a batch rebuilds search from the live columns after each archive and restore', async () => {
+  const { apply, op, add } = await scenario()
+  await apply({
+    kind: 'create_table',
+    label: 'Batch',
+    key: 'batch',
+    columns: ['first', 'second', 'third'].map((key) => ({ key, label: key, kind: 'text' })),
+  })
+  await add('batch', { first: 'One', second: 'Two', third: 'Three' })
+  const hits = async (search: string) => (await op('query_records', { table: 'batch', search })).rows.length
+  const change = (kind: string) => apply(['first', 'second'].map((column) => ({ kind, table: 'batch', column })))
+  await change('archive_column')
+  assert.equal(await hits('One'), 0)
+  assert.equal(await hits('Two'), 0)
+  assert.equal(await hits('Three'), 1)
+  await change('restore_column')
+  assert.equal(await hits('One'), 1)
+  assert.equal(await hits('Two'), 1)
 })
 test('a later step that conflicts rolls back the entire schema plan and its receipt', async () => {
   const { op, plan, commit } = await scenario()
