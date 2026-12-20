@@ -10,12 +10,25 @@ import { queryRecords } from '../../app/server/src/records/query.js'
 import { save } from '../../app/server/src/records/save.js'
 import { schemaChange } from '../../app/server/src/catalog/change.js'
 import { PlatformError } from '../../app/server/src/db/errors.js'
+import { valuesMessage } from '../../app/server/src/db/values.js'
 
 after(closeHost)
 
 const LOG = process.env.PLATFORM_TEST_PGLOG
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 const refused = (code: string) => (error: unknown) => error instanceof PlatformError && error.code === code
+
+test('the values message sets transaction-local data without echoing the payload', async () => {
+  const { db } = await host()
+  const args = { marker: crypto.randomUUID(), text: 'a'.repeat(100_000) }
+  await db.transaction(async tx => {
+    const [ack] = await tx.unsafe(valuesMessage(args))
+    assert.deepEqual(Object.values(ack), [true])
+    const [row] = await tx.unsafe("select platform.args()->>'marker' as marker, length(platform.args()->>'text') as size")
+    assert.equal(row.marker, args.marker)
+    assert.equal(row.size, args.text.length)
+  })
+})
 
 async function setup() {
   const { db, sql } = await host()

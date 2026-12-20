@@ -10,5 +10,7 @@ export function valuesMessage(args: unknown): string {
   if (json.includes('\\u0000') && json.replaceAll('\\\\', '').includes('\\u0000')) throw new Error('a value contains a zero byte')
   let tag: string
   do { tag = '$q' + crypto.randomBytes(6).toString('hex') + '$' } while (json.includes(tag))
-  return `select set_config('platform.args', ${tag}${json}${tag}, true)`
+  // set_config returns its input. Do not send a second copy of the complete
+  // request back through the driver as an unused result.
+  return `select set_config('platform.args', ${tag}${json}${tag}, true) is not null`
 }
