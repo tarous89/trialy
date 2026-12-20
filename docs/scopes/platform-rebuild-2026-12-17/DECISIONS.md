@@ -87,6 +87,12 @@ A second outside review of the merged scope returned 24 findings and a general c
 | --- | --- | --- | --- |
 | D35 | Native website apps and browser isolation (19 December 2026) | Enable custom native apps on the website. Track stronger browser isolation separately. | Keep the nested sandbox, network policy, access controls, approval and workspace switch. Record browser findings independently of availability. This does not authorize running native code inside assistant hosts. |
 
+## Owner decision, 20 December 2026
+
+| ID | Topic | Decision | Implementation |
+| --- | --- | --- | --- |
+| D36 | Project visibility (B44, B45, B52) | Show project names to all workspace members. Control app access separately. | Keep the current Home and project creation behavior. Seeing a project does not grant access to its apps or tables. This confirms B52. |
+
 ## Builder entries
 
 Dated entries by the builder: deviations, resolved "verify" items and owner answers received during the build. Earlier entries are never rewritten.

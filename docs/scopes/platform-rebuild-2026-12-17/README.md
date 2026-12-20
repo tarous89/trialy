@@ -18,10 +18,10 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 | [Appendix C](appendix-c-apps-connectors-access.md) | Builder | Today's app format, the catalog, connectors, the access model and logs |
 | [Appendix D](appendix-d-intel-hosting.md) | Builder | How an app is hosted in the Intel web service |
 
-## What is still needed from the owner
+## Native apps and project visibility
 
 1. D35 allows trusted native code on the website. Chromium prerender and WebRTC remain known risks. Native execution in assistant hosts is disabled pending actual host tests.
-2. Confirm project visibility. The current build follows B44 and B45. Project names are visible to workspace members and access is set on apps. The old project creation switch had no storage behind it in this model.
+2. D36 confirms the project visibility rules in B44 and B45. Workspace members see project names. Access is set on apps.
 
 An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D31). A second external review of the merged scope is worked in as well (TECHNICAL_SCOPE.md section 28), with the owner's answers to it (D32 to D34).
 

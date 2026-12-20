@@ -9,11 +9,13 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 // @ts-expect-error a plain module of the phase 0 tests, without types
 import { flightProxy, pause as wait } from '../../phase0/lib/client.mjs'
-import { connect, DATABASE_URL, person } from '../host.js'
+import { asWorkspace, connect, DATABASE_URL, person } from '../host.js'
+import { call, caller, platformFor } from '../router-host.js'
 import { countFlights, Database, type Sql } from '../../../app/server/src/db/database.js'
 import { applySchema } from '../../../app/server/src/workspace/provision.js'
 import { loadCatalog } from '../../../app/server/src/catalog/load.js'
 import { loadSnapshot } from '../../../app/server/src/access/snapshot.js'
+import { homeQuery, readHome } from '../../../app/server/src/home/home.js'
 import { schemaChange } from '../../../app/server/src/catalog/change.js'
 import { addColumns, addIndex } from '../../../app/server/src/catalog/ddl.js'
 import { aggregateRecords, queryMany, queryRecords } from '../../../app/server/src/records/query.js'
@@ -138,6 +140,23 @@ async function load() {
   await direct.unsafe(`create table if not exists public.bench_sibling(id integer primary key, value text, at timestamptz default now())`)
   await direct.unsafe(`insert into public.bench_sibling(id, value) select n, md5(n::text) from generate_series(1, 50000) n on conflict do nothing`)
   const state = new Map<string, { id: string; version: number; busy: boolean }[]>()
+  // Publish a minimal version of each fixture so the SDK checks the current
+  // app and the caller's access on every revision poll, as an open tab does.
+  const platform = platformFor(db)
+  const apps = new Map<string, { appId: string; versionId: string }[]>()
+  for (const w of dataset.workspaces) {
+    const versions = await asWorkspace(db, w.workspaceId, async tx => {
+      const digest = crypto.createHash('sha256').update('bench').digest('hex')
+      await tx.unsafe("insert into platform.app_blobs(workspace_id,digest,content) values ($1,$2,'bench') on conflict do nothing", [w.workspaceId, digest])
+      await tx.unsafe(`insert into platform.app_versions(id,workspace_id,app_id,author,manifest,source_digest,document_digest)
+        select gen_random_uuid(),workspace_id,id,$2,'{}',$3,$3 from platform.apps where workspace_id=$1 and current_version_id is null`, [w.workspaceId, w.owner, digest])
+      await tx.unsafe(`update platform.apps a set current_version_id=v.id from platform.app_versions v
+        where a.workspace_id=$1 and v.app_id=a.id and a.current_version_id is null`, [w.workspaceId])
+      return tx.unsafe('select id, current_version_id from platform.apps where workspace_id=$1', [w.workspaceId])
+    })
+    if (versions.length !== 10 || versions.some(v => !v.current_version_id)) throw Error('Expected ten published apps')
+    apps.set(w.workspaceId, versions.map(v => ({ appId: String(v.id), versionId: String(v.current_version_id) })))
+  }
   for (const w of dataset.workspaces) for (const table of w.big) {
     const page = await queryRecords(db, person(w.owner), w.workspaceId, { table, limit: 100, sort: [{ field: 'code', direction: 'asc' }] })
     const more = await queryRecords(db, person(w.owner), w.workspaceId, { table, limit: 100, sort: [{ field: 'code', direction: 'asc' }], after: page.next })
@@ -145,7 +164,8 @@ async function load() {
   }
   const sessions = Array.from({ length: SESSIONS }, (_, n) => {
     const w = n < SESSIONS / 2 ? dataset.workspaces[0] : dataset.workspaces[1 + (n % (dataset.workspaces.length - 1))]
-    return { w, me: person(n % 10 === 0 ? w.owner : w.members[n % w.members.length]) }
+    const index = w === dataset.workspaces[0] ? n : Math.floor((n - Math.ceil(SESSIONS / 2)) / (dataset.workspaces.length - 1))
+    return { w, me: person([w.owner, ...w.members][index % (w.members.length + 1)]) }
   })
   type S = typeof sessions[number]
   const operations: Record<string, (s: S) => Promise<unknown>> = {
@@ -168,10 +188,17 @@ async function load() {
         return count === 50 ? 'save50' : 'save'
       } finally { rows.forEach(r => { r.busy = false }) }
     },
-    // phase 1 has no Home and no component re-check yet: their 10% is a default page here
-    recent: s => queryRecords(db, s.me, s.w.workspaceId, { table: pick(s.w.small), limit: 25 }),
+    home: s => readHome(db, s.me, homeQuery({})),
+    recheck: async s => {
+      const who = caller({ userId: s.me.userId, email: s.me.userId + '@example.invalid', firstName: 'Bench', lastName: 'Member' })
+      const response = await call(platform, who, 'native_call', { ...pick(apps.get(s.w.workspaceId)!), method: 'revision', args: [] }, { workspace: s.w.workspaceId })
+      if (response.status !== 200) {
+        const body = response.body as { error: string; message: string }
+        throw new PlatformError(response.status, body.error, body.message)
+      }
+    },
   }
-  const MIX: [string, number][] = [['page', 60], ['search', 10], ['save', 10], ['open', 10], ['recent', 10]]
+  const MIX: [string, number][] = [['page', 60], ['search', 10], ['save', 10], ['open', 10], ['recheck', 5], ['home', 5]]
   const choose = () => { let n = crypto.randomInt(100); for (const [name, share] of MIX) { if (n < share) return name; n -= share } return 'page' }
   const times: Record<string, number[]> = {}, errors: Record<string, number> = {}
   const sibling: number[] = []
@@ -203,19 +230,20 @@ async function load() {
   }
   const all = [...sessions.map(session), siblingLoad(), siblingLoad()]
   await pause(WARMUP * 1000)
-  const [before] = await direct.unsafe("select sum(calls) as calls from pg_stat_user_functions where funcname = 'begin_request'").catch(() => [{ calls: null }])
+  const refusedBefore = db.governor.refused
   measuring = true; proxy.reset()
   const cpu = process.cpuUsage(), startedAt = performance.now()
   let peakHeap = 0, peakRss = 0
   const sampler = setInterval(() => { const m = process.memoryUsage(); peakHeap = Math.max(peakHeap, m.heapUsed); peakRss = Math.max(peakRss, m.rss) }, 1000)
   await pause(SECONDS * 1000)
   measuring = false; running = false
+  const elapsed = performance.now() - startedAt
+  const busyRefused = db.governor.refused - refusedBefore
   const flights = proxy.flights()
   clearInterval(sampler)
-  await Promise.all(all)
   const used = process.cpuUsage(cpu)
-  void before
-  return { seconds: SECONDS, requests, perSecond: round(requests / ((performance.now() - startedAt) / 1000)), platformFlights, flightsWithSibling: flights, busyRefused: db.governor.refused,
+  await Promise.all(all)
+  return { seconds: SECONDS, requests, perSecond: round(requests / (elapsed / 1000)), platformFlights, flightsWithSibling: flights, busyRefused,
     operations: Object.fromEntries(Object.entries(times).map(([name, list]) => [name, summary(list)])), sibling: summary(sibling), errors,
     process: { cpuSeconds: round((used.user + used.system) / 1e6), peakHeapMiB: round(peakHeap / 2 ** 20), peakRssMiB: round(peakRss / 2 ** 20) } }
 }
