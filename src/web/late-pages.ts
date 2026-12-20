@@ -4,6 +4,8 @@
  * screen (quietly) or when such a page is opened first. Nothing here may be imported statically by main.tsx.
  */
 export {TemplateCatalog} from '../shared/TemplateCatalog.js';
+export {Catalog} from '../../app/web/Catalog.js';
+export {SchemaTools} from '../../app/web/SchemaTools.js';
 export {AccountProfile} from './AccountProfile.js';
 export {Subscription} from './Subscription.js';
 export {AppServicesPanel} from '../shared/AppServicesPanel.js';

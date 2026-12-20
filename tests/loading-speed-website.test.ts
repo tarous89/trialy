@@ -18,7 +18,7 @@ test('L1.5: the website main script holds the first screens only, within its bud
  const lateText=await readFile('dist/web/assets/'+late,'utf8');
  assert.ok(Buffer.byteLength(lateText)<=LATE_BYTES,`second chunk ${Buffer.byteLength(lateText)} bytes exceeds ${LATE_BYTES}`);
  // Pages the Apps page never shows are not in the main script (their own text is a marker).
- for(const marker of ['Find your next app','No automations configured.','No matching records.','Confirm access changes','New project name'])
+ for(const marker of ['Find your next app','No automations configured.','No matching records.','Confirm access changes','New project name','Review recovery','Count values'])
   assert.ok(!main.includes(marker),`${marker} is not in the main script`);
  // The first screens are.
  for(const marker of ['Loading your work','Checking for changes','Loading app'])assert.ok(main.includes(marker),`${marker} in the main script`);

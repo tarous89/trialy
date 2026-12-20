@@ -1,6 +1,5 @@
-import {Catalog} from '../../app/web/Catalog.js';
-import {WebsiteReview} from '../../app/web/AssistantReview.js';
-import {SchemaTools} from '../../app/web/SchemaTools.js';
+// Also styles the standard app on its first screen.
+import '../../app/web/catalog.css';
 import {NativeApp} from '../../app/web/NativeApp.js';
 import {platformBuild} from '../../app/web/build.js';
 import {accountRequest,client,post,translate} from '../../app/web/transport.js';
@@ -50,6 +49,8 @@ const late=lazyModule(()=>import('./late-pages.js'),{retry:()=>location.reload()
 type Late=Awaited<ReturnType<typeof late.preload>>&{};
 const page=<K extends keyof Late>(name:K,Frame:Parameters<typeof lazyComponent>[2])=>lazyComponent(late,(m:Late)=>m[name] as any,Frame,String(name)) as unknown as Late[K];
 const TemplateCatalog=page('TemplateCatalog',pageFrame('App templates'));
+const Catalog=page('Catalog',pageFrame('App templates'));
+const SchemaTools=page('SchemaTools',inlineFrame('Schema tools'));
 const AccountProfile=page('AccountProfile',inlineFrame('Account'));
 const Subscription=page('Subscription',inlineFrame('Subscription'));
 const AppServicesPanel=page('AppServicesPanel',pageFrame('App services'));
@@ -87,6 +88,7 @@ function bootFrame({failed,retry}:{failed:boolean;retry:()=>void}){return failed
 const routes=lazyModule(()=>import('./route-pages.js'),{retry:()=>location.reload()});
 type Routes=Awaited<ReturnType<typeof routes.preload>>&{};
 const route=<K extends keyof Routes>(name:K)=>lazyComponent(routes,(m:Routes)=>m[name] as any,bootFrame,String(name)) as unknown as Routes[K];
+const WebsiteReview=route('WebsiteReview');
 let csrf='';
 /** The Apps page's first request, exactly as HomePanel makes it; these are also the server's defaults. */
 /** P10: anonymous speed samples, sent quietly in the background. */
