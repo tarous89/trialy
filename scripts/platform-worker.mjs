@@ -14,9 +14,11 @@ const root = new URL(
 const load = (path) => import(new URL('src/' + path + '.mjs', root))
 const postgres = createRequire(root.href + 'package.json')('postgres')
 const { Database } = await load('db/database')
-const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false, onnotice: () => {}, idle_timeout: 20 })
+const { databaseGuard, platformLogin } = await load('db/activation')
+const sql = postgres(platformLogin() ?? process.env.DATABASE_URL, { max: 1, prepare: false, onnotice: () => {}, idle_timeout: 20 })
 for (const type of [114, 3802]) sql.options.serializers[type] = (v) => (typeof v === 'string' ? v : JSON.stringify(v))
 const db = new Database(sql)
+const check = databaseGuard(db)
 const once = process.argv.includes('--once')
 let heavy,
   stop = false
@@ -25,11 +27,15 @@ process.once('SIGTERM', () => {
 })
 
 async function run() {
+  await check()
   if (workerData?.lane === 'extract') {
     const { extractOne } = await load('services/extraction')
     const {applyPendingSchema}=await load('database/plans')
     await applyPendingSchema(db)
-    while (!stop && (await extractOne(db))) {}
+    while (!stop) {
+      await check()
+      if (!(await extractOne(db))) break
+    }
     return
   }
   if (!process.env.DATABASE_URL) throw Error('Database URL required')
@@ -45,6 +51,7 @@ async function run() {
   let day = '',
     daily
   do {
+    await check()
     const started = Date.now()
     const stats = await maintain(db)
     if (+stats.email || +stats.extraction)
@@ -104,6 +111,9 @@ async function run() {
 }
 try {
   await run()
+} catch {
+  // Do not leak driver error details to the supervisor or shared process logs.
+  throw new Error('Platform worker unavailable')
 } finally {
   await sql.end({ timeout: 5 })
 }

@@ -105,7 +105,8 @@ definePreviews('workspace',{
           await tx.unsafe('insert into platform.app_bindings(workspace_id,app_id,role,table_id) values($1,$2,$3,$4)',[w,appId,r.role,tableId])
           const bound=await tx.unsafe(`insert into platform.app_binding_columns(workspace_id,app_id,role,field,column_id,mode)
             select $1,$2,$3,key,id,$4 from platform.columns where workspace_id=$1 and table_id=$5 and archived_at is null
-            and key in (select jsonb_array_elements_text($6::jsonb)) returning field`,[w,appId,r.role,mode,tableId,JSON.stringify(fields)])
+            and key in (select jsonb_array_elements_text($6::jsonb))
+            order by array_position(array(select jsonb_array_elements_text($6::jsonb)),key) returning field`,[w,appId,r.role,mode,tableId,JSON.stringify(fields)])
           if(bound.length!==fields.length) invalid('The selected table changed')
           map[r.role]={typeId:tableId,fields:Object.fromEntries(fields.map(k=>[k,k])),writableFields:r.readOnly?[]:fields}
           bindings.push({typeId:tableId,fields})

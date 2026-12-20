@@ -16,8 +16,8 @@ const CATALOG_SQL = `select json_build_object(
      from platform.columns where workspace_id = (platform.visible_workspaces())[1] and deleted_at is null) c), '[]'::json),
   'apps', coalesce((select json_agg(a) from (select id, name, project_id, scope, archived_at is not null as archived
      from platform.apps where workspace_id = (platform.visible_workspaces())[1] and deleted_at is null) a), '[]'::json),
-  'bindings', coalesce((select json_agg(b) from (select app_id, role, table_id from platform.app_bindings where workspace_id = (platform.visible_workspaces())[1]) b), '[]'::json),
-  'bindingColumns', coalesce((select json_agg(b) from (select app_id, role, field, column_id, mode from platform.app_binding_columns where workspace_id = (platform.visible_workspaces())[1]) b), '[]'::json)
+  'bindings', coalesce((select json_agg(b order by b.binding_order) from (select app_id, role, table_id, binding_order from platform.app_bindings where workspace_id = (platform.visible_workspaces())[1]) b), '[]'::json),
+  'bindingColumns', coalesce((select json_agg(b order by b.field_order) from (select app_id, role, field, column_id, mode, field_order from platform.app_binding_columns where workspace_id = (platform.visible_workspaces())[1]) b), '[]'::json)
 ) as r`
 
 type Loaded = {

@@ -86,8 +86,8 @@ addEventListener('message', async event => {
       if(url.searchParams.get('variant')==='activation'){
         response.end(`<button>Send</button><script>
           const call=()=>parent.postMessage({type:'call',method:'email.send',activated:true},'*')
+          document.querySelector('button').onclick=event=>{ if(event.isTrusted) call() }
           call()
-          document.querySelector('button').onclick=call
         </script>`)
         return
       }
@@ -134,7 +134,14 @@ for (const engine of ['chromium', 'firefox', 'webkit']) {
       await activation.goto(servers.hostUrl+'/host?variant=activation')
       await activation.waitForFunction(()=>window.activation.length===1)
       assert.deepEqual(await activation.evaluate(()=>window.activation),[false], 'app cannot forge activation')
-      await activation.frameLocator('#shell').frameLocator('iframe').getByRole('button').click()
+      // The initial message can arrive before Chromium has painted the nested
+      // sandbox. Synchronize its focus and paint before sending one real click.
+      const send = activation.frameLocator('#shell').frameLocator('iframe').getByRole('button')
+      await send.focus()
+      const focused = await send.evaluate(button => new Promise(resolve => requestAnimationFrame(() =>
+        requestAnimationFrame(() => resolve(button === document.activeElement)))))
+      assert.equal(focused, true, 'the nested button has focus')
+      await send.click({ delay: 50 })
       await activation.waitForFunction(()=>window.activation.length===2)
       assert.deepEqual(await activation.evaluate(()=>window.activation),[false,true], 'shell sees a trusted click')
       await activation.close()

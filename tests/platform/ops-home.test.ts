@@ -2,6 +2,7 @@
 import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import { countFlights } from '../../app/server/src/db/database.js'
+import { loadCatalog } from '../../app/server/src/catalog/load.js'
 import { closeHost, host } from './host.js'
 import { call } from './router-host.js'
 import { assertRecorded } from './fixtures.js'
@@ -104,6 +105,14 @@ test('card miniatures: columns and sample rows of the apps on screen', async () 
   const read = (who: typeof owner, items: unknown[]) => call(platform, who, 'read_home_snapshots', { items })
   type Shown = { snapshots: { id: string; snapshot: { kind: string; tabs?: string[]; columns: string[]; rows?: string[][]; total?: number } }[] }
 
+  // Rewrite the first tab and field so physical scan order cannot stand in for
+  // manifest order. Force a cold catalog read even if another test warmed it.
+  await s.db.transaction(async tx => {
+    await tx.unsafe("select set_config('platform.workspaces', $1, true)", [`{${s.w}}`])
+    await tx.unsafe("update platform.app_bindings set table_id=table_id where app_id=$1 and role='studies'", [s.apps.tracker])
+    await tx.unsafe("update platform.app_binding_columns set mode=mode where app_id=$1 and field='name'", [s.apps.directory])
+  })
+  await loadCatalog(s.db, s.w, {userId:s.ownerAccount.userId,principal:'person'}, true)
   const mine = await read(owner, cards)
   // a miniature is a table or a list of fields: the recording's first one is a table
   assertRecorded(AREA, 'card miniatures (owner)', mine, { ignore: [/^snapshots\[\d+\]\.snapshot\.(tabs|rows|total)$/] })

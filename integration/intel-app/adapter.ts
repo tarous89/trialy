@@ -6,10 +6,13 @@ import { createHash, createHmac } from 'node:crypto'
 import net from 'node:net'
 import path from 'node:path'
 import { getSql } from '@/db'
+import postgres from 'postgres'
+import { configureClient } from '@/db/client-config.mjs'
 import { authenticatedUser, SESSION_COOKIE } from '@/app/lib/auth'
 import { stripeRequest } from '@/app/lib/stripe'
 import { sendContactNotification } from '@/app/lib/email'
 import { Database, type Sql } from './server/src/db/database.mjs'
+import { databaseGuard, platformLogin } from './server/src/db/activation.mjs'
 import { applySchema } from './server/src/workspace/provision.mjs'
 import { route } from './server/src/router/route.mjs'
 import { handleStripeEvent, type Billing } from './server/src/account/billing.mjs'
@@ -32,8 +35,7 @@ function derived(label: string): string {
 }
 
 // One flight per request needs TCP no-delay on the database sockets (DECISIONS.md B1).
-// postgres.js opens its sockets through this option; connections opened before the first
-// Platform request keep their setting until they are recycled (idle_timeout 20 s).
+// Apply this option only to a dedicated pool. Never mutate the sibling client's socket factory.
 type SocketOptions = { host: string[]; port: number[]; path?: string }
 const noDelaySocket = ({ host, port, path: unixPath }: SocketOptions) => new Promise<net.Socket>((resolve, reject) => {
   const socket = unixPath ? net.connect(unixPath) : net.connect({ host: host[0], port: port[0], noDelay: true })
@@ -41,7 +43,8 @@ const noDelaySocket = ({ host, port, path: unixPath }: SocketOptions) => new Pro
   socket.once('error', reject)
 })
 
-const globalPlatform = globalThis as typeof globalThis & { trialagentsPlatform?: { platform: Platform; ready: Promise<void> | null } }
+type State = { platform: Platform; ready: Promise<void> | null; check: () => Promise<void> }
+const globalPlatform = globalThis as typeof globalThis & { trialagentsPlatform?: State }
 
 const stripe: Billing['stripe'] = {
   async request(pathname, form, idempotencyKey) {
@@ -53,9 +56,12 @@ const stripe: Billing['stripe'] = {
   },
 }
 
-function build(): { platform: Platform; ready: Promise<void> | null } {
-  const sql = getSql()
-  ;(sql.options as unknown as { socket?: unknown }).socket ??= noDelaySocket
+function build(): State {
+  const login = platformLogin()
+  const sql = login ? configureClient(postgres(login, {
+    max: 3, idle_timeout: 20, connect_timeout: 10, prepare: false, onnotice: () => {},
+  })) : getSql()
+  if (login) (sql.options as unknown as { socket?: unknown }).socket ??= noDelaySocket
   const db = new Database(sql as unknown as Sql)
   const config = stripeConfig()
   const platform: Platform = {
@@ -63,7 +69,7 @@ function build(): { platform: Platform; ready: Promise<void> | null } {
     accounts: {
       // The person's name lives in Intel's shared account record (5.2).
       async saveName(userId, firstName, lastName) {
-        await getSql()`UPDATE users SET first_name=${firstName}, last_name=${lastName}, updated_at=now() WHERE id=${userId}`
+        await sql`UPDATE users SET first_name=${firstName}, last_name=${lastName}, updated_at=now() WHERE id=${userId}`
         sessions.clear()
       },
       async support(caller, subject, message) {
@@ -74,13 +80,14 @@ function build(): { platform: Platform; ready: Promise<void> | null } {
     },
     billing: config ? { stripe, prices: config.prices, origin: PLATFORM_ORIGIN } : undefined,
   }
-  return { platform, ready: null }
+  return { platform, ready: null, check: databaseGuard(db) }
 }
 
 // The schema is applied once per process, lazily, under its own advisory lock, so a page
 // served before the worker thread has started cannot fail on a missing table.
 export async function platform(): Promise<Platform> {
   const state = (globalPlatform.trialagentsPlatform ??= build())
+  await state.check()
   state.ready ??= applySchema(state.platform.db, path.join(process.cwd(), 'app/lib/platform/server/schema')).catch(error => { state.ready = null; throw error })
   await state.ready
   return state.platform
@@ -115,7 +122,9 @@ export async function websiteCaller(request: CookieRequest): Promise<Caller | nu
 
 // One operation for a caller the route has authenticated.
 export async function runPlatform(caller: Caller | null, request: OperationRequest): Promise<OperationResponse> {
-  return route(await platform(), caller, request, (error, requestId) => console.error('[platform]', requestId, request.op, error instanceof Error ? error.message : error))
+  // The router supplies a validated UUID. Neither the operation name nor database
+  // exception text is safe to copy into the shared application log.
+  return route(await platform(), caller, request, (_error, requestId) => console.error('[platform] request failed', requestId))
 }
 
 // The Stripe webhook branch (5.4): true when the event was the Platform's.
