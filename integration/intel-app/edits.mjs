@@ -152,6 +152,21 @@ export const EDITS = [
     after: "\nif(process.env.PLATFORM_ENABLED!=='false')deferred.push('platform-worker.mjs')",
   },
   {
+    file: 'scripts/service-workers.mjs', why: 'avoid starting sibling loops while CTIS imports its catalog on the shared host',
+    marker: 'const platformCatalogStart=',
+    anchor: 'let released=false',
+    before: `// On the shared Platform host, keep the short-lived catalog import separate
+// from the other worker heaps. The existing two-minute fallback still applies.
+const platformCatalogStart=process.env.PLATFORM_ENABLED!=='false'&&loops.includes('ctis-worker.mjs')
+if(platformCatalogStart){
+  for(const file of ['pipeline-worker.mjs','outsource-worker.mjs']){
+    const index=loops.indexOf(file)
+    if(index>=0)deferred.push(...loops.splice(index,1))
+  }
+}
+`,
+  },
+  {
     file: 'scripts/start-render.mjs', why: 'start the supervisor when only Platform is enabled',
     marker: "||process.env.PLATFORM_ENABLED!=='false'",
     anchor: "||process.env.FUNDRAISE_ENABLED!=='false'){",

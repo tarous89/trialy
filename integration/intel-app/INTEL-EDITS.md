@@ -7,7 +7,7 @@ file is used.
 | File in `intel_agent_app` | Edit | Why |
 |---|---|---|
 | `package.json` | Install the locked server and compiler packages in the Render build | Match the target architecture |
-| `scripts/service-workers.mjs` | Defer the Platform worker until the CTIS catalog is ready | Limit startup memory |
+| `scripts/service-workers.mjs` | Start Platform, Pipeline and Outsource with the other deferred workers after the CTIS catalog is ready when Platform and CTIS are enabled. Keep the two-minute fallback and each service's enable flag. | Limit simultaneous worker heaps while importing the catalog |
 | `scripts/start-render.mjs` | Include Platform in the supervisor condition | Allow Platform to run independently |
 | `proxy.ts` | On host `platform.trialagents.com`, `/` and the page routes `/apps/…`, `/shared-app`, `/join-app`, `/join`, `/shared`, `/collect`, `/exchange` rewrite to `/platform-app` | Host routing (section 4; Appendix A §3e) |
 | `app/auth/page.tsx` | `platformReturn`: on the Platform host, `?return=` may be `/` with parameters or one of the page routes above; added to the destination after sign-in | Return addresses (5.2) |

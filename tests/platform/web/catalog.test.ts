@@ -62,10 +62,17 @@ test('the 16 catalog apps run in the real browser engine against PostgreSQL',asy
   await fresh()
   const {templates}=await invoke('list_app_templates',{})
   assert.equal(templates.length,16)
+  // A save starts background reads in the app. Finish all schema changes
+  // before opening any tabs so those reads never race the next install.
+  const installed=[]
   for(const [index,entry] of templates.entries()){
     if(index&&index%5===0)await fresh()
     const preview=await invoke('prepare_workspace_change',{operation:{kind:'install_app',templateId:entry.id}})
     const {url}=await invoke('confirm_workspace_change',{previewId:preview.id,digest:preview.digest,confirmed:true})
+    installed.push({entry,url,workspaceId:workspace})
+  }
+  for(const {entry,url,workspaceId} of installed){
+    workspace=workspaceId
     methods.length=0
     await page.goto(url)
     const frame=page.frameLocator('iframe[title="'+entry.name+'"]')
