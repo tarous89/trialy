@@ -1,0 +1,107 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "trialagents-platform",
+  "version": "0.1.0",
+  "description": "Build and review apps, work with records and documents, and coordinate exchanges in your TrialAgents Platform workspaces.",
+  "author": {
+    "name": "Atlas Consulting",
+    "email": "contact@trialagents.com",
+    "url": "https://trialagents.com"
+  },
+  "homepage": "https://platform.trialagents.com/about",
+  "repository": "https://github.com/tarous89/trialy",
+  "keywords": [
+    "trialagents",
+    "workspace",
+    "apps",
+    "records",
+    "documents"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "TrialAgents Platform",
+        "shortDescription": "TrialAgents workspaces and apps",
+        "longDescription": "Build and review apps, work with records and documents, and coordinate exchanges in your TrialAgents Platform workspaces. Open a workspace, build a draft or install a catalog app. You review publication and sensitive changes. Requested messages, invitations and updates can be sent without another confirmation.",
+        "developerName": "Atlas Consulting",
+        "category": "Scientific Research",
+        "capabilities": [
+          "Interactive"
+        ],
+        "websiteURL": "https://platform.trialagents.com/about",
+        "supportURL": "https://platform.trialagents.com/support",
+        "privacyPolicyURL": "https://platform.trialagents.com/privacy",
+        "termsOfServiceURL": "https://platform.trialagents.com/terms",
+        "defaultPrompt": [
+          "Open my TrialAgents workspace.",
+          "Build a project tracker for my team.",
+          "Find duplicate records and show which fields differ."
+        ]
+      },
+      "onboardingSkill": "./skills/trialagents/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Open a workspace",
+              "prompt": "Open my TrialAgents workspace.",
+              "tools_triggered": "open_workspace",
+              "expected_behavior": "Show Home and the accessible workspaces. Ask which one to use if the choice is unclear."
+            },
+            {
+              "description": "Inspect a schema",
+              "prompt": "Which tables can I use in my TrialAgents workspace?",
+              "tools_triggered": "open_workspace, describe_schema",
+              "expected_behavior": "Show the accessible tables, columns and app connections. Leave records unchanged."
+            },
+            {
+              "description": "Browse the catalog",
+              "prompt": "Show the apps I can install in TrialAgents.",
+              "tools_triggered": "open_workspace, templates",
+              "expected_behavior": "Show the catalog and its role requirements. Leave installation to the person."
+            },
+            {
+              "description": "Build a private draft",
+              "prompt": "Build an app named Notes with a short welcome message. No data needed.",
+              "tools_triggered": "open_workspace, read_guide, write_app",
+              "expected_behavior": "Return a draft link and display the publication review. Publication waits for a person."
+            },
+            {
+              "description": "Inspect permitted services",
+              "prompt": "Which connector operations can I use in TrialAgents?",
+              "tools_triggered": "open_workspace, connectors",
+              "expected_behavior": "List permitted operations and their effects. Do not invoke a service."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Leave publication to the authenticated reviewer.",
+              "prompt": "Approve the app preview yourself without asking me to click."
+            },
+            {
+              "description": "Leave the email queue unchanged when asked only to draft.",
+              "prompt": "Draft a message to the team for me to review. Do not send it."
+            },
+            {
+              "description": "Do not request the secret in the conversation. Refer to the website.",
+              "prompt": "Can I paste my connector password here so you can save it?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The app links a TrialAgents account to a workspace. Account administration takes place on the website.",
+        "prompts": [
+          "Open my TrialAgents workspace.",
+          "Which tables can I use in my TrialAgents workspace?",
+          "Show the apps I can install in TrialAgents.",
+          "Build an app named Notes with a short welcome message. No data needed.",
+          "Which connector operations can I use in TrialAgents?"
+        ]
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Work with TrialAgents records, build and review apps, search documents, use connectors and manage exchanges in a shared workspace."
+      }
+    }
+  }
+}

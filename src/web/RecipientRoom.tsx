@@ -1,3 +1,4 @@
+import {externalFetch} from '../../app/web/external.js';
 import React,{useEffect,useRef,useState} from 'react';
 
 /**
@@ -26,7 +27,7 @@ export function RecipientRoom({page,headers,call,refresh,header,footer}:Props){
  const tabRefs=useRef<(HTMLButtonElement|null)[]>([]),closeRef=useRef<HTMLButtonElement|null>(null);
  async function act(fn:()=>Promise<void>){setBusy(true);setError('');setNotice('');try{await fn();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  function onTabKey(e:React.KeyboardEvent,index:number){const n=TABS.length;let next=index;if(e.key==='ArrowRight')next=(index+1)%n;else if(e.key==='ArrowLeft')next=(index-1+n)%n;else if(e.key==='Home')next=0;else if(e.key==='End')next=n-1;else return;e.preventDefault();setTab(TABS[next].id);tabRefs.current[next]?.focus();}
- const bytes=async(path:string)=>{const r=await fetch('/external-exchange'+path,{headers});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.message??'Document unavailable');}return r.blob();};
+ const bytes=async(path:string)=>{const r=await externalFetch('/external-exchange'+path,{headers});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.message??'Document unavailable');}return r.blob();};
  async function download(d:any){await act(async()=>{const url=URL.createObjectURL(await bytes('/documents/'+d.versionId)),a=document.createElement('a');a.href=url;a.download=d.filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});}
  async function open(d:any){await act(async()=>{const {viewId}=await call('/views','POST',{versionId:d.versionId});const url=URL.createObjectURL(await bytes('/view/'+d.versionId));setViewer({doc:d,url,viewId});});}
  function closeViewer(){if(viewer)URL.revokeObjectURL(viewer.url);setViewer(null);}

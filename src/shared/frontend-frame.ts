@@ -165,7 +165,7 @@ export const FRAME_SCRIPT=String.raw`(()=>{'use strict';
  }
  // P4, P2, P5 (5.1, 5.3): the app also runs here. The engine starts when the first screen of a browser-capable app
  // arrives; until it is ready, and for anything with an outside effect, events go to the server as before.
- const Engine=window.TrialyEngine;let engineState='off',engineReady=null,browserApp=null,store=null,styles=null,localInput={},serverBusy=false,localHeld=[],optimistic=null,readSeq=0,eventSeq=0,localOff=false;
+ const Engine=window.TrialyEngine;let platformOnly=false,engineState='off',engineReady=null,browserApp=null,store=null,styles=null,localInput={},serverBusy=false,localHeld=[],optimistic=null,readSeq=0,eventSeq=0,localOff=false;
  const pendingReads=new Map();let viewportClass='',coarse=false;
  function startEngine(){
   if(engineReady)return engineReady;const binary=document.getElementById('trialy-engine-binary');
@@ -175,6 +175,7 @@ export const FRAME_SCRIPT=String.raw`(()=>{'use strict';
  }
  const runtimeCss=html=>styles?styles.base+(styles.shell&&/\bta-[a-z-]+/.test(html)?styles.shell:''):'';
  function applyBrowser(b,v){
+  platformOnly=b.mode==='platform';
   store??=Engine.createStore();store.seed(b.reads,!!b.reset);styles=b.styles||styles;
   for(const k of Object.keys(localInput))delete localInput[k];Object.assign(localInput,b.input||{});
   // 7.5: the first screen is checked against the input the server used; the frame's own width class applies after that check.
@@ -187,7 +188,8 @@ export const FRAME_SCRIPT=String.raw`(()=>{'use strict';
     // The first screen came from the server: made again here, it must be identical, or this view stays on server mode.
     if(verify){const r=browserApp.run.run(verify.state,verify.event);if(r.kind==='painted'&&(r.output.html!==verify.html||JSON.stringify(r.output.state)!==verify.state2)){localOff=true;host.postMessage({kind:'trialy.engine',status:'mismatch',digest},'*');return;}}
     if(ownViewport)localInput.viewport=ownViewport;
-    host.postMessage({kind:'trialy.engine',status:'loaded',digest,version},'*');warm();
+    host.postMessage({kind:'trialy.engine',status:'loaded',digest,version},'*');
+    if(platformOnly){if(!runLocal({kind:'open',action:'',value:null,form:{}},{}))post('trialy.unavailable');}else warm();
    }catch(e){browserApp=null;host.postMessage({kind:'trialy.engine',status:'unavailable',reason:'load'},'*');}},0);});
   }else if(browserApp){if(ownViewport)localInput.viewport=ownViewport;setTimeout(warm,0);}
  }
@@ -196,6 +198,7 @@ export const FRAME_SCRIPT=String.raw`(()=>{'use strict';
  // An idle slot, at the latest after 100 ms: some browsers (headless, hidden frames) never report idle time.
  const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:100}):setTimeout(f,16);
  function warm(){
+  if(platformOnly)return;
   if(!browserApp||localOff||serverBusy)return;const actions=[...new Set([...root.querySelectorAll('[data-action]')].map(el=>el.getAttribute('data-action')).filter(a=>/^(nav|tab|screen|view):[\w-]{1,60}$/.test(a||'')))].slice(0,8);
   const key=JSON.stringify([actions,uiState]);if(key===warmed)return;warmed=key;const from=uiState,seq=eventSeq,missing=[],seen=new Set();let i=0;
   // When the linked screens are ready (their reads stored), the frame says so; the speed gate and diagnostics wait for it.
@@ -215,8 +218,10 @@ export const FRAME_SCRIPT=String.raw`(()=>{'use strict';
   const t0=performance.now();let r;try{r=browserApp.run.run(from,event);}catch{return false;}
   if(r.kind==='painted'){
    const before={html:root.innerHTML,css:sheet.textContent,state:from};paintLocal(r.output,event,t0);
-   if(r.saves.length){optimistic={rollback:r.rollback,before};serverBusy=true;post('trialy.event',{event,state:from,optimistic:true});}
-   else if(r.misses.length)requestReads(r.misses,{event,from,v2:true});
+   if(r.saves.length){optimistic={rollback:r.rollback,before};serverBusy=true;post('trialy.event',{event,state:from,optimistic:true,...(platformOnly?{changes:r.saves}:{})});}
+   else if(r.misses.length&&platformOnly&&round>=12)post('trialy.unavailable');
+   else if(r.misses.length)requestReads(r.misses,{event,from,v2:true,round});
+   else if(platformOnly)post('trialy.settled');
    else setTimeout(warm,0);
    return true;
   }
@@ -233,8 +238,13 @@ export const FRAME_SCRIPT=String.raw`(()=>{'use strict';
  }
  function serverIdle(v){
   serverBusy=false;
+  if(platformOnly&&v.undoActions)localInput.undoActions=v.undoActions;
   // A v2 save that did not go through: the earlier values and screen come back; the platform shows why.
   if(optimistic&&v.failed){store.restore(optimistic.rollback);root.innerHTML='';uiState=optimistic.before.state;paint(optimistic.before.html,optimistic.before.css);}
+  if(platformOnly&&optimistic&&!v.failed){
+   store.seed([],true);pendingReads.clear();eventSeq++;
+   if(!runLocal({kind:'open',action:'',value:null,form:{}},uiState))post('trialy.unavailable');
+  }
   optimistic=null;const waiting=localHeld;localHeld=[];for(const e of waiting)dispatch(e);
  }
  function reportViewport(){const w=document.documentElement.clientWidth,next=w<480?'phone':w<800?'panel':'wide',c=matchMedia('(pointer: coarse)').matches;if(next===viewportClass&&c===coarse)return;viewportClass=next;coarse=c;if(browserApp?.version==='v2')localInput.viewport={width:next,coarse:c};host.postMessage({kind:'trialy.viewport',width:next,coarse:c},'*');}
@@ -270,6 +280,15 @@ export const FRAME_SCRIPT=String.raw`(()=>{'use strict';
    for(const el of root.querySelectorAll('[data-action]')){const k=el.getAttribute('data-action');if(k&&marks.includes(prefix(k))){const holder=el.closest('td,.cell,label')||el;holder.style.background='#fdecea';holder.title=message;}}
    const waiting=held;held=[];for(const e of waiting)dispatch(e);
    return;}
+  if(platformOnly&&v.kind==='trialy.uploaded'&&browserApp){
+   store.seed([],true);pendingReads.clear();eventSeq++;
+   dispatch({kind:'change',action:'document:uploaded:'+v.context,value:v.versionId,form:{}});return;
+  }
+  if(platformOnly&&v.kind==='trialy.refresh'&&!serverBusy&&browserApp){
+   if(v.undoActions)localInput.undoActions=v.undoActions;
+   store.seed([],true);pendingReads.clear();eventSeq++;
+   runLocal({kind:'open',action:'',value:null,form:{}},uiState);return;
+  }
   if(v.kind==='trialy.reads-result'){receiveReads(v);return;}
   if(v.kind==='trialy.server-idle'){serverIdle(v);return;}
   if(v.kind==='trialy.save-idle'){savingCell=false;root.inert=!!v.blocked;return;}

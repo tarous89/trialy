@@ -1,0 +1,3153 @@
+[
+ {
+  "case": "save a capture scope while assistants may only view data",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "save_scope",
+    "scope": {
+     "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "purpose": "Keep sponsor details current",
+     "inclusionCriteria": "Sponsors of synthetic studies",
+     "sourcePolicy": "Primary sources only",
+     "basis": "tracking",
+     "bindings": [
+      {
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ]
+      }
+     ],
+     "allowCreate": true,
+     "allowUpdate": true,
+     "maxChanges": 10
+    }
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "assistant_data_view_only",
+   "message": "ChatGPT is set to View only for data. An organization owner can change this under Access."
+  }
+ },
+ {
+  "case": "save a capture scope: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "save_scope",
+    "scope": {
+     "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "purpose": "Keep sponsor details current",
+     "inclusionCriteria": "Sponsors of synthetic studies",
+     "sourcePolicy": "Primary sources only",
+     "basis": "tracking",
+     "bindings": [
+      {
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ]
+      }
+     ],
+     "allowCreate": true,
+     "allowUpdate": true,
+     "maxChanges": 10
+    }
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "613d35f3-a510-433c-8013-a41d019dce15",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "save_scope",
+    "scope": {
+     "autoWrite": false,
+     "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "purpose": "Keep sponsor details current",
+     "inclusionCriteria": "Sponsors of synthetic studies",
+     "sourcePolicy": "Primary sources only",
+     "basis": "tracking",
+     "bindings": [
+      {
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ]
+      }
+     ],
+     "allowCreate": true,
+     "allowUpdate": true,
+     "allowIdentityLinks": false,
+     "maxChanges": 10
+    }
+   },
+   "fieldChanges": [],
+   "digest": "53000f779b01db4dfa652f155b7de183dd961a0ffe719feea89042095f46c8ee"
+  }
+ },
+ {
+  "case": "save a capture scope: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/613d35f3-a510-433c-8013-a41d019dce15/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "613d35f3-a510-433c-8013-a41d019dce15",
+   "digest": "53000f779b01db4dfa652f155b7de183dd961a0ffe719feea89042095f46c8ee",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "82122615-46c6-4634-b5bd-333def7f4434",
+   "version": 0
+  }
+ },
+ {
+  "case": "save a capture scope, table listed twice",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "save_scope",
+    "scope": {
+     "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "purpose": "Keep sponsor details current",
+     "inclusionCriteria": "Sponsors of synthetic studies",
+     "sourcePolicy": "Primary sources only",
+     "basis": "tracking",
+     "bindings": [
+      {
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ]
+      },
+      {
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ]
+      }
+     ],
+     "allowCreate": true,
+     "allowUpdate": true,
+     "maxChanges": 10
+    }
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": "scope: Duplicate table bindings"
+  }
+ },
+ {
+  "case": "save a capture scope (member with limited access)",
+  "op": "prepare_workspace_change",
+  "actor": "member",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "save_scope",
+    "scope": {
+     "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "purpose": "Keep sponsor details current",
+     "inclusionCriteria": "Sponsors of synthetic studies",
+     "sourcePolicy": "Primary sources only",
+     "basis": "tracking",
+     "bindings": [
+      {
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ]
+      }
+     ],
+     "allowCreate": true,
+     "allowUpdate": true,
+     "maxChanges": 10
+    }
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "workspace_scope",
+   "message": "Workspace organization currently requires full workspace access"
+  }
+ },
+ {
+  "case": "capture scopes",
+  "op": "list_maintenance_scopes",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/scopes",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
+  },
+  "status": 200,
+  "response": [
+   {
+    "id": "82122615-46c6-4634-b5bd-333def7f4434",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+    "body": {
+     "basis": "tracking",
+     "purpose": "Keep sponsor details current",
+     "bindings": [
+      {
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ],
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
+      }
+     ],
+     "autoWrite": false,
+     "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "maxChanges": 10,
+     "allowCreate": true,
+     "allowUpdate": true,
+     "sourcePolicy": "Primary sources only",
+     "inclusionCriteria": "Sponsors of synthetic studies",
+     "allowIdentityLinks": false
+    },
+    "schema_stamp": "9b9a83e6fe0757008878266df7ab70e8c4121e52034e431f36fac053d86b67d4",
+    "version": 0,
+    "revoked_at": null,
+    "created_at": "2026-12-18T20:27:02.626Z",
+    "schemaChanged": false
+   }
+  ]
+ },
+ {
+  "case": "stop a capture scope (member with limited access)",
+  "op": "revoke_maintenance_scope",
+  "actor": "member",
+  "method": "DELETE",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/scopes/82122615-46c6-4634-b5bd-333def7f4434",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "scopeId": "82122615-46c6-4634-b5bd-333def7f4434"
+  },
+  "status": 403,
+  "response": {
+   "error": "workspace_scope",
+   "message": "Workspace organization currently requires full workspace access"
+  }
+ },
+ {
+  "case": "stop a capture scope",
+  "op": "revoke_maintenance_scope",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/scopes/82122615-46c6-4634-b5bd-333def7f4434",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "scopeId": "82122615-46c6-4634-b5bd-333def7f4434"
+  },
+  "status": 200,
+  "response": {
+   "id": "82122615-46c6-4634-b5bd-333def7f4434",
+   "revoked": true
+  }
+ },
+ {
+  "case": "stop a capture scope a second time",
+  "op": "revoke_maintenance_scope",
+  "actor": "owner",
+  "method": "DELETE",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/scopes/82122615-46c6-4634-b5bd-333def7f4434",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "scopeId": "82122615-46c6-4634-b5bd-333def7f4434"
+  },
+  "status": 200,
+  "response": {
+   "id": "82122615-46c6-4634-b5bd-333def7f4434",
+   "revoked": true
+  }
+ },
+ {
+  "case": "capture scopes, after stopping",
+  "op": "list_maintenance_scopes",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/scopes",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531"
+  },
+  "status": 200,
+  "response": [
+   {
+    "id": "82122615-46c6-4634-b5bd-333def7f4434",
+    "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "user_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+    "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+    "body": {
+     "basis": "tracking",
+     "purpose": "Keep sponsor details current",
+     "bindings": [
+      {
+       "fields": [
+        "name",
+        "stage",
+        "funding"
+       ],
+       "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7"
+      }
+     ],
+     "autoWrite": false,
+     "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+     "maxChanges": 10,
+     "allowCreate": true,
+     "allowUpdate": true,
+     "sourcePolicy": "Primary sources only",
+     "inclusionCriteria": "Sponsors of synthetic studies",
+     "allowIdentityLinks": false
+    },
+    "schema_stamp": "9b9a83e6fe0757008878266df7ab70e8c4121e52034e431f36fac053d86b67d4",
+    "version": 1,
+    "revoked_at": "2026-12-18T20:27:02.671Z",
+    "created_at": "2026-12-18T20:27:02.626Z",
+    "schemaChanged": false
+   }
+  ]
+ },
+ {
+  "case": "assistant-only kind: link records to a project: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "link_project_records",
+    "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+    "expectedProjectVersion": 1,
+    "records": [
+     {
+      "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+      "expectedVersion": 0
+     },
+     {
+      "recordId": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+      "expectedVersion": 0
+     }
+    ],
+    "reason": "Synthetic sponsors of this programme"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "7a899805-6119-4dd6-8e87-b9456840a53b",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "link_project_records",
+    "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+    "expectedProjectVersion": 1,
+    "records": [
+     {
+      "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+      "expectedVersion": 0
+     },
+     {
+      "recordId": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+      "expectedVersion": 0
+     }
+    ],
+    "reason": "Synthetic sponsors of this programme"
+   },
+   "fieldChanges": [],
+   "projectLinks": {
+    "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+    "projectName": "Oncology programme 2027",
+    "records": [
+     {
+      "id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+      "version": 0,
+      "state": "draft"
+     },
+     {
+      "id": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+      "version": 0,
+      "state": "draft"
+     }
+    ],
+    "action": "link",
+    "retains": "Records are shared references, not copies. Project sharing does not grant additional access to record data."
+   },
+   "digest": "f8bad6c31a206faef84e565cbbbe3f6aa9c99a6c7169e1f1a16ddb629594526f"
+  }
+ },
+ {
+  "case": "assistant-only kind: link records to a project: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/7a899805-6119-4dd6-8e87-b9456840a53b/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "7a899805-6119-4dd6-8e87-b9456840a53b",
+   "digest": "f8bad6c31a206faef84e565cbbbe3f6aa9c99a6c7169e1f1a16ddb629594526f",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+   "links": [
+    {
+     "id": "a4692351-4b32-468a-837c-95b44ac2d43e",
+     "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "version": 0
+    },
+    {
+     "id": "50364b7f-226e-4e88-b183-dd29435a2334",
+     "recordId": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+     "version": 0
+    }
+   ]
+  }
+ },
+ {
+  "case": "project records, two linked",
+  "op": "list_project_records",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/projects/2c308b1f-d1da-4e7a-8fcb-644af11f055b/records?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+   "records": [
+    {
+     "link": {
+      "id": "50364b7f-226e-4e88-b183-dd29435a2334",
+      "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+      "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+      "record_id": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+      "version": 0,
+      "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+      "reason": "Synthetic sponsors of this programme",
+      "created_at": "2026-12-18T20:27:02.800Z",
+      "revoked_at": null
+     },
+     "record": {
+      "id": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+      "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+      "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+      "data": {
+       "name": "Synthetic Company 04",
+       "stage": "Public",
+       "funding": 1000000,
+       "headcount": 31,
+       "founded": "2013-04-15",
+       "active": false,
+       "website": "https://company-4.example.invalid"
+      },
+      "version": 0,
+      "state": "draft",
+      "created_at": "2026-12-18T20:26:48.834Z",
+      "updated_at": "2026-12-18T20:26:48.834Z",
+      "fields": [
+       {
+        "ai": true,
+        "key": "name",
+        "kind": "text",
+        "name": "Name",
+        "unique": true,
+        "required": true
+       },
+       {
+        "ai": true,
+        "key": "stage",
+        "kind": "select",
+        "name": "Stage",
+        "options": [
+         "Seed",
+         "Series A",
+         "Series B",
+         "Public"
+        ],
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "funding",
+        "kind": "money",
+        "name": "Funding",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "headcount",
+        "kind": "number",
+        "name": "Headcount",
+        "range": {
+         "min": 0
+        },
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "founded",
+        "kind": "date",
+        "name": "Founded",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "active",
+        "kind": "boolean",
+        "name": "Active",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "website",
+        "kind": "text",
+        "name": "Website",
+        "format": "url",
+        "required": false
+       }
+      ],
+      "typeConcept": "organization"
+     }
+    },
+    {
+     "link": {
+      "id": "a4692351-4b32-468a-837c-95b44ac2d43e",
+      "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+      "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+      "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+      "version": 0,
+      "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+      "reason": "Synthetic sponsors of this programme",
+      "created_at": "2026-12-18T20:27:02.800Z",
+      "revoked_at": null
+     },
+     "record": {
+      "id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+      "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+      "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+      "data": {
+       "name": "Synthetic Company 03",
+       "stage": "Series B",
+       "funding": 750000,
+       "headcount": 24,
+       "founded": "2012-03-15",
+       "active": true,
+       "website": "https://company-3.example.invalid"
+      },
+      "version": 0,
+      "state": "draft",
+      "created_at": "2026-12-18T20:26:48.789Z",
+      "updated_at": "2026-12-18T20:26:48.789Z",
+      "fields": [
+       {
+        "ai": true,
+        "key": "name",
+        "kind": "text",
+        "name": "Name",
+        "unique": true,
+        "required": true
+       },
+       {
+        "ai": true,
+        "key": "stage",
+        "kind": "select",
+        "name": "Stage",
+        "options": [
+         "Seed",
+         "Series A",
+         "Series B",
+         "Public"
+        ],
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "funding",
+        "kind": "money",
+        "name": "Funding",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "headcount",
+        "kind": "number",
+        "name": "Headcount",
+        "range": {
+         "min": 0
+        },
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "founded",
+        "kind": "date",
+        "name": "Founded",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "active",
+        "kind": "boolean",
+        "name": "Active",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "website",
+        "kind": "text",
+        "name": "Website",
+        "format": "url",
+        "required": false
+       }
+      ],
+      "typeConcept": "organization"
+     }
+    }
+   ],
+   "nextOffset": null,
+   "shared": true
+  }
+ },
+ {
+  "case": "project records (member with limited access)",
+  "op": "list_project_records",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/projects/2c308b1f-d1da-4e7a-8fcb-644af11f055b/records?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+   "records": [
+    {
+     "link": {
+      "id": "50364b7f-226e-4e88-b183-dd29435a2334",
+      "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+      "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+      "record_id": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+      "version": 0,
+      "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+      "reason": "Synthetic sponsors of this programme",
+      "created_at": "2026-12-18T20:27:02.800Z",
+      "revoked_at": null
+     },
+     "record": {
+      "id": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+      "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+      "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+      "data": {
+       "name": "Synthetic Company 04",
+       "stage": "Public",
+       "funding": 1000000,
+       "headcount": 31,
+       "founded": "2013-04-15",
+       "active": false,
+       "website": "https://company-4.example.invalid"
+      },
+      "version": 0,
+      "state": "draft",
+      "created_at": "2026-12-18T20:26:48.834Z",
+      "updated_at": "2026-12-18T20:26:48.834Z",
+      "fields": [
+       {
+        "ai": true,
+        "key": "name",
+        "kind": "text",
+        "name": "Name",
+        "unique": true,
+        "required": true
+       },
+       {
+        "ai": true,
+        "key": "stage",
+        "kind": "select",
+        "name": "Stage",
+        "options": [
+         "Seed",
+         "Series A",
+         "Series B",
+         "Public"
+        ],
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "funding",
+        "kind": "money",
+        "name": "Funding",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "headcount",
+        "kind": "number",
+        "name": "Headcount",
+        "range": {
+         "min": 0
+        },
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "founded",
+        "kind": "date",
+        "name": "Founded",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "active",
+        "kind": "boolean",
+        "name": "Active",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "website",
+        "kind": "text",
+        "name": "Website",
+        "format": "url",
+        "required": false
+       }
+      ],
+      "typeConcept": "organization"
+     }
+    },
+    {
+     "link": {
+      "id": "a4692351-4b32-468a-837c-95b44ac2d43e",
+      "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+      "project_id": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+      "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+      "version": 0,
+      "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+      "reason": "Synthetic sponsors of this programme",
+      "created_at": "2026-12-18T20:27:02.800Z",
+      "revoked_at": null
+     },
+     "record": {
+      "id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+      "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+      "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+      "data": {
+       "name": "Synthetic Company 03",
+       "stage": "Series B",
+       "funding": 750000,
+       "headcount": 24,
+       "founded": "2012-03-15",
+       "active": true,
+       "website": "https://company-3.example.invalid"
+      },
+      "version": 0,
+      "state": "draft",
+      "created_at": "2026-12-18T20:26:48.789Z",
+      "updated_at": "2026-12-18T20:26:48.789Z",
+      "fields": [
+       {
+        "ai": true,
+        "key": "name",
+        "kind": "text",
+        "name": "Name",
+        "unique": true,
+        "required": true
+       },
+       {
+        "ai": true,
+        "key": "stage",
+        "kind": "select",
+        "name": "Stage",
+        "options": [
+         "Seed",
+         "Series A",
+         "Series B",
+         "Public"
+        ],
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "funding",
+        "kind": "money",
+        "name": "Funding",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "headcount",
+        "kind": "number",
+        "name": "Headcount",
+        "range": {
+         "min": 0
+        },
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "founded",
+        "kind": "date",
+        "name": "Founded",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "active",
+        "kind": "boolean",
+        "name": "Active",
+        "required": false
+       },
+       {
+        "ai": true,
+        "key": "website",
+        "kind": "text",
+        "name": "Website",
+        "format": "url",
+        "required": false
+       }
+      ],
+      "typeConcept": "organization"
+     }
+    }
+   ],
+   "nextOffset": null,
+   "shared": true
+  }
+ },
+ {
+  "case": "project relationships, with linked records",
+  "op": "list_project_relationships",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/projects/2c308b1f-d1da-4e7a-8fcb-644af11f055b/relationships?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+   "relationships": [],
+   "nextOffset": null,
+   "interpretation": "Explicit relationship fields between records linked to this project. No inferred identity edges or links to records outside this project. Contextual roles/affiliations can be customer-defined relationship records linked to the project."
+  }
+ },
+ {
+  "case": "unlink a record from a project: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "unlink_project_record",
+    "linkId": "50364b7f-226e-4e88-b183-dd29435a2334",
+    "expectedVersion": 0,
+    "reason": "Synthetic clean-up"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "aea3c06f-615b-4751-93a1-6dbb90d172fd",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "unlink_project_record",
+    "linkId": "50364b7f-226e-4e88-b183-dd29435a2334",
+    "expectedVersion": 0,
+    "reason": "Synthetic clean-up"
+   },
+   "fieldChanges": [],
+   "projectLinks": {
+    "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+    "projectName": "Oncology programme 2027",
+    "records": [
+     {
+      "id": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+      "version": 0,
+      "state": "draft"
+     }
+    ],
+    "action": "unlink",
+    "retains": "The shared record and its history remain available in the workspace and other projects."
+   },
+   "digest": "7e8c693a4c498e8df821eadb4bf51214d85192a6445a2f5dcda926f4f8c9d72b"
+  }
+ },
+ {
+  "case": "unlink a record from a project: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/aea3c06f-615b-4751-93a1-6dbb90d172fd/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "aea3c06f-615b-4751-93a1-6dbb90d172fd",
+   "digest": "7e8c693a4c498e8df821eadb4bf51214d85192a6445a2f5dcda926f4f8c9d72b",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "projectId": "2c308b1f-d1da-4e7a-8fcb-644af11f055b",
+   "links": [
+    {
+     "id": "50364b7f-226e-4e88-b183-dd29435a2334",
+     "recordId": "be772c4e-51fb-4aa4-9ce2-ed7e07922dbd",
+     "version": 1
+    }
+   ]
+  }
+ },
+ {
+  "case": "unlink a record from a project, already unlinked",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "unlink_project_record",
+    "linkId": "50364b7f-226e-4e88-b183-dd29435a2334",
+    "expectedVersion": 0,
+    "reason": "Synthetic clean-up"
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Project link changed"
+  }
+ },
+ {
+  "case": "unlink a record from a project, unknown link",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "unlink_project_record",
+    "linkId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "expectedVersion": 0,
+    "reason": "Synthetic clean-up"
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Project link changed"
+  }
+ },
+ {
+  "case": "assistant-only kind: record a candidate value: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "record_fact",
+    "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+    "expectedVersion": 0,
+    "field": "stage",
+    "value": "Series B",
+    "sourceLabel": "Synthetic press release",
+    "rationale": "Possible newer funding stage"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "5392f3d1-6417-43c2-aec2-33497a2b5eb7",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "record_fact",
+    "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+    "expectedVersion": 0,
+    "field": "stage",
+    "value": "Series B",
+    "sourceLabel": "Synthetic press release",
+    "rationale": "Possible newer funding stage"
+   },
+   "fieldChanges": [],
+   "factReview": {
+    "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+    "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+    "recordVersion": 0,
+    "field": "stage",
+    "before": "Series B",
+    "value": "Series B",
+    "fact": {},
+    "effect": "Store a candidate value; do not change the current value"
+   },
+   "digest": "a6cb453bb1ef5b4f26d66910a89f6064d5dfeb08a608bba0078b500e4e4a0a68"
+  }
+ },
+ {
+  "case": "assistant-only kind: record a candidate value: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/5392f3d1-6417-43c2-aec2-33497a2b5eb7/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "5392f3d1-6417-43c2-aec2-33497a2b5eb7",
+   "digest": "a6cb453bb1ef5b4f26d66910a89f6064d5dfeb08a608bba0078b500e4e4a0a68",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "76a023d4-6766-4b25-8690-45cdb9375a91",
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886"
+  }
+ },
+ {
+  "case": "assistant-only kind: record a second candidate value: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "record_fact",
+    "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+    "expectedVersion": 0,
+    "field": "stage",
+    "value": "Public",
+    "sourceLabel": "Synthetic press release",
+    "rationale": "Possible newer funding stage"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "846d1eb3-9a79-4738-b2d7-b4b5e7237a41",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "record_fact",
+    "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+    "expectedVersion": 0,
+    "field": "stage",
+    "value": "Public",
+    "sourceLabel": "Synthetic press release",
+    "rationale": "Possible newer funding stage"
+   },
+   "fieldChanges": [],
+   "factReview": {
+    "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+    "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+    "recordVersion": 0,
+    "field": "stage",
+    "before": "Series B",
+    "value": "Public",
+    "fact": {},
+    "effect": "Store a candidate value; do not change the current value"
+   },
+   "digest": "6cbecd6caa04588eae05881b95dd0bdab0cd339b98f3c3c5378d155e91829a03"
+  }
+ },
+ {
+  "case": "assistant-only kind: record a second candidate value: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/846d1eb3-9a79-4738-b2d7-b4b5e7237a41/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "846d1eb3-9a79-4738-b2d7-b4b5e7237a41",
+   "digest": "6cbecd6caa04588eae05881b95dd0bdab0cd339b98f3c3c5378d155e91829a03",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "60d9d7db-0e3b-497d-a940-325a0a9819ee",
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886"
+  }
+ },
+ {
+  "case": "record facts, two candidates",
+  "op": "list_record_facts",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/records/769f3d63-80f9-4123-ab0d-1c4c3eeef886/facts?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+   "recordVersion": 0,
+   "currentValues": {
+    "name": "Synthetic Company 03",
+    "stage": "Series B",
+    "funding": 750000,
+    "headcount": 24,
+    "founded": "2012-03-15",
+    "active": true,
+    "website": "https://company-3.example.invalid"
+   },
+   "facts": [
+    {
+     "id": "60d9d7db-0e3b-497d-a940-325a0a9819ee",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "field_key": "stage",
+     "value": "Public",
+     "project_id": null,
+     "valid_from": null,
+     "valid_until": null,
+     "source_label": "Synthetic press release",
+     "rationale": "Possible newer funding stage",
+     "record_version": 0,
+     "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "846d1eb3-9a79-4738-b2d7-b4b5e7237a41",
+      "kind": "approval",
+      "digest": "6cbecd6caa04588eae05881b95dd0bdab0cd339b98f3c3c5378d155e91829a03",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:03.042Z",
+     "retraction_reason": null,
+     "retracted_by": null,
+     "retraction_authorization": null,
+     "retracted_at": null
+    },
+    {
+     "id": "76a023d4-6766-4b25-8690-45cdb9375a91",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "field_key": "stage",
+     "value": "Series B",
+     "project_id": null,
+     "valid_from": null,
+     "valid_until": null,
+     "source_label": "Synthetic press release",
+     "rationale": "Possible newer funding stage",
+     "record_version": 0,
+     "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "5392f3d1-6417-43c2-aec2-33497a2b5eb7",
+      "kind": "approval",
+      "digest": "a6cb453bb1ef5b4f26d66910a89f6064d5dfeb08a608bba0078b500e4e4a0a68",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:02.986Z",
+     "retraction_reason": null,
+     "retracted_by": null,
+     "retraction_authorization": null,
+     "retracted_at": null
+    }
+   ],
+   "nextOffset": null,
+   "interpretation": "Candidate values preserve source labels and context. Current values change only through a separately reviewed preference. Labels are supplied evidence descriptions, not independent verification."
+  }
+ },
+ {
+  "case": "record facts (member)",
+  "op": "list_record_facts",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/records/769f3d63-80f9-4123-ab0d-1c4c3eeef886/facts?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+   "recordVersion": 0,
+   "currentValues": {
+    "name": "Synthetic Company 03",
+    "stage": "Series B",
+    "funding": 750000,
+    "headcount": 24,
+    "founded": "2012-03-15",
+    "active": true,
+    "website": "https://company-3.example.invalid"
+   },
+   "facts": [
+    {
+     "id": "60d9d7db-0e3b-497d-a940-325a0a9819ee",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "field_key": "stage",
+     "value": "Public",
+     "project_id": null,
+     "valid_from": null,
+     "valid_until": null,
+     "source_label": "Synthetic press release",
+     "rationale": "Possible newer funding stage",
+     "record_version": 0,
+     "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "846d1eb3-9a79-4738-b2d7-b4b5e7237a41",
+      "kind": "approval",
+      "digest": "6cbecd6caa04588eae05881b95dd0bdab0cd339b98f3c3c5378d155e91829a03",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:03.042Z",
+     "retraction_reason": null,
+     "retracted_by": null,
+     "retraction_authorization": null,
+     "retracted_at": null
+    },
+    {
+     "id": "76a023d4-6766-4b25-8690-45cdb9375a91",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "field_key": "stage",
+     "value": "Series B",
+     "project_id": null,
+     "valid_from": null,
+     "valid_until": null,
+     "source_label": "Synthetic press release",
+     "rationale": "Possible newer funding stage",
+     "record_version": 0,
+     "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "5392f3d1-6417-43c2-aec2-33497a2b5eb7",
+      "kind": "approval",
+      "digest": "a6cb453bb1ef5b4f26d66910a89f6064d5dfeb08a608bba0078b500e4e4a0a68",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:02.986Z",
+     "retraction_reason": null,
+     "retracted_by": null,
+     "retraction_authorization": null,
+     "retracted_at": null
+    }
+   ],
+   "nextOffset": null,
+   "interpretation": "Candidate values preserve source labels and context. Current values change only through a separately reviewed preference. Labels are supplied evidence descriptions, not independent verification."
+  }
+ },
+ {
+  "case": "use a candidate value: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "prefer_record_fact",
+    "factId": "60d9d7db-0e3b-497d-a940-325a0a9819ee",
+    "expectedVersion": 0,
+    "reason": "Confirmed by the sponsor"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "d51aef52-31f7-4a2a-b1c3-d943e32dddb7",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "prefer_record_fact",
+    "factId": "60d9d7db-0e3b-497d-a940-325a0a9819ee",
+    "expectedVersion": 0,
+    "reason": "Confirmed by the sponsor"
+   },
+   "fieldChanges": [
+    {
+     "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "field": "stage",
+     "label": "Stage",
+     "derived": false,
+     "beforePresent": true,
+     "before": "Series B",
+     "afterPresent": true,
+     "after": "Public"
+    }
+   ],
+   "factReview": {
+    "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+    "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+    "recordVersion": 0,
+    "field": "stage",
+    "before": "Series B",
+    "value": "Public",
+    "fact": {
+     "id": "60d9d7db-0e3b-497d-a940-325a0a9819ee",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "field_key": "stage",
+     "value": "Public",
+     "project_id": null,
+     "valid_from": null,
+     "valid_until": null,
+     "source_label": "Synthetic press release",
+     "rationale": "Possible newer funding stage",
+     "record_version": 0,
+     "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "846d1eb3-9a79-4738-b2d7-b4b5e7237a41",
+      "kind": "approval",
+      "digest": "6cbecd6caa04588eae05881b95dd0bdab0cd339b98f3c3c5378d155e91829a03",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:03.042Z"
+    },
+    "effect": "Update the current value, retaining all alternatives and history"
+   },
+   "digest": "b1b67f01b25eb5ed375b60528de6c1ab5e136a5fd5f4e2a2f175801428bddd52"
+  }
+ },
+ {
+  "case": "use a candidate value: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/d51aef52-31f7-4a2a-b1c3-d943e32dddb7/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "d51aef52-31f7-4a2a-b1c3-d943e32dddb7",
+   "digest": "b1b67f01b25eb5ed375b60528de6c1ab5e136a5fd5f4e2a2f175801428bddd52",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "60d9d7db-0e3b-497d-a940-325a0a9819ee",
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886"
+  }
+ },
+ {
+  "case": "use a candidate value, stale record version",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "prefer_record_fact",
+    "factId": "76a023d4-6766-4b25-8690-45cdb9375a91",
+    "expectedVersion": 40,
+    "reason": "Confirmed by the sponsor"
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Choose the current editable record"
+  }
+ },
+ {
+  "case": "retract a candidate value: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "retract_record_fact",
+    "factId": "76a023d4-6766-4b25-8690-45cdb9375a91",
+    "reason": "Source withdrawn"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "21f19d46-38dc-48af-ad4a-32315eebbed9",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "retract_record_fact",
+    "factId": "76a023d4-6766-4b25-8690-45cdb9375a91",
+    "reason": "Source withdrawn"
+   },
+   "fieldChanges": [],
+   "factReview": {
+    "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+    "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+    "recordVersion": 1,
+    "field": "stage",
+    "before": "Public",
+    "value": "Series B",
+    "fact": {
+     "id": "76a023d4-6766-4b25-8690-45cdb9375a91",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "field_key": "stage",
+     "value": "Series B",
+     "project_id": null,
+     "valid_from": null,
+     "valid_until": null,
+     "source_label": "Synthetic press release",
+     "rationale": "Possible newer funding stage",
+     "record_version": 0,
+     "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "5392f3d1-6417-43c2-aec2-33497a2b5eb7",
+      "kind": "approval",
+      "digest": "a6cb453bb1ef5b4f26d66910a89f6064d5dfeb08a608bba0078b500e4e4a0a68",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:02.986Z"
+    },
+    "effect": "Mark this candidate withdrawn; do not change the current value"
+   },
+   "digest": "d83bd4080b20695bdb50f8978253d0259826eb5210b7b72d21b425fbb491c295"
+  }
+ },
+ {
+  "case": "retract a candidate value: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/21f19d46-38dc-48af-ad4a-32315eebbed9/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "21f19d46-38dc-48af-ad4a-32315eebbed9",
+   "digest": "d83bd4080b20695bdb50f8978253d0259826eb5210b7b72d21b425fbb491c295",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "76a023d4-6766-4b25-8690-45cdb9375a91",
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886"
+  }
+ },
+ {
+  "case": "retract a candidate value, already retracted",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "retract_record_fact",
+    "factId": "76a023d4-6766-4b25-8690-45cdb9375a91",
+    "reason": "Source withdrawn"
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Active fact not found"
+  }
+ },
+ {
+  "case": "record facts, after the decisions",
+  "op": "list_record_facts",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/records/769f3d63-80f9-4123-ab0d-1c4c3eeef886/facts?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "recordId": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+   "recordVersion": 1,
+   "currentValues": {
+    "name": "Synthetic Company 03",
+    "stage": "Public",
+    "funding": 750000,
+    "headcount": 24,
+    "founded": "2012-03-15",
+    "active": true,
+    "website": "https://company-3.example.invalid"
+   },
+   "facts": [
+    {
+     "id": "60d9d7db-0e3b-497d-a940-325a0a9819ee",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "field_key": "stage",
+     "value": "Public",
+     "project_id": null,
+     "valid_from": null,
+     "valid_until": null,
+     "source_label": "Synthetic press release",
+     "rationale": "Possible newer funding stage",
+     "record_version": 0,
+     "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "846d1eb3-9a79-4738-b2d7-b4b5e7237a41",
+      "kind": "approval",
+      "digest": "6cbecd6caa04588eae05881b95dd0bdab0cd339b98f3c3c5378d155e91829a03",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:03.042Z",
+     "retraction_reason": null,
+     "retracted_by": null,
+     "retraction_authorization": null,
+     "retracted_at": null
+    },
+    {
+     "id": "76a023d4-6766-4b25-8690-45cdb9375a91",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "record_id": "769f3d63-80f9-4123-ab0d-1c4c3eeef886",
+     "type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "field_key": "stage",
+     "value": "Series B",
+     "project_id": null,
+     "valid_from": null,
+     "valid_until": null,
+     "source_label": "Synthetic press release",
+     "rationale": "Possible newer funding stage",
+     "record_version": 0,
+     "actor_id": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "5392f3d1-6417-43c2-aec2-33497a2b5eb7",
+      "kind": "approval",
+      "digest": "a6cb453bb1ef5b4f26d66910a89f6064d5dfeb08a608bba0078b500e4e4a0a68",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:02.986Z",
+     "retraction_reason": "Source withdrawn",
+     "retracted_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "retraction_authorization": {
+      "id": "21f19d46-38dc-48af-ad4a-32315eebbed9",
+      "kind": "approval",
+      "digest": "d83bd4080b20695bdb50f8978253d0259826eb5210b7b72d21b425fbb491c295",
+      "context": "workspace_preview"
+     },
+     "retracted_at": "2026-12-18T20:27:03.243Z"
+    }
+   ],
+   "nextOffset": null,
+   "interpretation": "Candidate values preserve source labels and context. Current values change only through a separately reviewed preference. Labels are supplied evidence descriptions, not independent verification."
+  }
+ },
+ {
+  "case": "retract a candidate value, unknown",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "retract_record_fact",
+    "factId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "reason": "Source withdrawn"
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Active fact not found"
+  }
+ },
+ {
+  "case": "assistant-only kind: save a table mapping: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "save_table_mapping",
+    "sourceTypeId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+    "preferredTypeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+    "name": "Company names",
+    "fieldPairs": [
+     {
+      "sourceField": "label",
+      "preferredField": "name"
+     }
+    ],
+    "rationale": "Both columns hold the organization name"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "7c5f8e7a-b7b4-4546-865b-b2e19640148a",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "save_table_mapping",
+    "sourceTypeId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+    "preferredTypeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+    "name": "Company names",
+    "fieldPairs": [
+     {
+      "sourceField": "label",
+      "preferredField": "name"
+     }
+    ],
+    "rationale": "Both columns hold the organization name"
+   },
+   "tableMappingReview": {
+    "mappingId": null,
+    "name": "Company names",
+    "source": {
+     "id": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "name": "Conference companies",
+     "version": 0,
+     "fields": [
+      {
+       "ai": true,
+       "key": "label",
+       "kind": "text",
+       "name": "Label",
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "booth",
+       "kind": "number",
+       "name": "Booth",
+       "required": false
+      }
+     ]
+    },
+    "preferred": {
+     "id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "name": "Companies",
+     "version": 0,
+     "fields": [
+      {
+       "ai": true,
+       "key": "name",
+       "kind": "text",
+       "name": "Name",
+       "unique": true,
+       "required": true
+      },
+      {
+       "ai": true,
+       "key": "stage",
+       "kind": "select",
+       "name": "Stage",
+       "options": [
+        "Seed",
+        "Series A",
+        "Series B",
+        "Public"
+       ],
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "funding",
+       "kind": "money",
+       "name": "Funding",
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "headcount",
+       "kind": "number",
+       "name": "Headcount",
+       "range": {
+        "min": 0
+       },
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "founded",
+       "kind": "date",
+       "name": "Founded",
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "active",
+       "kind": "boolean",
+       "name": "Active",
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "website",
+       "kind": "text",
+       "name": "Website",
+       "format": "url",
+       "required": false
+      }
+     ]
+    },
+    "fieldPairs": [
+     {
+      "sourceField": "label",
+      "preferredField": "name"
+     }
+    ],
+    "schemaStamp": "d92ce505e560b22b32e15e6bd6a2cfcbeb236b5bfde23e3a98f90bd6a9c62d59",
+    "effect": "Save reusable field correspondence only. Each record identity claim still requires human approval."
+   },
+   "fieldChanges": [],
+   "digest": "d8aeea9367d69175d3db7208f046994e8e48b9e863ca906fd75762afc9ab9681"
+  }
+ },
+ {
+  "case": "assistant-only kind: save a table mapping: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/7c5f8e7a-b7b4-4546-865b-b2e19640148a/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "7c5f8e7a-b7b4-4546-865b-b2e19640148a",
+   "digest": "d8aeea9367d69175d3db7208f046994e8e48b9e863ca906fd75762afc9ab9681",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "a6fe5f8b-a397-45f9-b9d4-fb2abc0b02b6"
+  }
+ },
+ {
+  "case": "table mappings, one saved",
+  "op": "list_table_mappings",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/table-mappings?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "mappings": [
+    {
+     "id": "a6fe5f8b-a397-45f9-b9d4-fb2abc0b02b6",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "source_type_id": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "preferred_type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "name": "Company names",
+     "field_pairs": [
+      {
+       "sourceField": "label",
+       "preferredField": "name"
+      }
+     ],
+     "schema_stamp": "d92ce505e560b22b32e15e6bd6a2cfcbeb236b5bfde23e3a98f90bd6a9c62d59",
+     "rationale": "Both columns hold the organization name",
+     "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "7c5f8e7a-b7b4-4546-865b-b2e19640148a",
+      "kind": "approval",
+      "digest": "d8aeea9367d69175d3db7208f046994e8e48b9e863ca906fd75762afc9ab9681",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:03.370Z",
+     "revoked_at": null,
+     "revoked_by": null,
+     "revocation_reason": null,
+     "revocation_authorization": null,
+     "sourceName": "Conference companies",
+     "preferredName": "Companies",
+     "schemaChanged": false,
+     "usable": true
+    }
+   ],
+   "nextOffset": null
+  }
+ },
+ {
+  "case": "assistant-only kind: link records across tables: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "link_cross_table_identity",
+    "sourceRecordId": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+    "preferredRecordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+    "sourceVersion": 0,
+    "preferredVersion": 0,
+    "fieldPairs": [
+     {
+      "sourceField": "label",
+      "preferredField": "name"
+     }
+    ],
+    "rationale": "Same synthetic company under a shorter name"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "f4c790e5-29dd-4f3e-8a1d-d6dbf37d2edd",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "link_cross_table_identity",
+    "sourceRecordId": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+    "preferredRecordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+    "sourceVersion": 0,
+    "preferredVersion": 0,
+    "fieldPairs": [
+     {
+      "sourceField": "label",
+      "preferredField": "name"
+     }
+    ],
+    "rationale": "Same synthetic company under a shorter name"
+   },
+   "crossTableReview": {
+    "source": {
+     "id": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+     "typeId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "version": 0,
+     "data": {
+      "label": "Synthetic Co. 05",
+      "booth": 12
+     }
+    },
+    "preferred": {
+     "id": "74a15393-d15c-43c5-a85d-a84eea852946",
+     "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "version": 0,
+     "data": {
+      "name": "Synthetic Company 05",
+      "stage": "Seed",
+      "funding": 1250000,
+      "headcount": 38,
+      "founded": "2014-05-15",
+      "active": true,
+      "website": "https://company-5.example.invalid"
+     }
+    },
+    "fieldPairs": [
+     {
+      "sourceField": "label",
+      "preferredField": "name"
+     }
+    ],
+    "mappingId": null,
+    "schemaStamp": "d92ce505e560b22b32e15e6bd6a2cfcbeb236b5bfde23e3a98f90bd6a9c62d59",
+    "effect": "Record a direct identity claim and field correspondence; preserve both records and every value"
+   },
+   "fieldChanges": [],
+   "digest": "297d82a8609e5343e6262f0d66f5f88bcdd2c54b510e770f1f3393f18bcd01e3"
+  }
+ },
+ {
+  "case": "assistant-only kind: link records across tables: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/f4c790e5-29dd-4f3e-8a1d-d6dbf37d2edd/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "f4c790e5-29dd-4f3e-8a1d-d6dbf37d2edd",
+   "digest": "297d82a8609e5343e6262f0d66f5f88bcdd2c54b510e770f1f3393f18bcd01e3",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+   "version": 0
+  }
+ },
+ {
+  "case": "cross-table links, one link",
+  "op": "list_cross_table_links",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/records/74a15393-d15c-43c5-a85d-a84eea852946/cross-table-links?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "recordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "recordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+   "links": [
+    {
+     "id": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "source_record_id": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+     "preferred_record_id": "74a15393-d15c-43c5-a85d-a84eea852946",
+     "field_pairs": [
+      {
+       "sourceField": "label",
+       "preferredField": "name"
+      }
+     ],
+     "schema_stamp": "d92ce505e560b22b32e15e6bd6a2cfcbeb236b5bfde23e3a98f90bd6a9c62d59",
+     "rationale": "Same synthetic company under a shorter name",
+     "version": 0,
+     "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "f4c790e5-29dd-4f3e-8a1d-d6dbf37d2edd",
+      "kind": "approval",
+      "digest": "297d82a8609e5343e6262f0d66f5f88bcdd2c54b510e770f1f3393f18bcd01e3",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:03.454Z",
+     "revoked_at": null,
+     "revoked_by": null,
+     "revocation_reason": null,
+     "revocation_authorization": null,
+     "mapping_id": null,
+     "schemaChanged": false,
+     "source": {
+      "id": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+      "typeId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+      "version": 0,
+      "data": {
+       "label": "Synthetic Co. 05",
+       "booth": 12
+      }
+     },
+     "preferred": {
+      "id": "74a15393-d15c-43c5-a85d-a84eea852946",
+      "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+      "version": 0,
+      "data": {
+       "name": "Synthetic Company 05",
+       "stage": "Seed",
+       "funding": 1250000,
+       "headcount": 38,
+       "founded": "2014-05-15",
+       "active": true,
+       "website": "https://company-5.example.invalid"
+      }
+     },
+     "comparisons": [
+      {
+       "sourceField": "label",
+       "preferredField": "name",
+       "sourcePresent": true,
+       "preferredPresent": true,
+       "sourceValue": "Synthetic Co. 05",
+       "preferredValue": "Synthetic Company 05",
+       "conflict": true
+      }
+     ]
+    }
+   ],
+   "nextOffset": null,
+   "interpretation": "Direct reviewed identity claims only. No transitive merge, value propagation, permission grant or relationship/action retargeting. Changed schemas require a new mapping review."
+  }
+ },
+ {
+  "case": "cross-table links (member)",
+  "op": "list_cross_table_links",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/records/74a15393-d15c-43c5-a85d-a84eea852946/cross-table-links?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "recordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "recordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+   "links": [],
+   "nextOffset": null,
+   "interpretation": "Direct reviewed identity claims only. No transitive merge, value propagation, permission grant or relationship/action retargeting. Changed schemas require a new mapping review."
+  }
+ },
+ {
+  "case": "copy linked values to the other record: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "propagate_linked_values",
+    "sourceRecordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+    "sourceVersion": 0,
+    "fields": [
+     "name"
+    ],
+    "targets": [
+     {
+      "recordId": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+      "expectedVersion": 0,
+      "linkId": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+      "linkKind": "cross_table"
+     }
+    ],
+    "reason": "Use the full company name"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "afaec7a3-b4f1-4628-b068-4b41696e9de6",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "propagate_linked_values",
+    "sourceRecordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+    "sourceVersion": 0,
+    "fields": [
+     "name"
+    ],
+    "targets": [
+     {
+      "recordId": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+      "expectedVersion": 0,
+      "linkId": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+      "linkKind": "cross_table"
+     }
+    ],
+    "reason": "Use the full company name"
+   },
+   "linkedValueReview": {
+    "sourceRecordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+    "sourceVersion": 0,
+    "links": [
+     {
+      "id": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+      "kind": "cross_table",
+      "version": 0,
+      "fieldPairs": [
+       {
+        "sourceField": "name",
+        "preferredField": "label"
+       }
+      ]
+     }
+    ],
+    "operation": {
+     "kind": "bulk_records",
+     "changes": [
+      {
+       "kind": "update_record",
+       "recordId": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+       "expectedVersion": 0,
+       "data": {
+        "label": "Synthetic Company 05"
+       },
+       "reason": "Use the full company name"
+      }
+     ]
+    },
+    "effect": "Copy only the listed source values into the selected directly linked records. Preserve original revisions and record every field change. Other aliases remain unchanged."
+   },
+   "fieldChanges": [
+    {
+     "typeId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "recordId": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+     "field": "label",
+     "label": "Label",
+     "derived": false,
+     "beforePresent": true,
+     "before": "Synthetic Co. 05",
+     "afterPresent": true,
+     "after": "Synthetic Company 05"
+    }
+   ],
+   "digest": "a64e15265b0f36e2401e4b11c7fb31940f93d7526dd4ec4773d7882ee6096895"
+  }
+ },
+ {
+  "case": "copy linked values to the other record: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/afaec7a3-b4f1-4628-b068-4b41696e9de6/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "afaec7a3-b4f1-4628-b068-4b41696e9de6",
+   "digest": "a64e15265b0f36e2401e4b11c7fb31940f93d7526dd4ec4773d7882ee6096895",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "receipt": {
+    "status": "saved",
+    "previewId": "ce2a84f6-d13a-46e0-8cd8-3fd9b24e532a",
+    "objects": [
+     {
+      "id": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+      "kind": "record",
+      "version": 1
+     }
+    ],
+    "savedAt": "2026-12-18T20:27:03.668Z"
+   }
+  }
+ },
+ {
+  "case": "copy linked values, stale target version",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "propagate_linked_values",
+    "sourceRecordId": "74a15393-d15c-43c5-a85d-a84eea852946",
+    "sourceVersion": 0,
+    "fields": [
+     "name"
+    ],
+    "targets": [
+     {
+      "recordId": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+      "expectedVersion": 0,
+      "linkId": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+      "linkKind": "cross_table"
+     }
+    ],
+    "reason": "Use the full company name"
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Target record changed or is the source"
+  }
+ },
+ {
+  "case": "unlink records across tables: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "unlink_cross_table_identity",
+    "linkId": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+    "expectedVersion": 0,
+    "reason": "Not the same company after all"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "f1ac8a70-8052-4f28-82ae-9dfa4a5aeb3b",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "unlink_cross_table_identity",
+    "linkId": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+    "expectedVersion": 0,
+    "reason": "Not the same company after all"
+   },
+   "crossTableReview": {
+    "source": {
+     "id": "bf568852-4e31-4cae-80f2-ddb489103ef0",
+     "typeId": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "version": 1,
+     "data": {
+      "label": "Synthetic Company 05",
+      "booth": 12
+     }
+    },
+    "preferred": {
+     "id": "74a15393-d15c-43c5-a85d-a84eea852946",
+     "typeId": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "version": 0,
+     "data": {
+      "name": "Synthetic Company 05",
+      "stage": "Seed",
+      "funding": 1250000,
+      "headcount": 38,
+      "founded": "2014-05-15",
+      "active": true,
+      "website": "https://company-5.example.invalid"
+     }
+    },
+    "fieldPairs": [
+     {
+      "sourceField": "label",
+      "preferredField": "name"
+     }
+    ],
+    "mappingId": null,
+    "schemaStamp": "d92ce505e560b22b32e15e6bd6a2cfcbeb236b5bfde23e3a98f90bd6a9c62d59",
+    "effect": "Withdraw this identity claim; preserve both records and history"
+   },
+   "fieldChanges": [],
+   "digest": "a8d08fb17b0639cbe891e353c6ae6b333f80d4bc43e2551a893640f72fed0e56"
+  }
+ },
+ {
+  "case": "unlink records across tables: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/f1ac8a70-8052-4f28-82ae-9dfa4a5aeb3b/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "f1ac8a70-8052-4f28-82ae-9dfa4a5aeb3b",
+   "digest": "a8d08fb17b0639cbe891e353c6ae6b333f80d4bc43e2551a893640f72fed0e56",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "6cce1bd6-a6dc-4652-869d-2cefaf8b2c52",
+   "version": 1
+  }
+ },
+ {
+  "case": "unlink records across tables, unknown link",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "unlink_cross_table_identity",
+    "linkId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "expectedVersion": 0,
+    "reason": "Not the same company after all"
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Cross-table link changed"
+  }
+ },
+ {
+  "case": "remove a table mapping: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "revoke_table_mapping",
+    "mappingId": "a6fe5f8b-a397-45f9-b9d4-fb2abc0b02b6",
+    "reason": "No longer needed"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "52ee7f7f-429c-433e-bf1a-621902ed2ca0",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "revoke_table_mapping",
+    "mappingId": "a6fe5f8b-a397-45f9-b9d4-fb2abc0b02b6",
+    "reason": "No longer needed"
+   },
+   "tableMappingReview": {
+    "mappingId": "a6fe5f8b-a397-45f9-b9d4-fb2abc0b02b6",
+    "name": "Company names",
+    "source": {
+     "id": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "name": "Conference companies",
+     "version": 0,
+     "fields": [
+      {
+       "ai": true,
+       "key": "label",
+       "kind": "text",
+       "name": "Label",
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "booth",
+       "kind": "number",
+       "name": "Booth",
+       "required": false
+      }
+     ]
+    },
+    "preferred": {
+     "id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "name": "Companies",
+     "version": 0,
+     "fields": [
+      {
+       "ai": true,
+       "key": "name",
+       "kind": "text",
+       "name": "Name",
+       "unique": true,
+       "required": true
+      },
+      {
+       "ai": true,
+       "key": "stage",
+       "kind": "select",
+       "name": "Stage",
+       "options": [
+        "Seed",
+        "Series A",
+        "Series B",
+        "Public"
+       ],
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "funding",
+       "kind": "money",
+       "name": "Funding",
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "headcount",
+       "kind": "number",
+       "name": "Headcount",
+       "range": {
+        "min": 0
+       },
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "founded",
+       "kind": "date",
+       "name": "Founded",
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "active",
+       "kind": "boolean",
+       "name": "Active",
+       "required": false
+      },
+      {
+       "ai": true,
+       "key": "website",
+       "kind": "text",
+       "name": "Website",
+       "format": "url",
+       "required": false
+      }
+     ]
+    },
+    "fieldPairs": [
+     {
+      "sourceField": "label",
+      "preferredField": "name"
+     }
+    ],
+    "schemaStamp": "d92ce505e560b22b32e15e6bd6a2cfcbeb236b5bfde23e3a98f90bd6a9c62d59",
+    "effect": "Stop future reuse. Existing reviewed links and their original evidence remain unchanged."
+   },
+   "fieldChanges": [],
+   "digest": "25e7ee34fb4453f0294ca9b80e8fa8a43433f7dacbb1373833e57251f61414c5"
+  }
+ },
+ {
+  "case": "remove a table mapping: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/52ee7f7f-429c-433e-bf1a-621902ed2ca0/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "52ee7f7f-429c-433e-bf1a-621902ed2ca0",
+   "digest": "25e7ee34fb4453f0294ca9b80e8fa8a43433f7dacbb1373833e57251f61414c5",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "a6fe5f8b-a397-45f9-b9d4-fb2abc0b02b6"
+  }
+ },
+ {
+  "case": "remove a table mapping, unknown",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "revoke_table_mapping",
+    "mappingId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+    "reason": "No longer needed"
+   }
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Table mapping not found"
+  }
+ },
+ {
+  "case": "table mappings, after removal",
+  "op": "list_table_mappings",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/table-mappings?offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "mappings": [
+    {
+     "id": "a6fe5f8b-a397-45f9-b9d4-fb2abc0b02b6",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "source_type_id": "cbc03179-48ca-4b9c-aeaa-d17974ca0d57",
+     "preferred_type_id": "070562ef-a416-4333-ba6e-46c61a8b43a7",
+     "name": "Company names",
+     "field_pairs": [
+      {
+       "sourceField": "label",
+       "preferredField": "name"
+      }
+     ],
+     "schema_stamp": "d92ce505e560b22b32e15e6bd6a2cfcbeb236b5bfde23e3a98f90bd6a9c62d59",
+     "rationale": "Both columns hold the organization name",
+     "created_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "authorization": {
+      "id": "7c5f8e7a-b7b4-4546-865b-b2e19640148a",
+      "kind": "approval",
+      "digest": "d8aeea9367d69175d3db7208f046994e8e48b9e863ca906fd75762afc9ab9681",
+      "context": "workspace_preview"
+     },
+     "created_at": "2026-12-18T20:27:03.370Z",
+     "revoked_at": "2026-12-18T20:27:03.782Z",
+     "revoked_by": "48031f36-0eba-4063-8c7c-ce582e42e5c9",
+     "revocation_reason": "No longer needed",
+     "revocation_authorization": {
+      "id": "52ee7f7f-429c-433e-bf1a-621902ed2ca0",
+      "kind": "approval",
+      "digest": "25e7ee34fb4453f0294ca9b80e8fa8a43433f7dacbb1373833e57251f61414c5",
+      "context": "workspace_preview"
+     },
+     "sourceName": "Conference companies",
+     "preferredName": "Companies",
+     "schemaChanged": false,
+     "usable": false
+    }
+   ],
+   "nextOffset": null
+  }
+ },
+ {
+  "case": "save a new component in the older format (refused)",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "save_component",
+    "projectId": "16854383-9f8a-4efe-a552-5eae6cb46ca9",
+    "content": {
+     "name": "Legacy contact list",
+     "format": "trialy-ui",
+     "source": "{\"runtime\":\"trialy-ui-v1\",\"blocks\":[{\"kind\":\"text\",\"text\":\"Synthetic contact list\"},{\"kind\":\"table\",\"title\":\"Contacts\",\"typeId\":\"1d3bd8de-406f-4b51-bd54-bfac5ee4d93e\",\"fields\":[\"name\",\"email\"]}]}",
+     "bindings": [
+      {
+       "typeId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+       "fields": [
+        "name",
+        "email"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "status": 400,
+  "response": {
+   "error": "legacy_format",
+   "message": "Save ChatGPT-written code using frontend-js; the legacy interface format is retained only for existing items"
+  }
+ },
+ {
+  "case": "render a table block",
+  "op": "render_project_component",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components/7f7437af-5cb1-4e42-82e2-100898152d90/render?block=1&offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+   "block": 1,
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "componentVersion": 0,
+   "fields": [
+    {
+     "ai": true,
+     "key": "name",
+     "kind": "text",
+     "name": "Name",
+     "required": true
+    },
+    {
+     "ai": true,
+     "key": "email",
+     "kind": "text",
+     "name": "Email",
+     "format": "email",
+     "required": false
+    }
+   ],
+   "editable": true,
+   "rows": [
+    {
+     "id": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 1",
+      "email": "contact1@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.357Z",
+     "updated_at": "2026-12-18T20:26:49.357Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "09931fb9-ea88-4a31-bc45-89bd9160d3d9",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 2",
+      "email": "contact2@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.411Z",
+     "updated_at": "2026-12-18T20:26:49.411Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "9e2444c5-5b6a-4dcd-b391-9fbef68e5d9d",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 3",
+      "email": "contact3@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.467Z",
+     "updated_at": "2026-12-18T20:26:49.467Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "4600332c-73fd-4693-b478-62ced74ff597",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 4",
+      "email": "contact4@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.522Z",
+     "updated_at": "2026-12-18T20:26:49.522Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "25bfdbac-fc36-418b-8b9e-651aa4acd11f",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 5",
+      "email": "contact5@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.577Z",
+     "updated_at": "2026-12-18T20:26:49.577Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "2a07cd8c-00ca-45b9-92ab-a7b774c060af",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 6",
+      "email": "contact6@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.632Z",
+     "updated_at": "2026-12-18T20:26:49.632Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "f7c32398-2c81-4e93-baf9-d74f8c7edf35",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 7",
+      "email": "contact7@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.687Z",
+     "updated_at": "2026-12-18T20:26:49.687Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "624e71b2-a5b7-4d95-bdfa-7f28583c92b3",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 8",
+      "email": "contact8@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.741Z",
+     "updated_at": "2026-12-18T20:26:49.741Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "2dbf29d4-d447-4738-9edf-41629e099f6f",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 9",
+      "email": "contact9@example.invalid"
+     },
+     "version": 2,
+     "state": "approved",
+     "created_at": "2026-12-18T20:26:49.795Z",
+     "updated_at": "2026-12-18T20:26:53.758Z",
+     "derived": {},
+     "display": {}
+    }
+   ],
+   "total": 9,
+   "limit": 25,
+   "offset": 0
+  }
+ },
+ {
+  "case": "render a table block, second page",
+  "op": "render_project_component",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components/7f7437af-5cb1-4e42-82e2-100898152d90/render?block=1&offset=25",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+   "block": 1,
+   "offset": 25
+  },
+  "status": 200,
+  "response": {
+   "componentVersion": 0,
+   "fields": [
+    {
+     "ai": true,
+     "key": "name",
+     "kind": "text",
+     "name": "Name",
+     "required": true
+    },
+    {
+     "ai": true,
+     "key": "email",
+     "kind": "text",
+     "name": "Email",
+     "format": "email",
+     "required": false
+    }
+   ],
+   "editable": true,
+   "rows": [],
+   "total": 9,
+   "limit": 25,
+   "offset": 25
+  }
+ },
+ {
+  "case": "render a block that is not a table",
+  "op": "render_project_component",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components/7f7437af-5cb1-4e42-82e2-100898152d90/render?block=0&offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+   "block": 0,
+   "offset": 0
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_block",
+   "message": "Choose a table block"
+  }
+ },
+ {
+  "case": "render a block out of range",
+  "op": "render_project_component",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components/7f7437af-5cb1-4e42-82e2-100898152d90/render?block=30&offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+   "block": 30,
+   "offset": 0
+  },
+  "status": 400,
+  "response": {
+   "error": "invalid_input",
+   "message": ": Too big: expected number to be <=29"
+  }
+ },
+ {
+  "case": "render a table block (member with limited access)",
+  "op": "render_project_component",
+  "actor": "member",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components/7f7437af-5cb1-4e42-82e2-100898152d90/render?block=1&offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+   "block": 1,
+   "offset": 0
+  },
+  "status": 200,
+  "response": {
+   "componentVersion": 0,
+   "fields": [
+    {
+     "ai": true,
+     "key": "name",
+     "kind": "text",
+     "name": "Name",
+     "required": true
+    },
+    {
+     "ai": true,
+     "key": "email",
+     "kind": "text",
+     "name": "Email",
+     "format": "email",
+     "required": false
+    }
+   ],
+   "editable": true,
+   "rows": [
+    {
+     "id": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 1",
+      "email": "contact1@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.357Z",
+     "updated_at": "2026-12-18T20:26:49.357Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "09931fb9-ea88-4a31-bc45-89bd9160d3d9",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 2",
+      "email": "contact2@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.411Z",
+     "updated_at": "2026-12-18T20:26:49.411Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "9e2444c5-5b6a-4dcd-b391-9fbef68e5d9d",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 3",
+      "email": "contact3@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.467Z",
+     "updated_at": "2026-12-18T20:26:49.467Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "4600332c-73fd-4693-b478-62ced74ff597",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 4",
+      "email": "contact4@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.522Z",
+     "updated_at": "2026-12-18T20:26:49.522Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "25bfdbac-fc36-418b-8b9e-651aa4acd11f",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 5",
+      "email": "contact5@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.577Z",
+     "updated_at": "2026-12-18T20:26:49.577Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "2a07cd8c-00ca-45b9-92ab-a7b774c060af",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 6",
+      "email": "contact6@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.632Z",
+     "updated_at": "2026-12-18T20:26:49.632Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "f7c32398-2c81-4e93-baf9-d74f8c7edf35",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 7",
+      "email": "contact7@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.687Z",
+     "updated_at": "2026-12-18T20:26:49.687Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "624e71b2-a5b7-4d95-bdfa-7f28583c92b3",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 8",
+      "email": "contact8@example.invalid"
+     },
+     "version": 0,
+     "state": "draft",
+     "created_at": "2026-12-18T20:26:49.741Z",
+     "updated_at": "2026-12-18T20:26:49.741Z",
+     "derived": {},
+     "display": {}
+    },
+    {
+     "id": "2dbf29d4-d447-4738-9edf-41629e099f6f",
+     "type_id": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "workspace_id": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+     "data": {
+      "name": "Contact Person 9",
+      "email": "contact9@example.invalid"
+     },
+     "version": 2,
+     "state": "approved",
+     "created_at": "2026-12-18T20:26:49.795Z",
+     "updated_at": "2026-12-18T20:26:53.758Z",
+     "derived": {},
+     "display": {}
+    }
+   ],
+   "total": 9,
+   "limit": 25,
+   "offset": 0
+  }
+ },
+ {
+  "case": "edit one cell of an older component: prepare",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "edit_component_record",
+    "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+    "expectedVersion": 0,
+    "recordId": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+    "recordVersion": 0,
+    "field": "email",
+    "value": "edited.contact@example.invalid"
+   }
+  },
+  "status": 200,
+  "response": {
+   "id": "5137b0e3-73f7-4165-a704-bf47f4667cec",
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "temporary": true,
+   "reviewState": "ready",
+   "body": {
+    "kind": "edit_component_record",
+    "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+    "expectedVersion": 0,
+    "recordId": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+    "recordVersion": 0,
+    "field": "email",
+    "value": "edited.contact@example.invalid"
+   },
+   "fieldChanges": [
+    {
+     "typeId": "1d3bd8de-406f-4b51-bd54-bfac5ee4d93e",
+     "recordId": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+     "field": "email",
+     "label": "Email",
+     "derived": false,
+     "beforePresent": true,
+     "before": "contact1@example.invalid",
+     "afterPresent": true,
+     "after": "edited.contact@example.invalid"
+    }
+   ],
+   "digest": "1c7c59336807cd20708091d5d498443f58295dcafabb9d29b514a58e6f88c120"
+  }
+ },
+ {
+  "case": "edit one cell of an older component: confirm",
+  "op": "confirm_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews/5137b0e3-73f7-4165-a704-bf47f4667cec/confirm",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "previewId": "5137b0e3-73f7-4165-a704-bf47f4667cec",
+   "digest": "1c7c59336807cd20708091d5d498443f58295dcafabb9d29b514a58e6f88c120",
+   "confirmed": true
+  },
+  "status": 200,
+  "response": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "workspaceFoundation": true,
+   "status": "saved",
+   "id": "7f7437af-5cb1-4e42-82e2-100898152d90",
+   "recordId": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+   "receipt": {
+    "status": "saved",
+    "previewId": "0e447761-bdbb-4274-9778-db24587131e2",
+    "objects": [
+     {
+      "id": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+      "kind": "record",
+      "version": 1
+     }
+    ],
+    "savedAt": "2026-12-18T20:27:04.094Z"
+   }
+  }
+ },
+ {
+  "case": "edit one cell, stale record version",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "edit_component_record",
+    "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+    "expectedVersion": 0,
+    "recordId": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+    "recordVersion": 0,
+    "field": "email",
+    "value": "again@example.invalid"
+   }
+  },
+  "status": 409,
+  "response": {
+   "error": "stale_version",
+   "message": "Record changed"
+  }
+ },
+ {
+  "case": "edit one cell, field the component does not show",
+  "op": "prepare_workspace_change",
+  "actor": "owner",
+  "method": "POST",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/previews",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "operation": {
+    "kind": "edit_component_record",
+    "componentId": "7f7437af-5cb1-4e42-82e2-100898152d90",
+    "expectedVersion": 0,
+    "recordId": "62127d0d-db0a-4c11-939f-58e9a19257eb",
+    "recordVersion": 1,
+    "field": "notes",
+    "value": "x"
+   }
+  },
+  "status": 403,
+  "response": {
+   "error": "field_scope",
+   "message": "This field is not editable in this interface"
+  }
+ },
+ {
+  "case": "render a block, unknown component",
+  "op": "render_project_component",
+  "actor": "owner",
+  "method": "GET",
+  "path": "/api/workspaces/20f18c8e-edde-46fb-bc52-c9a798e20531/organization/components/20f18c8e-edde-46fb-bc52-c9a798e20531/render?block=0&offset=0",
+  "input": {
+   "workspaceId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "componentId": "20f18c8e-edde-46fb-bc52-c9a798e20531",
+   "block": 0,
+   "offset": 0
+  },
+  "status": 404,
+  "response": {
+   "error": "not_found",
+   "message": "Component not found"
+  }
+ }
+]

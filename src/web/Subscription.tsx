@@ -1,5 +1,11 @@
+import {platformBuild} from '../../app/web/build.js';
+import {PlatformSubscription} from '../../app/web/Subscription.js';
 import React,{useEffect,useState} from 'react';
-export function Subscription({api}:{api:(p:string,m?:string,b?:unknown)=>Promise<any>}){
+export function Subscription({api,workspaceId}:{workspaceId?:string;api:(p:string,m?:string,b?:unknown)=>Promise<any>}){
+ if(platformBuild&&workspaceId)return <PlatformSubscription api={api} workspaceId={workspaceId}/>;
+ return <LegacySubscription api={api}/>;
+}
+function LegacySubscription({api}:{api:(p:string,m?:string,b?:unknown)=>Promise<any>}){
  const [data,setData]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{void api('/api/account/subscription').then(setData).catch(e=>setError(e.message));},[]);
  const go=async(path:string)=>{setBusy(true);setError('');try{const r=await api('/api/account/subscription/'+path,'POST',{});location.assign(r.url);}catch(e){setError((e as Error).message);setBusy(false);}};

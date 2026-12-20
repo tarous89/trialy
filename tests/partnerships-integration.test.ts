@@ -181,15 +181,17 @@ test('Acceptance 4, 7, 8 and 9: Add app selects research (with its digest email,
   assert.equal(new Date(due).toISOString(),nextCalendar(weekly,new Date()).toISOString(),'weekly on Monday at 07:00 Europe/Berlin');assert.equal(new Date(due).getUTCDay(),1);
   assert.equal((await manage.readiness(x.human,w,mon.id,[digest.id])).ready,true);
   const prog=await x.save(w,T('programs'),{name:'NWB-101 (fictional)',code:'NWB-101',stage:'phase_1',archived:false});
+  // Keep the opportunity inside the activity window even as the calendar advances.
+  const today=new Date().toISOString().slice(0,10);
   const maple=await x.save(w,T('organizations'),{name:'Maplecrest Pharma (fictional)',org_type:'partner',archived:false}),quill=await x.save(w,T('organizations'),{name:'Quillmont Bio (fictional)',org_type:'company',archived:false});
-  await x.save(w,T('partnerships.opportunities'),{name:'Maplecrest: NWB-101',organization_id:maple,program_id:prog,direction:'out_license',stage:'cda',stage_on:'2026-11-10',owner:'Anna',archived:false});
+  await x.save(w,T('partnerships.opportunities'),{name:'Maplecrest: NWB-101',organization_id:maple,program_id:prog,direction:'out_license',stage:'cda',stage_on:today,owner:'Anna',archived:false});
   await x.save(w,T('partnerships.asset_profiles'),{program_id:prog,directions:'["out_license"]',research_focus:'Fibrosis deals',status:'active'});
   const ui=x.app(w,id);await ui.open({section:'settings'});assert.doesNotMatch(ui.html,/digest_cadence|pt-schedule/);assert.match(text(ui.html),/No research report yet/);
   // A run is due: claim, save three signals and two target suggestions, then the report (also required when nothing is found), finish with its summary.
   await x.pg.query("INSERT INTO automation_occurrences(id,workspace_id,user_id,runner_id,monitor_id,monitor_version,occurrence_key,due_at,reason) VALUES($1,$2,$3,$4,$5,$6,$7,now(),'scheduled_due')",[randomUUID(),w,x.human.userId,runner.id,mon.id,mon.version,'weekly-'+randomUUID()]);
   const occ=(await s.agenda(x.ai,w,runner.id)).rows.find((r:any)=>r.monitor_id===mon.id)!,c:any=await s.claim(x.ai,w,{runnerId:runner.id,occurrenceId:occ.id,requestKey:randomUUID()});
   const sigScope=rs.find((g:any)=>g.typeId===T('partnerships.signals'))!.scopeId,repScope=rs.find((g:any)=>g.typeId===T('partnerships.research_reports'))!.scopeId;
-  const today=new Date().toISOString().slice(0,10),sig=(kind:string,title:string,org:string|null,why:string)=>({kind:'create_record',typeId:T('partnerships.signals'),data:{kind,title,why,source_url:'https://news.example.invalid/'+encodeURIComponent(title),found_on:today,status:'new',program_id:prog,organization_id:org,run_id:c.runId}});
+  const sig=(kind:string,title:string,org:string|null,why:string)=>({kind:'create_record',typeId:T('partnerships.signals'),data:{kind,title,why,source_url:'https://news.example.invalid/'+encodeURIComponent(title),found_on:today,status:'new',program_id:prog,organization_id:org,run_id:c.runId}});
   const batch={scopeId:sigScope,expectedScopeVersion:0,requestKey:randomUUID(),sourceLabel:'https://news.example.invalid',interpretation:'Public partner signals (fictional)',changes:[
    sig('deal','Maplecrest licensed a fibrosis asset (fictional)',maple,'Active in fibrosis; overlaps NWB-101.'),sig('financing','Maplecrest raised a fictional bond',maple,'Budget for in-licensing.'),sig('people','Maplecrest named a new CSO (fictional)',maple,'New decision maker.'),
    sig('target_suggestion','Quillmont Bio (fictional)',quill,'Inhaled formulation know-how fits NWB-101.'),sig('target_suggestion','Rivermint Oncology (fictional)',null,'Lung franchise build-out.')]};

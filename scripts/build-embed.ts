@@ -22,7 +22,7 @@ const plugins=():Plugin[]=>[{name:'embedded-brand-assets',setup(build){build.onR
  // English is imported by zod directly and is kept; z.locales is empty in the widget.
  {name:'without-zod-translations',setup(build){build.onResolve({filter:/^\.\.\/locales\/index\.js$/},args=>/[\\/]zod[\\/]v4[\\/](?:classic|core|mini)[\\/]/.test(args.importer)?{path:'zod-locales',namespace:'empty'}:undefined);build.onLoad({filter:/.*/,namespace:'empty'},()=>({contents:'export {}',loader:'js'}));}}];
 const common={bundle:true,minify:true,platform:'browser' as const,loader:{'.png':'dataurl' as const},write:false,metafile:true,external:['/fonts/*'],
- define:{'__TRIALY_APP_URL__':JSON.stringify(appPublicUrl(process.env,PLATFORM_ORIGIN)),'__TRIALY_LATE_PART__':JSON.stringify({file:LATE_FILE,integrity:LATE_INTEGRITY}),'process.env.NODE_ENV':'"production"'}};
+ define:{'__PLATFORM_REBUILD__':'false','__TRIALY_APP_URL__':JSON.stringify(appPublicUrl(process.env,PLATFORM_ORIGIN)),'__TRIALY_LATE_PART__':JSON.stringify({file:LATE_FILE,integrity:LATE_INTEGRITY}),'process.env.NODE_ENV':'"production"'}};
 const cwd=process.cwd(),key=(path:string)=>relative(cwd,path).replace(/\\/g,'/');
 const inputs=(result:Awaited<ReturnType<typeof build>>)=>new Set(Object.values(result.metafile!.outputs).filter(o=>o.entryPoint||Object.keys(o.inputs).length).flatMap(o=>Object.keys(o.inputs)));
 /** Part one: main.tsx, publishing the namespaces of the modules part two shares with it (set as the script finishes,
@@ -43,6 +43,9 @@ async function partTwo(held:Set<string>){
    used.add(k);return {path:k,namespace:'trialy-shared'};
   });
   // Part one has finished starting long before part two runs, so its exports are read once, as values.
+  // A build flag is constant across both parts. Keep it statically known so
+  // esbuild can eliminate website-only controls before minifying late pages.
+  b.onLoad({filter:/^app\/web\/build\.ts$/,namespace:'trialy-shared'},()=>({contents:'export const platformBuild = false',loader:'js'}));
   b.onLoad({filter:/.*/,namespace:'trialy-shared'},args=>({contents:`var n=globalThis.__trialyShared[${JSON.stringify(args.path)}],o={__esModule:true};for(var k in n)o[k]=n[k];module.exports=o;`,loader:'js'}));
  }}]});
  return {result,used:[...used].sort()};

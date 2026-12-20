@@ -1,6 +1,8 @@
 # Platform rebuild scope — 17 December 2026
 
-Status: **scope with the owner's answers of 18 December 2026 worked in. Nothing in this folder has been built.** The running service and the rest of this repository are unchanged.
+Status on 20 December 2026 — **Phase 7 implemented on the rebuild branch.** The Database page and both assistant integrations use the schema planner. See [the schema tool guide](SCHEMA_TOOLS.md) and [measurements](MEASUREMENTS.md) for the tests and open checks. Production validation, owner cutover and plugin publication are still pending.
+
+Build the Phase 2 website with `node scripts/build-platform-web.mjs` and the server with `node scripts/build-server.mjs`. The website is served from `dist/platform-web/platform.html` under the Intel host. The original Vite build still targets the existing service. For local checks use a disposable PostgreSQL 16 database with pg_trgm, owned by a non-superuser login with CREATEROLE. Set PLATFORM_TEST_DATABASE_URL to that test database. Run `node --import tsx --test tests/platform/*.test.ts` and, with the website built and Playwright Chromium installed, `node --import tsx --test tests/platform/web/*.test.ts`. Set PLATFORM_SCREENSHOTS to an output directory for captures. No provider credentials are needed.
 
 The owner asked for the Platform to be rebuilt from scratch, hosted inside the Intel web service like the other TrialAgents apps, with the interface kept as it is, automations removed, and four functions: host every assistant-generated app in one workspace; link all apps to one database; enforce access control and audit with minimal delay; keep the database schema clear and mergeable. Priorities: performance, then flexibility in hosting code, then access control and audit.
 
@@ -16,11 +18,12 @@ The owner asked for the Platform to be rebuilt from scratch, hosted inside the I
 | [Appendix C](appendix-c-apps-connectors-access.md) | Builder | Today's app format, the catalog, connectors, the access model and logs |
 | [Appendix D](appendix-d-intel-hosting.md) | Builder | How an app is hosted in the Intel web service |
 
-## What is still needed from the owner
+## Native apps and project visibility
 
-1. Say who builds it. The technical scope is written so that a different agent can start from it.
+1. D35 allows trusted native code on the website. Chromium prerender and WebRTC remain known risks. Native execution in assistant hosts is disabled pending actual host tests.
+2. D36 confirms the project visibility rules in B44 and B45. Workspace members see project names. Access is set on apps.
 
-No design question is open. An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D31). A second external review of the merged scope is worked in as well (TECHNICAL_SCOPE.md section 28), with the owner's answers to it (D32 to D34).
+An external review of 18 December 2026 and the owner's answers to it (D18 to D25) are worked into both scopes; TECHNICAL_SCOPE.md section 27 is the index. Two decisions of the same day followed: an assistant's send is trusted and sending is limited by plan only (D26), and the four plans with their prices and limits (D27 to D31). A second external review of the merged scope is worked in as well (TECHNICAL_SCOPE.md section 28), with the owner's answers to it (D32 to D34).
 
 ## How the appendices were made
 

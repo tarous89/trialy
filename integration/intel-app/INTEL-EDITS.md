@@ -1,0 +1,57 @@
+# Edits to Intel's own files
+
+Made by `integration/intel-app/edits.mjs` when `scripts/stage-app.mjs` runs. Each edit is checked
+(its anchor must be present exactly once) and idempotent (an edit already made is skipped). No patch
+file is used.
+
+| File in `intel_agent_app` | Edit | Why |
+|---|---|---|
+| `package.json` | Install the locked server and compiler packages in the Render build | Match the target architecture |
+| `scripts/service-workers.mjs` | Start Platform, Pipeline and Outsource with the other deferred workers after the CTIS catalog is ready when Platform and CTIS are enabled. Keep the two-minute fallback and each service's enable flag. | Limit simultaneous worker heaps while importing the catalog |
+| `scripts/start-render.mjs` | Include Platform in the supervisor condition | Allow Platform to run independently |
+| `proxy.ts` | On host `platform.trialagents.com`, `/` and the page routes `/apps/…`, `/shared-app`, `/join-app`, `/join`, `/shared`, `/collect`, `/exchange` rewrite to `/platform-app` | Host routing (section 4; Appendix A §3e) |
+| `app/auth/page.tsx` | `platformReturn`: on the Platform host, `?return=` may be `/` with parameters or one of the page routes above; added to the destination after sign-in | Return addresses (5.2) |
+| `app/lib/email.ts` | `SignupApp` gains `"platform"`; `ACCOUNT_HOSTS` and `APP_NAMES` gain the Platform host and the label "TrialAgents Platform" | Product label in account emails (5.2) |
+| `app/api/stripe/webhook/route.ts` | A branch on `metadata.platform_organization` (also under `subscription_details`) that calls `platformWebhook` | Billing (5.4; Appendix D8) |
+
+Files the staging adds (none of them exists in Intel before): `app/lib/platform/**`,
+`app/api/platform/**` (including upload, document streaming and the signed Resend webhook),
+`app/platform-app/route.ts`, `public/platform-assets/**` and `scripts/platform-worker.mjs`.
+
+Not an edit: TCP no-delay on the shared database client (DECISIONS.md B1) is set by the adapter on
+the client's `socket` option at its first use, so `db/client-config.mjs` is left as it is.
+
+## Assistant endpoints
+
+The staging step copies `mcp/` into `app/lib/platform/mcp` and both self-contained panel files into
+`public/platform-assets`. Intel already supplies `@modelcontextprotocol/server` 2.4.0. The new
+`app/platform/{claude,chatgpt}` handlers run on the shared web service. Discovery is under
+`app/.well-known/oauth-protected-resource/platform/`. The ChatGPT authorize and token shims
+supply the audience only when absent. Intel checks the issuer, grant and resource.
+
+The checked edits extend Intel's OAuth configuration, audience validation, connection locks,
+consent wording and both account connection routes. The consent page explains direct sends.
+`PLATFORM_ENABLED=false` disables the handlers, metadata, shims and new audience grants.
+
+For the sibling MCP checkout run `node scripts/stage-platform-ingress.mjs /path/to/intel_mcp --check`
+before staging without the flag. The script checks the existing ingress chain and installs the
+four exact paths in `src/intel_mcp/bootstrap.py`. Test with
+`python -B -m unittest discover -s integration/shared-mcp` in an environment with httpx and Starlette.
+At release deploy the web service first. Verify both registered resources, both consent flows,
+revocation, private tool visibility and the panel in each host before publishing the plugins.
+Shared-service memory measurement, admin and information pages remain release work.
+
+## Billing and delivery configuration
+
+The website and the daily worker follow Intel's explicit `STRIPE_MODE`. Test mode uses
+`STRIPE_SECRET_KEY_TEST`, `STRIPE_WEBHOOK_SECRET_TEST`, `PLATFORM_STRIPE_PRICE_STARTUP_TEST`
+and `PLATFORM_STRIPE_PRICE_BUSINESS_TEST`. Live mode uses the corresponding names without
+`_TEST`. Set both distinct recurring price IDs for the selected mode. A missing or mismatched
+API key or incomplete price map disables checkout and daily reconciliation. Never switch
+the shared production service into test mode for a rehearsal. Use a disposable database
+and Stripe test mode for the upgrade, cancellation and repeated webhook checks.
+
+The Platform also needs `PLATFORM_CONNECTOR_ENCRYPTION_KEY` for stored connection credentials
+and `PLATFORM_RESEND_WEBHOOK_SECRET` for signed delivery events. Check both sender domains,
+delivery to a designated test inbox and event replay before cutover. Keep key values out
+of source control and logs.

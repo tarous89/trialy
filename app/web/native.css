@@ -1,0 +1,17 @@
+.native-page { height: 100dvh; display: flex; flex-direction: column; background: white; color: #172433; font: 15px/1.5 Inter, sans-serif }
+.native-page > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #dfe5ec }
+.native-page > header strong { flex: 1; overflow-wrap: anywhere }
+.native-page > header span { color: #805008 }
+.native-page > iframe { width: 100%; flex: 1; min-height: 0; border: 0 }
+.native-page > section { padding: 15px 20px; overflow-wrap: anywhere; overflow: auto }
+.native-page .native-review { margin: 3vh auto; width: min(660px,100%); box-sizing: border-box }
+.native-page button, .native-page select { font: inherit; border-radius: 7px; border: 1px solid #b8c5d4; background: white; padding: 6px 12px; cursor: pointer }
+.native-page button:last-child { background: #184a75; color: white; border-color: transparent }
+.native-page button:disabled { opacity: .6 }
+.native-review button { margin: 22px 10px 0 0 }
+.native-review h2 { font-size: 18px }
+.native-page [role=alert] { color: #962e20 }
+.native-page .app-documents { max-height: 48vh; background: #f7fafc; border-bottom: 1px solid #dfe5ec }
+.app-documents fieldset, .app-documents form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px }
+.app-documents li { padding: 5px 0 }
+.app-documents input[type=search] { min-width: 220px; padding: 7px; border: 1px solid #b8c5d4; border-radius: 6px }

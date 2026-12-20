@@ -1,6 +1,14 @@
 const {test,expect}=require('./test.cjs');
 const base='http://127.0.0.1:4179';
-const open=async page=>{await page.goto(base);await page.waitForFunction(()=>window.hostReady);await page.evaluate(result=>window.deliver(result),await(await page.request.get(base+'/fixture/initial')).json());const host=page.frameLocator('#app'),app=host.frameLocator('iframe[title="Saved frontend code"]');app.__page=page;await app.getByRole('button',{name:'Companies',exact:true}).click();return {host,app};};
+const open=async page=>{await page.goto(base);await page.waitForFunction(()=>window.hostReady);await page.evaluate(result=>window.deliver(result),await(await page.request.get(base+'/fixture/initial')).json());const host=page.frameLocator('#app'),app=host.frameLocator('iframe[title="Saved frontend code"]');app.__page=page;// The initial render can be replaced while the embedded account finishes loading.
+ // Re-select the tab only if that render lost the selection. Never retry a save.
+ const companies=app.getByRole('button',{name:'Companies',exact:true});
+ await expect(async()=>{
+  if(!/\bactive\b/.test(await companies.getAttribute('class',{timeout:1500})??''))await companies.click({timeout:1500});
+  await expect(companies).toHaveClass(/\bactive\b/,{timeout:1500});
+  await expect(app.getByRole('button',{name:'Edit Company',exact:true}).first()).toBeVisible({timeout:2000});
+ }).toPass({timeout:15000});
+ return {host,app};};
 const tool=r=>{try{return r.url().endsWith('/fixture/tool')?r.postDataJSON():null;}catch{return null;}};
 // The new value shows at once; wait for the saved screen before the next edit, as a person would see it settle.
 const edit=async(app,value,page=app.__page)=>{await app.getByRole('button',{name:'Edit Company',exact:true}).first().click();await app.getByRole('textbox',{name:'Company',exact:true}).fill(value);const settled=page?page.waitForResponse(r=>{const b=tool(r.request());return b?.name==='run_component_frontend'&&b.arguments?.request?.event?.action==='bound-batch';}).catch(()=>{}):Promise.resolve();await app.getByRole('textbox',{name:'Company',exact:true}).press('Enter');await settled;await app.getByRole('button',{name:'Edit Company',exact:true}).first().waitFor();};
@@ -22,7 +30,7 @@ for(const width of [1440,390])test(`tracker saves cell edits in one request with
  await expect(app.getByRole('button',{name:'Contacts',exact:true})).toHaveClass(/active/);
  await app.getByRole('button',{name:'Companies',exact:true}).click();
  await expect(app.getByText(name,{exact:true})).toBeVisible();
- await page.screenshot({path:'/tmp/native-saving-'+width+'.png'});
+ await page.screenshot({path:test.info().outputPath('native-saving-'+width+'.png')});
  await edit(app,originalName);await expect.poll(()=>saves).toBe(2);await expect(app.getByText(originalName,{exact:true})).toBeVisible();
  expect(confirms).toBe(0);
 });

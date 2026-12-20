@@ -1,0 +1,25 @@
+{
+  "name": "trialagents-platform",
+  "displayName": "TrialAgents Platform",
+  "version": "0.1.0",
+  "description": "Build and review apps, work with records and documents, and coordinate exchanges in your TrialAgents Platform workspaces.",
+  "author": {
+    "name": "Atlas Consulting",
+    "email": "contact@trialagents.com",
+    "url": "https://trialagents.com"
+  },
+  "homepage": "https://platform.trialagents.com/about",
+  "privacyPolicyUrl": "https://platform.trialagents.com/privacy",
+  "termsOfServiceUrl": "https://platform.trialagents.com/terms",
+  "supportUrl": "https://platform.trialagents.com/support",
+  "documentationUrl": "https://platform.trialagents.com/connectors",
+  "repository": "https://github.com/tarous89/trialy",
+  "license": "Proprietary",
+  "keywords": [
+    "trialagents",
+    "workspace",
+    "apps",
+    "records",
+    "documents"
+  ]
+}
