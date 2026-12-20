@@ -228,3 +228,16 @@ All 28 staging edits matched the current Intel source. The isolated forwarding t
 On Windows with local PostgreSQL 16, 100,000 rows, 40 warm samples per query and no added network delay, sorting by a calculation over a linked headcount and a row quantity took 171.4 ms at p95. Filtering took 5.8 ms. Both queries made one database flight. The original sort measured 1,560.3 ms at p95. EXPLAIN ANALYZE showed a parallel gather with a worker, taking 835.7 ms compared with 119.4 ms for the serial plan. The request-local setting in B66 leaves the shared database defaults alone. Repeat with SCHEMA_BENCH_RUNS=40 and tests/platform/schema-tools.test.ts. This closes the local inlined calculation measurement from Phase 1. Production latency and the Intel memory gate still need verification.
 
 The PostgreSQL suite exercises three app bindings, column and row merges, changed matches, stale versions, full and partial recovery, a changed binding, daily expiry, a rolled-back batch, app-owner limits and an approved background index build. The website suite exercises the schema review link and the 16 catalog apps. The dedicated browser scenario opens three installed trackers on the merged records and verifies recovery on the original source tracker.
+
+## Database release review (20 December 2026)
+
+The PostgreSQL 16 rehearsal of the ordered catalog used 20 workspaces, 60 large tables, 100 sessions, five connections and two sibling clients. The database occupied 6,618 MB. Each Linux runner had two vCPUs, 7.7 GiB of memory and 128 MiB of shared buffers. The ten-minute measurement followed a 120-second warmup.
+
+| Runner | Requests completed | Busy | Save 50 p95 | Sibling p95 | Statements over 1 s | Lock waits over 100 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| EPYC 9V74 | 29,771 | 33 | 47.7 ms | 18.9 ms | 6 | 1 |
+| EPYC 7763, unchanged code | 29,861 | 0 | 31.4 ms | 18.9 ms | 0 | 0 |
+
+The first run missed the refusal and bulk-save budgets. The change in runner prevents attributing the difference to the application. The two runs included 145 and 158 mixed bulk saves. A separate 1,000-save run measured 13.8 ms p95 with one flight each. Keep the mixed workload and independent save measurements separate.
+
+On local PostgreSQL 16 on Windows, an alternating comparison of the row audit trigger used eight rounds of 135 updates to 50 synthetic rows. It excluded the first ten updates of each round and verified the actor and field deltas on all 54,000 audit rows before rollback. Across 500 warm batches per version, median and p95 fell from 12.699 and 25.707 ms to 7.341 and 19.359 ms after retaining the JSON conversion per row and passing actor values separately. These timings cover the update and trigger on temporary tables. They exclude network and commit costs. A separate error-context test checks that a failed audit does not copy the actor into its dynamic SQL. The provider logging and capacity checks remain mandatory.
