@@ -27,7 +27,7 @@ const oauthEdits = [
     "file": "app/lib/oauth-validation.ts",
     "why": "Platform OAuth audiences",
     "anchor": "...(process.env.FEASIBILITY_ENABLED",
-    "replace": "...(process.env.PLATFORM_ENABLED!=='false'?[platformResource(),platformResource(true)]:[]),\n      ...(process.env.FEASIBILITY_ENABLED",
+    "replace": "...(process.env.PLATFORM_ENABLED==='true'?[platformResource(),platformResource(true)]:[]),\n      ...(process.env.FEASIBILITY_ENABLED",
     "marker": "[platformResource(),platformResource(true)]"
   },
   {
@@ -41,7 +41,7 @@ const oauthEdits = [
     "file": "app/lib/oauth-account-lock.ts",
     "why": "Platform OAuth audiences",
     "anchor": "||(process.env.FEASIBILITY_ENABLED",
-    "replace": "||(process.env.PLATFORM_ENABLED!=='false'&&(resource===platformResource()||resource===platformResource(true)))||(process.env.FEASIBILITY_ENABLED",
+    "replace": "||(process.env.PLATFORM_ENABLED==='true'&&(resource===platformResource()||resource===platformResource(true)))||(process.env.FEASIBILITY_ENABLED",
     "marker": "resource===platformResource()"
   },
   {
@@ -212,28 +212,13 @@ export const EDITS = [
     file: 'scripts/service-workers.mjs', why: 'run delivery after the CTIS catalog is ready',
     marker: "deferred.push('platform-worker.mjs')",
     anchor: "if(process.env.FUNDRAISE_ENABLED!=='false')deferred.push('fundraise-worker.mjs')",
-    after: "\nif(process.env.PLATFORM_ENABLED!=='false')deferred.push('platform-worker.mjs')",
-  },
-  {
-    file: 'scripts/service-workers.mjs', why: 'avoid starting sibling loops while CTIS imports its catalog on the shared host',
-    marker: 'const platformCatalogStart=',
-    anchor: 'let released=false',
-    before: `// On the shared Platform host, keep the short-lived catalog import separate
-// from the other worker heaps. The existing two-minute fallback still applies.
-const platformCatalogStart=process.env.PLATFORM_ENABLED!=='false'&&loops.includes('ctis-worker.mjs')
-if(platformCatalogStart){
-  for(const file of ['pipeline-worker.mjs','outsource-worker.mjs']){
-    const index=loops.indexOf(file)
-    if(index>=0)deferred.push(...loops.splice(index,1))
-  }
-}
-`,
+    after: "\nif(process.env.PLATFORM_ENABLED==='true')deferred.push('platform-worker.mjs')",
   },
   {
     file: 'scripts/start-render.mjs', why: 'start the supervisor when only Platform is enabled',
-    marker: "||process.env.PLATFORM_ENABLED!=='false'",
+    marker: "||process.env.PLATFORM_ENABLED==='true'",
     anchor: "||process.env.FUNDRAISE_ENABLED!=='false'){",
-    replace: "||process.env.FUNDRAISE_ENABLED!=='false'||process.env.PLATFORM_ENABLED!=='false'){",
+    replace: "||process.env.FUNDRAISE_ENABLED!=='false'||process.env.PLATFORM_ENABLED==='true'){",
   },
   {
     file: 'proxy.ts', why: 'host routing: the single-page app and its page routes on platform.trialagents.com',
@@ -286,7 +271,7 @@ if(platformCatalogStart){
     anchor: '    if (await publicationWebhook(event))',
     before: `    {
       const object=event.data?.object as {metadata?:Record<string,string>;subscription_details?:{metadata?:Record<string,string>}}|undefined;
-      if(process.env.PLATFORM_ENABLED!=="false" && (object?.metadata?.platform_organization||object?.subscription_details?.metadata?.platform_organization)){
+      if(process.env.PLATFORM_ENABLED==="true" && (object?.metadata?.platform_organization||object?.subscription_details?.metadata?.platform_organization)){
         const {platformWebhook}=await import("@/app/lib/platform/adapter");
         if(await platformWebhook(event))return NextResponse.json({received:true});
       }

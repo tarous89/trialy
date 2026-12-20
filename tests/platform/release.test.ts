@@ -8,6 +8,21 @@ import { stripeConfig } from '../../app/server/src/account/stripe-config.js'
 import request from 'supertest'
 import { baseApp } from '../../src/server/app.js'
 import { platformInformation } from '../../app/shared/platform-information.js'
+import vm from 'node:vm'
+
+test('only explicit enablement adds a worker and never changes the five existing startup groups', async () => {
+  const { EDITS } = await import(new URL('../../integration/intel-app/edits.mjs', import.meta.url).href)
+  const changes = EDITS.filter((edit: {file:string}) => edit.file === 'scripts/service-workers.mjs')
+  assert.equal(changes.length, 1)
+  const injection = changes[0].after
+  for (const mode of [undefined, 'false', 'preview', '1', 'true']) {
+    const loops = ['pipeline-worker.mjs', 'outsource-worker.mjs', 'ctis-worker.mjs']
+    const deferred = ['feasibility-worker.mjs', 'fundraise-worker.mjs']
+    vm.runInNewContext(injection, {process:{env:{PLATFORM_ENABLED:mode}},loops,deferred})
+    assert.deepEqual(loops, ['pipeline-worker.mjs', 'outsource-worker.mjs', 'ctis-worker.mjs'])
+    assert.deepEqual(deferred, ['feasibility-worker.mjs', 'fundraise-worker.mjs', ...(mode === 'true' ? ['platform-worker.mjs'] : [])])
+  }
+})
 
 test('public plugin links reach help or the published policy before the signed-out app fallback', async () => {
   const site = request(baseApp())

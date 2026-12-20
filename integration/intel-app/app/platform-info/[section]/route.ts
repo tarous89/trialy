@@ -3,7 +3,7 @@ import { platformInformation } from '@/app/lib/platform/shared/platform-informat
 export const dynamic = 'force-dynamic'
 
 export async function GET(_request: Request, context: { params: Promise<{ section: string }> }) {
-  if (process.env.PLATFORM_ENABLED === 'false') return new Response(null, { status: 404 })
+  if (process.env.PLATFORM_ENABLED !== 'true') return new Response(null, { status: 404 })
   const page = platformInformation((await context.params).section)
   if (!page) return new Response(null, { status: 404 })
   if ('location' in page) return Response.redirect(page.location, 302)

@@ -9,7 +9,7 @@ import { platformResource } from "@/app/lib/platform-resource";
 export const runtime = "nodejs";
 
 export function GET(request: NextRequest) {
-  if (process.env.PLATFORM_ENABLED==='false') return new Response(null,{status:404});
+  if (process.env.PLATFORM_ENABLED!=='true') return new Response(null,{status:404});
   const target = new URL("/oauth/authorize", oauthIssuer());
   target.search = request.nextUrl.search;
   if (!target.searchParams.get("resource")?.trim()) target.searchParams.set("resource", platformResource(true));
