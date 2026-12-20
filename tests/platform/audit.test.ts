@@ -9,6 +9,8 @@ import { queryRecords } from '../../app/server/src/records/query.js'
 import { save, type Change } from '../../app/server/src/records/save.js'
 import { recordHistory } from '../../app/server/src/records/history.js'
 import { stateOf } from '../../app/server/src/db/errors.js'
+import { schemaChange } from '../../app/server/src/catalog/change.js'
+import { provision as provisionRecovery } from '../../app/server/src/database/recovery.js'
 
 after(closeHost)
 
@@ -95,14 +97,26 @@ async function physical(db: Awaited<ReturnType<typeof host>>['db'], workspaceId:
   return String(rows[0].physical_name)
 }
 
-test('every table of every workspace has its log triggers', async () => {
+test('every workspace data table has log triggers and merge recovery stays private', async () => {
   const { db } = await host()
   const w = await newWorkspace(db)
   const target = await newTable(db, w, { key: 'a', label: 'A', columns: [{ key: 'name', label: 'Name', kind: 'text' }] })
   await newTable(db, w, { key: 'b', label: 'B', columns: [{ key: 'many', label: 'Many', kind: 'relationship', multiple: true, targetTableId: target.id }] })
+  // Recovery stores untruncated snapshots separately from the audit log. Exercise
+  // it even on a fresh database where no merge has run yet.
+  await schemaChange(db, w.workspaceId, { userId: w.owner, principal: 'person' }, async change => {
+    await provisionRecovery(change)
+    const privateTables = await change.tx.unsafe(`
+      select c.relname, has_table_privilege($1::name, c.oid, 'select, insert, update, delete, truncate, references, trigger') as exposed
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = $2 and c.relname in ('_merge_map', '_merges', '_recovery') and c.relkind = 'r'`, [change.role, change.schema])
+    assert.equal(privateTables.length, 3)
+    for (const row of privateTables) assert.equal(row.exposed, false, String(row.relname))
+  })
   const missing = await db.run(`
     select n.nspname, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname ~ '^ws_[0-9a-f]{32}$' and c.relkind = 'r' and c.relname not in ('_audit', '_rev')
+    where n.nspname ~ '^ws_[0-9a-f]{32}$' and c.relkind = 'r'
+      and c.relname not in ('_audit', '_rev', '_merge_map', '_merges', '_recovery')
       and (select count(*) from pg_trigger t where t.tgrelid = c.oid and not t.tgisinternal and t.tgname like 'audit_%')
           < case when c.relname ~ '^t_' then 3 else 2 end`)
   assert.deepEqual([...missing], [])

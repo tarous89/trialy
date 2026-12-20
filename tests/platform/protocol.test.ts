@@ -62,23 +62,37 @@ test('a refused save changes nothing and leaves the connection as it was', async
 })
 
 test('a schema change in progress makes requests wait outside the pool, and never queues behind a reader', async () => {
-  const { db, w, me, notes } = await setup()
+  const { db, sql, w, me, notes } = await setup()
+  // Measure contention on two established connections. On a cold pool a second
+  // socket can take longer to open than the entire short change on Windows.
+  const reserved = await sql.reserve()
+  try { await sql.unsafe('select 1') } finally { reserved.release() }
+  async function holdSchemaLock(seconds: number) {
+    let locked!: () => void
+    const ready = new Promise<void>(resolve => { locked = resolve })
+    const finished = schemaChange(db, w.workspaceId, { userId: w.owner, principal: 'person' }, async c => {
+      locked()
+      await c.tx.unsafe('select pg_sleep($1)', [seconds])
+    })
+    await Promise.race([ready, finished])
+    return { finished }
+  }
   // a change that holds the workspace lock for 0.4 s: a read retries and succeeds
-  const change = schemaChange(db, w.workspaceId, { userId: w.owner, principal: 'person' }, async c => { await c.tx.unsafe('select pg_sleep(0.4)') })
+  const change = await holdSchemaLock(0.4)
   await pause(100)
   const read = await queryRecords(db, me, w.workspaceId, { table: notes.id })
   assert.equal(read.rows.length, 1)
-  await change
+  await change.finished
   // a change that holds it for 3 s: the read gives up with a retryable refusal, quickly
-  const long = schemaChange(db, w.workspaceId, { userId: w.owner, principal: 'person' }, async c => { await c.tx.unsafe('select pg_sleep(3)') })
-  await pause(100)
+  const long = await holdSchemaLock(3)
   const started = performance.now()
   await assert.rejects(queryRecords(db, me, w.workspaceId, { table: notes.id }), (e: unknown) => e instanceof PlatformError && e.code === 'busy' && e.status === 503)
-  assert.ok(performance.now() - started < 2000)
+  const elapsed = performance.now() - started
+  assert.ok(elapsed < 2000, `busy after ${Math.round(elapsed)} ms`)
   // another workspace is not affected
   const other = await setup()
   assert.equal((await queryRecords(other.db, other.me, other.w.workspaceId, { table: other.notes.id })).rows.length, 1)
-  await long
+  await long.finished
   // while a reader holds the shared lock, a change does not get it and reports busy
   const holder = connect(undefined, 1)
   try {
