@@ -1,11 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { activationCheck, databaseGuard } from '../../app/server/src/db/activation.js'
+import { activationCheck, databaseGuard, platformLogin } from '../../app/server/src/db/activation.js'
 import { closeHost, host } from './host.js'
 
 const production = { RENDER_SERVICE_ID: 'test', PLATFORM_DATABASE_HIGH_WATER_BYTES: '1000' }
 const safe = { isolation_ok:true, search_ok:true, logging_ok:true, bytes:'999' }
 const unavailable = { status:503, code:'unavailable', message:'Platform is temporarily unavailable.' }
+
+test('a Platform-only login cannot silently change the target, transport or existing identity', () => {
+  const main='postgres://shared:mock@127.0.0.1:15432/control?sslmode=require'
+  const valid=main.replace('shared:mock','dedicated:marker')
+  assert.equal(platformLogin({DATABASE_URL:main}),undefined)
+  assert.equal(platformLogin({DATABASE_URL:main,PLATFORM_DATABASE_URL:valid}),valid)
+  for(const other of ['', 'bad marker', main, main.replace('shared','%73hared'),valid.replace('control','elsewhere'),
+    valid.replace('127.0.0.1','localhost'),valid.replace('15432','5432'),valid.replace('require','disable'),
+    valid+'&host=localhost',valid+'&sslmode=disable',valid+'&options=foo',valid.replace(':marker','')]){
+    assert.throws(()=>platformLogin({DATABASE_URL:main,PLATFORM_DATABASE_URL:other}),unavailable)
+  }
+})
 
 test('a missing or malformed production ceiling never opens the database', async () => {
   let calls = 0

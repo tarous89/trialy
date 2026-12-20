@@ -28,6 +28,24 @@ const statement = `select
 const unavailable = () => new PlatformError(503, 'unavailable', 'Platform is temporarily unavailable.')
 const positive = (s: unknown): s is string => typeof s === 'string' && /^[1-9][0-9]{0,18}$/.test(s)
 
+// An optional provider-managed login may have stricter log settings. It must
+// reach the same control database as Intel. Never fall back on a bad override.
+export function platformLogin(env: { DATABASE_URL?: string; PLATFORM_DATABASE_URL?: string } = process.env) {
+  const dedicated = env.PLATFORM_DATABASE_URL
+  if (dedicated === undefined) return undefined
+  try {
+    const main = new URL(env.DATABASE_URL ?? '')
+    const other = new URL(dedicated)
+    if (![main,other].every(u => ['postgres:', 'postgresql:'].includes(u.protocol)
+      && u.hostname && u.pathname.length > 1 && u.username && !u.hash
+      && [...u.searchParams.keys()].every(k => k === 'sslmode') && u.searchParams.getAll('sslmode').length <= 1)
+      || main.hostname !== other.hostname || (main.port || '5432') !== (other.port || '5432')
+      || main.pathname !== other.pathname || main.searchParams.get('sslmode') !== other.searchParams.get('sslmode')
+      || decodeURIComponent(main.username) === decodeURIComponent(other.username) || !other.password) throw unavailable()
+    return dedicated
+  } catch { throw unavailable() }
+}
+
 // The operator sets an absolute database-size ceiling below the provisioned disk,
 // allowing space for WAL, other databases and growth between samples. pg_database_size
 // is not free disk space. Provider capacity alerts and per-organization quotas still apply.

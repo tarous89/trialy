@@ -14,10 +14,10 @@ const root = new URL(
 const load = (path) => import(new URL('src/' + path + '.mjs', root))
 const postgres = createRequire(root.href + 'package.json')('postgres')
 const { Database } = await load('db/database')
-const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false, onnotice: () => {}, idle_timeout: 20 })
+const { databaseGuard, platformLogin } = await load('db/activation')
+const sql = postgres(platformLogin() ?? process.env.DATABASE_URL, { max: 1, prepare: false, onnotice: () => {}, idle_timeout: 20 })
 for (const type of [114, 3802]) sql.options.serializers[type] = (v) => (typeof v === 'string' ? v : JSON.stringify(v))
 const db = new Database(sql)
-const { databaseGuard } = await load('db/activation')
 const check = databaseGuard(db)
 const once = process.argv.includes('--once')
 let heavy,
