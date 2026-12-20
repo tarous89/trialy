@@ -42,7 +42,9 @@ export async function POST(request: NextRequest) {
     return reply(answer.body, answer.status)
   } catch (error) {
     if (error instanceof NextResponse) return error
-    console.error('[platform]', error instanceof Error ? error.message : error)
+    if (error instanceof Error && 'status' in error && error.status === 503)
+      return refuse(503, 'unavailable', 'Platform is temporarily unavailable.')
+    console.error('[platform] website request failed')
     return refuse(500, 'unavailable', 'TrialAgents could not complete the request. Try again.')
   }
 }

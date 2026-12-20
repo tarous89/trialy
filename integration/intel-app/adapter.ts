@@ -10,6 +10,7 @@ import { authenticatedUser, SESSION_COOKIE } from '@/app/lib/auth'
 import { stripeRequest } from '@/app/lib/stripe'
 import { sendContactNotification } from '@/app/lib/email'
 import { Database, type Sql } from './server/src/db/database.mjs'
+import { databaseGuard } from './server/src/db/activation.mjs'
 import { applySchema } from './server/src/workspace/provision.mjs'
 import { route } from './server/src/router/route.mjs'
 import { handleStripeEvent, type Billing } from './server/src/account/billing.mjs'
@@ -41,7 +42,8 @@ const noDelaySocket = ({ host, port, path: unixPath }: SocketOptions) => new Pro
   socket.once('error', reject)
 })
 
-const globalPlatform = globalThis as typeof globalThis & { trialagentsPlatform?: { platform: Platform; ready: Promise<void> | null } }
+type State = { platform: Platform; ready: Promise<void> | null; check: () => Promise<void> }
+const globalPlatform = globalThis as typeof globalThis & { trialagentsPlatform?: State }
 
 const stripe: Billing['stripe'] = {
   async request(pathname, form, idempotencyKey) {
@@ -53,7 +55,7 @@ const stripe: Billing['stripe'] = {
   },
 }
 
-function build(): { platform: Platform; ready: Promise<void> | null } {
+function build(): State {
   const sql = getSql()
   ;(sql.options as unknown as { socket?: unknown }).socket ??= noDelaySocket
   const db = new Database(sql as unknown as Sql)
@@ -74,13 +76,14 @@ function build(): { platform: Platform; ready: Promise<void> | null } {
     },
     billing: config ? { stripe, prices: config.prices, origin: PLATFORM_ORIGIN } : undefined,
   }
-  return { platform, ready: null }
+  return { platform, ready: null, check: databaseGuard(db) }
 }
 
 // The schema is applied once per process, lazily, under its own advisory lock, so a page
 // served before the worker thread has started cannot fail on a missing table.
 export async function platform(): Promise<Platform> {
   const state = (globalPlatform.trialagentsPlatform ??= build())
+  await state.check()
   state.ready ??= applySchema(state.platform.db, path.join(process.cwd(), 'app/lib/platform/server/schema')).catch(error => { state.ready = null; throw error })
   await state.ready
   return state.platform
@@ -115,7 +118,9 @@ export async function websiteCaller(request: CookieRequest): Promise<Caller | nu
 
 // One operation for a caller the route has authenticated.
 export async function runPlatform(caller: Caller | null, request: OperationRequest): Promise<OperationResponse> {
-  return route(await platform(), caller, request, (error, requestId) => console.error('[platform]', requestId, request.op, error instanceof Error ? error.message : error))
+  // The router supplies a validated UUID. Neither the operation name nor database
+  // exception text is safe to copy into the shared application log.
+  return route(await platform(), caller, request, (_error, requestId) => console.error('[platform] request failed', requestId))
 }
 
 // The Stripe webhook branch (5.4): true when the event was the Platform's.
