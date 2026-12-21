@@ -3,14 +3,14 @@ import React,{useEffect,useRef,useState} from 'react';
 import {usePlatformChrome} from './PlatformChrome.js';
 
 type Call=(name:string,args?:any)=>Promise<any>;
-type Level='edit'|'view'|'blocked';
+export type Level='edit'|'view'|'blocked';
 type Area='data'|'apps';
-const LEVELS:Level[]=['edit','view','blocked'],LABEL:Record<Level,string>={edit:'Edit',view:'View only',blocked:'Blocked'},RANK:Record<Level,number>={blocked:0,view:1,edit:2};
-const AREAS:{id:Area;name:string;what:string}[]=[{id:'data',name:'Data',what:'Reading and changing records'},{id:'apps',name:'Apps',what:platformBuild?'Building and changing apps':'Building and changing apps and automations'}];
+export const LEVELS:Level[]=['edit','view','blocked'],LABEL:Record<Level,string>={edit:'Edit',view:'View only',blocked:'Blocked'},RANK:Record<Level,number>={blocked:0,view:1,edit:2};
+export const AREAS:{id:Area;name:string;what:string}[]=[{id:'data',name:'Data',what:'Reading and changing records'},{id:'apps',name:'Apps',what:platformBuild?'Building and changing apps':'Building and changing apps and automations'}];
 const lower=(a:Level,b:Level):Level=>RANK[a]<RANK[b]?a:b;
 
 /** Loads the levels once and saves one change at a time; the result is said in the platform message. */
-function useAssistantLevels(call:Call,save:'set_assistant_maximum'|'set_my_assistant_limit',saved:(assistant:string,area:string,level:Level)=>string){
+export function useAssistantLevels(call:Call,save:'set_assistant_maximum'|'set_my_assistant_limit',saved:(assistant:string,area:string,level:Level)=>string){
  const [data,setData]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),chrome=usePlatformChrome(),seq=useRef(0);
  useEffect(()=>{const mine=++seq.current;call('read_assistant_levels').then(v=>{if(mine!==seq.current)return;/* An answer in an unexpected shape (an older server, a host without this call) must not take the page down. */if(Array.isArray(v?.assistants))setData(v);else setData({unavailable:true});}).catch(e=>{if(mine===seq.current)setError((e as Error).message);});return()=>{seq.current++;};},[]);
  async function change(assistant:any,current:Record<Area,Level>,area:Area,level:Level){
@@ -21,7 +21,7 @@ function useAssistantLevels(call:Call,save:'set_assistant_maximum'|'set_my_assis
  }
  return {data,error,busy,change};
 }
-function LevelSelect({label,value,options,disabled,onChange}:{label:string;value:Level;options:Level[];disabled:boolean;onChange:(level:Level)=>void}){
+export function LevelSelect({label,value,options,disabled,onChange}:{label:string;value:Level;options:Level[];disabled:boolean;onChange:(level:Level)=>void}){
  return <select aria-label={label} value={value} disabled={disabled} onChange={e=>onChange(e.target.value as Level)}>{options.map(l=><option key={l} value={l}>{LABEL[l]}</option>)}</select>;
 }
 function Grid({title,help,busy,children}:{title:string;help:string;busy:boolean;children:React.ReactNode}){
@@ -43,24 +43,6 @@ export function AssistantMaximums({call}:{call:Call}){
    ?<LevelSelect label={`${x.name}: ${a.name}`} value={x.maximum[a.id]} options={LEVELS} disabled={busy} onChange={level=>void change(x,x.maximum,a.id,level)}/>
    :<span className="ty-role">{LABEL[x.maximum[a.id] as Level]}</span>}</span>)}</div>)}
  </Grid>;
-}
-
-/**
- * A4 on the Access page: the organization maximum for the one assistant chosen in the
- * "Users and assistants" list. The grid under it shows what that maximum lets the assistant reach.
- */
-export function AssistantMaximum({call,assistant,disabled=false}:{call:Call;assistant:string;disabled?:boolean}){
- const {data,error,busy,change}=useAssistantLevels(call,'set_assistant_maximum',(name,area,level)=>`${name} is now ${LABEL[level]} for ${area.toLowerCase()} for everyone`);
- if(data?.unavailable)return null;
- if(error)return <p role="alert">{error}</p>;
- const x=data?.assistants.find((a:any)=>a.id===assistant);
- if(!x)return <p role="status">Loading assistant…</p>;
- return <section className="ty-assistant-maximum" aria-label={x.name+' limits'} aria-busy={busy}>
-  <div><h3>What {x.name} may do at most</h3><p>For anyone in your organization. {x.name} also never does more than the person it acts for{platformBuild?', and each person can set a tighter limit under Connectors':''}.</p></div>
-  <div className="ty-assistant-maximum-fields">{AREAS.map(a=><label key={a.id}><span>{a.name}<small>{a.what}</small></span>{data.canSetMaximum
-   ?<LevelSelect label={`${x.name}: ${a.name}`} value={x.maximum[a.id]} options={LEVELS} disabled={busy||disabled} onChange={level=>void change(x,x.maximum,a.id,level)}/>
-   :<span className="ty-role">{LABEL[x.maximum[a.id] as Level]}</span>}</label>)}</div>
- </section>;
 }
 
 /**
