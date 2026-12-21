@@ -52,6 +52,7 @@ export function PlatformSubscription({ api, workspaceId }: { api: Api; workspace
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
   const [retry, setRetry] = useState(0)
+  const [confirming, setConfirming] = useState(''), [notice, setNotice] = useState(''), [contacted, setContacted] = useState('')
   useEffect(() => {
     let active = true
     const params = new URLSearchParams({ workspaceId })
@@ -83,22 +84,53 @@ export function PlatformSubscription({ api, workspaceId }: { api: Api; workspace
     }
   }
 
+  // Startup and Business switch in place; Stripe prorates the difference.
+  async function change(plan: Plan) {
+    if (!data || busy) return
+    setBusy(plan.id); setError(''); setNotice('')
+    try {
+      await api('/api/account/subscription/change', 'POST', { organizationId: data.organizationId, workspaceId, plan: plan.id })
+      setConfirming(''); setNotice('Your organization is now on ' + plan.name + '.'); setRetry(n => n + 1)
+    } catch (e) { setError((e as Error).message) } finally { setBusy('') }
+  }
+  // Enterprise: the TrialAgents team is told and gets in touch.
+  async function contact() {
+    if (!data || busy) return
+    setBusy('enterprise'); setError('')
+    try {
+      const result = await api('/api/account/subscription/enterprise', 'POST', { organizationId: data.organizationId, workspaceId })
+      setContacted(result.email || 'sent')
+    } catch (e) { setError((e as Error).message) } finally { setBusy('') }
+  }
+
   const current = data?.plans.find(p => p.current)
   const rank = (id: string) => data?.plans.findIndex(p => p.id === id) ?? -1
   function action(plan: Plan) {
     if (plan.current) return <span className="ty-plan-cta ty-plan-cta--current">Current plan</span>
-    if (plan.action === 'contact') return <a className="ty-plan-cta" href="mailto:contact@trialagents.com?subject=TrialAgents%20Platform%20Enterprise">Contact us</a>
+    if (plan.action === 'contact') return <div className="ty-plan-action">
+        {contacted ? <p className="ty-plan-sent" role="status">Thanks. The TrialAgents team will be in touch{contacted.includes('@') ? ' at ' + contacted : ''} shortly.</p>
+          : <button className="ty-plan-cta" disabled={!!busy} onClick={() => void contact()}>{busy === 'enterprise' ? 'Sending…' : 'Contact sales'}</button>}
+      </div>
     if (!plan.action) return <span className="ty-plan-cta ty-plan-cta--muted">{current && rank(plan.id) < rank(current.id) ? 'Included in your plan' : 'Not available'}</span>
     const up = !current || rank(plan.id) > rank(current.id)
+    if (plan.action === 'change') return confirming === plan.id
+      ? <div className="ty-plan-action ty-plan-confirm" role="group" aria-label={'Confirm ' + plan.name}>
+        <p>{(up ? 'Upgrade' : 'Move') + ' to ' + plan.name}{plan.price ? ' for ' + money(plan.price) + ' a month' : ''}? Stripe {up ? 'charges' : 'credits'} the difference for the rest of this billing period.</p>
+        <div><button className="ty-plan-cta" disabled={!!busy} onClick={() => setConfirming('')}>Cancel</button>
+          <button className="ty-plan-cta ty-plan-cta--primary" disabled={!!busy} onClick={() => void change(plan)}>{busy === plan.id ? 'Changing…' : 'Confirm'}</button></div>
+      </div>
+      : <button className={'ty-plan-cta' + (up ? ' ty-plan-cta--primary' : '')} disabled={!!busy} onClick={() => { setNotice(''); setConfirming(plan.id) }}>
+        {(up ? 'Upgrade to ' : 'Change to ') + plan.name}</button>
     return <button className={'ty-plan-cta' + (up ? ' ty-plan-cta--primary' : '')} disabled={!!busy}
-      onClick={() => void go(plan.action === 'portal' ? 'portal' : 'checkout', plan.id)}>
-      {busy === plan.id ? 'Opening…' : plan.action === 'portal' ? (up ? 'Switch to ' : 'Change to ') + plan.name : 'Upgrade to ' + plan.name}
+      onClick={() => void go('checkout', plan.id)}>
+      {busy === plan.id ? 'Opening…' : 'Upgrade to ' + plan.name}
     </button>
   }
 
   return <div className="ty-billing">
     {error && <p role="alert" className="ty-billing-error">{error} {!data && <button className="ty-button" onClick={() => { setError(''); setRetry(n => n + 1) }}>Retry</button>}</p>}
     {!data && !error && <p role="status">Loading subscription…</p>}
+    {notice && <p role="status" className="ty-billing-notice">{notice}</p>}
     {data && <>
       <section className="ty-billing-summary" aria-label="Current subscription">
         <div className="ty-head">
@@ -137,7 +169,7 @@ export function PlatformSubscription({ api, workspaceId }: { api: Api; workspace
             <ul>{features(plan).map(f => <li key={f}><Check />{f}</li>)}</ul>
           </article>)}
         </div>
-        <p className="ty-billing-note">Prices exclude applicable taxes. Changes and cancellations are handled securely by Stripe.</p>
+        <p className="ty-billing-note">Prices exclude applicable taxes. Payments, invoices and cancellation are handled securely by Stripe under Manage billing.</p>
       </section>
     </>}
   </div>

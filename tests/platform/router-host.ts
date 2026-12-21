@@ -7,15 +7,16 @@ import '../../app/server/src/ops/index.js'
 
 export const CSRF = 'token'
 
-export function platformFor(db: Database, billing?: { prices: { startup?: string; business?: string } }): Platform {
+export function platformFor(db: Database, billing?: { sales?: (message: string) => void }): Platform {
   return {
     db, origin: 'https://platform.test', brand: 'TrialAgents', frameUrl: '/api/platform/file/frame?v=test',
     accounts: {
       saveName: async (userId, firstName, lastName) => { await db.run('update public.users set first_name = $2, last_name = $3 where id = $1', [userId, firstName, lastName]) },
       support: async () => 'support-1',
+      ...(billing?.sales ? { sales: async (_caller: unknown, message: string) => { billing.sales!(message) } } : {}),
     },
     billing: billing && {
-      prices: billing.prices, origin: 'https://platform.test',
+      origin: 'https://platform.test',
       stripe: { request: async path => (path === '/checkout/sessions' ? { url: 'https://stripe.test/checkout' } : {}) },
     },
   }

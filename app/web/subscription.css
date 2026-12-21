@@ -46,3 +46,8 @@
 .ty-workspace .ty-settings-page .ty-billing .ty-plan h3 { margin:4px 0 6px; font-size:18px }
 .ty-workspace .ty-settings-page .ty-billing .ty-plan-price { margin:18px 0; font-size:32px; color:#14262a; line-height:1 }
 .ty-workspace .ty-settings-page .ty-billing .ty-plan-tagline { margin:0 }
+.ty-workspace .ty-settings-page .ty-billing .ty-plan-action { display:grid; gap:10px }
+.ty-workspace .ty-settings-page .ty-billing .ty-plan-confirm p, .ty-workspace .ty-settings-page .ty-billing .ty-plan-sent { margin:0; font-size:13px; line-height:1.5; color:var(--plan-muted) }
+.ty-workspace .ty-settings-page .ty-billing .ty-plan-sent { padding:10px 12px; border-radius:10px; background:#e3f1ea; color:#0b5e43 }
+.ty-workspace .ty-settings-page .ty-billing .ty-plan-confirm > div { display:flex; gap:8px }
+.ty-workspace .ty-settings-page .ty-billing-notice { margin:0 0 16px; padding:10px 14px; border-radius:10px; background:#e3f1ea; color:#0b5e43 }

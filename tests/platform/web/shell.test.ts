@@ -15,7 +15,7 @@ after(closeHost)
 test('website on the rebuilt core', async t => {
   const { db } = await host()
   const { owner, member, w, tables } = await homeScenario(db)
-  const platform = platformFor(db, { prices: { startup: 'test-a', business: 'test-b' } })
+  const platform = platformFor(db, {})
   let user = owner
   const browser = await chromium.launch({ executablePath: process.env.PLATFORM_CHROMIUM || undefined })
   t.after(() => browser.close())
@@ -135,7 +135,10 @@ test('website on the rebuilt core', async t => {
   for (const plan of ['Startup', 'Business', 'Enterprise']) {
     await page.getByRole('heading', { name: plan, exact: true }).waitFor({ timeout: 3000 })
   }
-  assert.equal((await page.getByRole('link', {name:'Contact us'}).getAttribute('href'))?.startsWith('mailto:'), true)
+  // Enterprise: the team is told, and the person reads that it will be in touch, without leaving the page
+  await page.getByRole('button', { name: 'Contact sales' }).click()
+  await page.getByRole('status').filter({ hasText: 'The TrialAgents team will be in touch' }).waitFor()
+  assert.equal(await page.getByRole('link', { name: /Contact/ }).count(), 0)
   // Use the real nested sandbox, SDK, router, approval and write path.
   const draft = await call(platform, owner, 'write_app', {
     name: 'Browser sponsors', connections: { sponsors: tables.companies.id },

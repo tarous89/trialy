@@ -8,7 +8,8 @@ import { accountWorkspaces, addWorkspace, initializeAccount, renameOrganization,
 import { listMembers, previewRemoval, removeMember, setOrganizationRole } from '../account/members.js'
 import { acceptInvitation, createInvitation, listInvitations, readInvitation, revokeInvitation, type Invitation } from '../account/invitations.js'
 import { readSubscription } from '../account/subscription.js'
-import { finishCheckout, openPortal, startCheckout } from '../account/billing.js'
+import { changePlan, finishCheckout, openPortal, startCheckout } from '../account/billing.js'
+import { readPlans } from '../account/plans.js'
 
 // `ai_enabled` is read by the interface's workspace switcher; assistants are limited by
 // the two levels of 9.1 rule 5 now, never switched off per workspace.
@@ -113,6 +114,39 @@ define({
     run: async (context, input) => {
       const org = await organizationOf(context, input)
       return startCheckout(context.db, billingOf(context), context.caller, org.id, String(input.plan ?? ''), org.workspaceId)
+    },
+  },
+
+  // POST /api/account/subscription/change {plan}: Startup and Business, in place, prorated.
+  change_subscription_plan: {
+    scope: 'account', write: true, website: true,
+    run: async (context, input) => {
+      const org = await organizationOf(context, input)
+      return changePlan(context.db, billingOf(context), context.caller.userId, org.id, String(input.plan ?? ''))
+    },
+  },
+
+  // POST /api/account/subscription/enterprise: tells the TrialAgents team, who get in touch.
+  // Once a day per organization; later requests answer that the team already knows.
+  request_enterprise_plan: {
+    scope: 'account', write: true, website: true,
+    run: async (context, input) => {
+      const org = await organizationOf(context, input)
+      if (org.role !== 'owner') fail(403, 'owner_required', 'Only organization owners can manage billing')
+      const [recent] = await context.db.run("select 1 from platform.org_audit where org_id = $1 and action = 'enterprise.request' and at > now() - interval '1 day' limit 1", [org.id])
+      if (!recent) {
+        const { current } = await readPlans(context.db, context.caller.userId, org.id)
+        const u = current.usage
+        const accounts = context.platform.accounts
+        const tell = (message: string) => accounts.sales ? accounts.sales(context.caller, message) : accounts.support(context.caller, 'Enterprise plan request', message)
+        await tell(
+          `${context.caller.email} asked about the Enterprise plan for the organization "${org.name}" (${org.id}).\n` +
+          `Current plan: ${current.plan}. Use: ${u.members} members, ${u.apps} apps, ${u.externalEmails} external emails today.\n` +
+          (typeof input.message === 'string' && input.message.trim() ? `\nMessage: ${text(input.message, 'message', 2000)}\n` : ''))
+        await context.db.run("insert into platform.org_audit(org_id, user_id, principal, action, detail) values ($1, $2, 'person', 'enterprise.request', $3::jsonb)",
+          [org.id, context.caller.userId, JSON.stringify({ plan: current.plan })])
+      }
+      return { requested: true, email: context.caller.email }
     },
   },
 

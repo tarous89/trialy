@@ -77,8 +77,13 @@ function build(): State {
         await sendContactNotification({ name, email: caller.email, message: `[TrialAgents Platform] ${subject}\n\n${message}`, interest: 'general', formType: 'support', source: 'platform_app_support', page: PLATFORM_ORIGIN + '/?tab=access&settings=support' })
         return createHash('sha256').update(caller.userId + Date.now()).digest('hex').slice(0, 32)
       },
+      // Enterprise requests reach the admins as TrialAgents Platform sales interest.
+      async sales(caller, message) {
+        const name = [caller.firstName, caller.lastName].filter(Boolean).join(' ') || caller.email
+        await sendContactNotification({ name, email: caller.email, message: `[TrialAgents Platform] Enterprise plan request\n\n${message}`, interest: 'general', formType: 'sales', source: 'platform_sales', page: PLATFORM_ORIGIN + '/?tab=access&settings=subscription' })
+      },
     },
-    billing: config ? { stripe, prices: config.prices, origin: PLATFORM_ORIGIN } : undefined,
+    billing: config ? { stripe, origin: PLATFORM_ORIGIN } : undefined,
   }
   return { platform, ready: null, check: databaseGuard(db) }
 }

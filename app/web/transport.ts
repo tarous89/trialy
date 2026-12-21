@@ -27,6 +27,8 @@ const routes: Record<string, string> = {
   'GET /api/account/subscription': 'read_subscription',
   'POST /api/account/subscription/checkout': 'start_subscription_checkout',
   'POST /api/account/subscription/portal': 'open_subscription_portal',
+  'POST /api/account/subscription/change': 'change_subscription_plan',
+  'POST /api/account/subscription/enterprise': 'request_enterprise_plan',
   'GET /api/invitation': 'read_invitation',
   'POST /api/invitation': 'accept_invitation',
   'GET /members': 'list_members',
