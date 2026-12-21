@@ -18,7 +18,7 @@ export type Subscription = {
   endsAtPeriodEnd: boolean
   limits: Limits
   usage: Record<keyof Limits, number>
-  plans: { id: string; name: string; price: Money | null; limits: Limits; current: boolean; action: 'checkout' | 'portal' | 'contact' | null }[]
+  plans: { id: string; name: string; price: Money | null; limits: Limits; current: boolean; action: 'checkout' | 'change' | 'contact' | null }[]
 }
 
 const money = (plan: Plan | undefined): Money | null =>
@@ -30,7 +30,7 @@ export async function readSubscription(db: Database, userId: string, organizatio
   const subscribed = current.billing?.subscribed === true
   const renews = current.billing?.renewsAt ? Math.floor(new Date(current.billing.renewsAt).getTime() / 1000) : null
   const price = current.plan === 'enterprise' ? null : money(own)
-  const sold = (id: string) => (id === 'startup' || id === 'business') && !!billing?.prices[id]
+  const sold = (id: string) => (id === 'startup' || id === 'business') && !!billing && (plans.find(p => p.id === id)?.priceCents ?? 0) > 0
   return {
     organizationId: organization.id, organization: organization.name,
     plan: current.plan, planName: own?.name ?? current.plan, status: subscribed ? current.billing!.status : null,
@@ -46,7 +46,7 @@ export async function readSubscription(db: Database, userId: string, organizatio
     // moving down from a paid plan is done in Stripe's portal from the current plan's card.
     plans: plans.map(plan => ({
       id: plan.id, name: plan.name, price: money(plan), limits: plan.limits, current: plan.id === current.plan,
-      action: plan.id === 'free' ? null : plan.id === 'enterprise' ? 'contact' : current.plan === 'enterprise' || plan.id === current.plan || !sold(plan.id) ? null : subscribed ? 'portal' : 'checkout',
+      action: plan.id === 'free' ? null : plan.id === 'enterprise' ? 'contact' : current.plan === 'enterprise' || plan.id === current.plan || !sold(plan.id) ? null : subscribed ? 'change' : 'checkout',
     })),
   }
 }

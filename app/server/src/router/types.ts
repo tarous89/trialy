@@ -23,6 +23,8 @@ export type Caller = {
 export type Accounts = {
   saveName: (userId: string, firstName: string, lastName: string) => Promise<void>
   support: (caller: Caller, subject: string, message: string) => Promise<string>
+  // An Enterprise request to the TrialAgents team (their sales inbox); support is the fallback.
+  sales?: (caller: Caller, message: string) => Promise<void>
 }
 
 // What the host provides (integration/intel-app/adapter.ts).

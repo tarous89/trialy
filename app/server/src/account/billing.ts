@@ -1,13 +1,16 @@
 // Billing through Stripe (5.4), on Intel's shared set-up. The Platform never trusts the
 // order of webhook events: for any subscription event it reads the subscription's current
 // state from Stripe and applies that. Returning from checkout and a daily job run the
-// same reconciliation.
+// same reconciliation. Like Intel's other subscriptions, the price is set inline from the
+// plan's amount in platform.plans; only Intel's STRIPE_MODE and secret key are configured.
+// Each paid plan is one Stripe product with a fixed id, created on first use, which is how
+// a subscription's plan is recognised.
 import type { Database } from '../db/database.js'
 import { fail, forbidden, notFound } from '../db/errors.js'
 
 // The host's Stripe access: GET without a form, POST with one. Answers the parsed body.
 export type Stripe = { request: (path: string, form?: Record<string, string>, idempotencyKey?: string) => Promise<Record<string, any>> }
-export type Billing = { stripe: Stripe; prices: { startup?: string; business?: string }; origin: string }
+export type Billing = { stripe: Stripe; origin: string }
 type PaidPlan = 'startup' | 'business'
 
 const subscriptionUrl = (billing: Billing, workspaceId?: string) =>
@@ -15,14 +18,36 @@ const subscriptionUrl = (billing: Billing, workspaceId?: string) =>
 
 const LIVE = new Set(['active', 'trialing', 'past_due'])
 const METADATA = 'platform_organization'
+export const PRODUCT: Record<PaidPlan, string> = { startup: 'trialagents_platform_startup', business: 'trialagents_platform_business' }
+const isPaid = (plan: string): plan is PaidPlan => plan === 'startup' || plan === 'business'
 
-// The plan a subscription stands for now: the plan whose price it holds while it is
-// live; Free when it has ended, is unpaid, or holds a price the Platform does not sell.
-function planOf(billing: Billing, subscription: Record<string, any>): 'free' | PaidPlan {
+// The plan's Stripe product, created once with its fixed id (an existing one is kept).
+async function product(billing: Billing, plan: PaidPlan, name: string): Promise<string> {
+  const id = PRODUCT[plan]
+  try { await billing.stripe.request('/products/' + id); return id } catch { /* not created yet */ }
+  try {
+    await billing.stripe.request('/products', { id, name: 'TrialAgents Platform ' + name, 'metadata[platform_plan]': plan }, 'platform-product-' + id)
+  } catch { await billing.stripe.request('/products/' + id) } // created meanwhile, or Stripe is unavailable
+  return id
+}
+
+// The amount a paid plan costs now, from platform.plans.
+async function priceOf(db: Database, plan: PaidPlan): Promise<{ name: string; amount: number; currency: string }> {
+  const [row] = await db.run('select name, price_cents, currency from platform.plans where id = $1', [plan])
+  if (!row || !(Number(row.price_cents) > 0)) fail(503, 'billing_unavailable', 'Subscriptions are not available at the moment')
+  return { name: String(row.name), amount: Number(row.price_cents), currency: String(row.currency).toLowerCase() }
+}
+
+// The plan a subscription stands for now: the plan whose product it holds while it is
+// live; Free when it has ended, is unpaid, or holds a product the Platform does not sell.
+function planOf(subscription: Record<string, any>): 'free' | PaidPlan {
   if (!LIVE.has(String(subscription.status))) return 'free'
-  const held = new Set<string>((subscription.items?.data ?? []).map((item: { price?: { id?: string } }) => String(item.price?.id)))
-  if (billing.prices.business && held.has(billing.prices.business)) return 'business'
-  if (billing.prices.startup && held.has(billing.prices.startup)) return 'startup'
+  const held = new Set<string>((subscription.items?.data ?? []).map((item: { price?: { product?: string | { id?: string } } }) => {
+    const p = item.price?.product
+    return String(typeof p === 'object' && p ? p.id : p)
+  }))
+  if (held.has(PRODUCT.business)) return 'business'
+  if (held.has(PRODUCT.startup)) return 'startup'
   return 'free'
 }
 
@@ -31,7 +56,7 @@ export async function reconcileSubscription(db: Database, billing: Billing, subs
   const subscription = await billing.stripe.request(`/subscriptions/${encodeURIComponent(subscriptionId)}`)
   const orgId = subscription.metadata?.[METADATA]
   if (typeof orgId !== 'string' || !/^[0-9a-f-]{36}$/.test(orgId)) return null
-  const plan = planOf(billing, subscription)
+  const plan = planOf(subscription)
   const ended = !LIVE.has(String(subscription.status))
   const state = {
     customer: String(subscription.customer ?? ''), subscription: ended ? undefined : String(subscription.id), status: String(subscription.status),
@@ -87,15 +112,19 @@ async function ownedOrganization(db: Database, userId: string, orgId: string): P
 // Starts checkout for one organization. The organization id is set on the subscription
 // itself, because later subscription events carry the subscription's metadata.
 export async function startCheckout(db: Database, billing: Billing, user: { userId: string; email: string }, orgId: string, plan: string, workspaceId?: string): Promise<{ url: string }> {
-  if (plan !== 'startup' && plan !== 'business') fail(400, 'invalid_input', 'Choose the Startup or the Business plan')
-  const price = billing.prices[plan as PaidPlan]
-  if (!price) fail(503, 'billing_unavailable', 'Subscriptions are not available at the moment')
+  if (!isPaid(plan)) fail(400, 'invalid_input', 'Choose the Startup or the Business plan')
   const org = await ownedOrganization(db, user.userId, orgId)
   if (org.plan === 'enterprise') fail(409, 'conflict', 'This organization has an Enterprise agreement')
-  if (org.billing?.subscription) fail(409, 'conflict', 'This organization already has a subscription. Use Manage subscription to change it.')
+  if (org.billing?.subscription) fail(409, 'conflict', 'This organization already has a subscription. Change the plan from its card.')
+  const price = await priceOf(db, plan as PaidPlan)
+  const id = await product(billing, plan as PaidPlan, price.name)
   const back = subscriptionUrl(billing, workspaceId)
   const session = await billing.stripe.request('/checkout/sessions', {
-    mode: 'subscription', 'line_items[0][price]': price as string, 'line_items[0][quantity]': '1',
+    mode: 'subscription', 'line_items[0][quantity]': '1',
+    'line_items[0][price_data][currency]': price.currency, 'line_items[0][price_data][unit_amount]': String(price.amount),
+    'line_items[0][price_data][recurring][interval]': 'month', 'line_items[0][price_data][tax_behavior]': 'exclusive',
+    'line_items[0][price_data][product]': id,
+    'automatic_tax[enabled]': 'true', 'tax_id_collection[enabled]': 'true', billing_address_collection: 'required',
     success_url: `${back}&checkout=done&session={CHECKOUT_SESSION_ID}`, cancel_url: back,
     client_reference_id: orgId, [`metadata[${METADATA}]`]: orgId, [`subscription_data[metadata][${METADATA}]`]: orgId,
     ...(org.billing?.customer ? { customer: org.billing.customer } : { customer_email: user.email }),
@@ -114,7 +143,30 @@ export async function finishCheckout(db: Database, billing: Billing, userId: str
   return result && { plan: result.plan }
 }
 
-// Changing between Startup and Business, and cancelling, go through Stripe's portal.
+// Changing between Startup and Business: the subscription's item moves to the other plan's
+// product at that plan's amount, prorated, and the organization follows at once.
+export async function changePlan(db: Database, billing: Billing, userId: string, orgId: string, plan: string): Promise<{ plan: string }> {
+  if (!isPaid(plan)) fail(400, 'invalid_input', 'Choose the Startup or the Business plan')
+  const org = await ownedOrganization(db, userId, orgId)
+  if (org.plan === 'enterprise') fail(409, 'conflict', 'This organization has an Enterprise agreement')
+  const subscriptionId = org.billing?.subscription
+  if (!subscriptionId) fail(409, 'conflict', 'This organization has no subscription to change')
+  if (org.plan === plan) return { plan }
+  const subscription = await billing.stripe.request(`/subscriptions/${encodeURIComponent(subscriptionId!)}`)
+  const item = subscription.items?.data?.[0]?.id
+  if (!LIVE.has(String(subscription.status)) || typeof item !== 'string') fail(409, 'conflict', 'This subscription cannot be changed. Open Manage billing.')
+  const price = await priceOf(db, plan as PaidPlan)
+  const id = await product(billing, plan as PaidPlan, price.name)
+  await billing.stripe.request(`/subscriptions/${encodeURIComponent(subscriptionId!)}`, {
+    'items[0][id]': item, 'items[0][price_data][currency]': price.currency, 'items[0][price_data][unit_amount]': String(price.amount),
+    'items[0][price_data][recurring][interval]': 'month', 'items[0][price_data][tax_behavior]': 'exclusive', 'items[0][price_data][product]': id,
+    proration_behavior: 'create_prorations',
+  })
+  const result = await reconcileSubscription(db, billing, subscriptionId!)
+  return { plan: result?.plan ?? plan }
+}
+
+// Payment details, invoices and cancelling go through Stripe's portal.
 export async function openPortal(db: Database, billing: Billing, userId: string, orgId: string, workspaceId?: string): Promise<{ url: string }> {
   const org = await ownedOrganization(db, userId, orgId)
   if (!org.billing?.customer) fail(409, 'conflict', 'This organization has no subscription to manage')

@@ -44,24 +44,14 @@ test('public plugin links reach help or the published policy before the signed-o
   assert.equal(platformInformation('constructor'), null)
 })
 
-test('checkout and reconciliation select one complete Stripe environment', () => {
-  const live = {
-    STRIPE_SECRET_KEY: 'sk_live_fixture', PLATFORM_STRIPE_PRICE_STARTUP: 'price_a',
-    PLATFORM_STRIPE_PRICE_BUSINESS: 'price_b',
-  }
-  const both = {
-    ...live, STRIPE_SECRET_KEY_TEST: 'sk_test_fixture', PLATFORM_STRIPE_PRICE_STARTUP_TEST: 'price_c',
-    PLATFORM_STRIPE_PRICE_BUSINESS_TEST: 'price_d',
-  }
-  assert.deepEqual(stripeConfig({ ...both, STRIPE_MODE: ' TEST ' }),
-    { key: 'sk_test_fixture', prices: { startup: 'price_c', business: 'price_d' } })
-  assert.deepEqual(stripeConfig({ ...both, STRIPE_MODE: 'live' }),
-    { key: 'sk_live_fixture', prices: { startup: 'price_a', business: 'price_b' } })
+test('checkout and reconciliation use Intel\'s Stripe mode and key, never another environment\'s', () => {
+  const both = { STRIPE_SECRET_KEY: 'sk_live_fixture', STRIPE_SECRET_KEY_TEST: 'sk_test_fixture' }
+  assert.deepEqual(stripeConfig({ ...both, STRIPE_MODE: ' TEST ' }), { key: 'sk_test_fixture' })
+  assert.deepEqual(stripeConfig({ ...both, STRIPE_MODE: 'live' }), { key: 'sk_live_fixture' })
   assert.equal(stripeConfig(both), undefined)
-  assert.equal(stripeConfig({ ...live, STRIPE_MODE: 'test' }), undefined)
-  assert.equal(stripeConfig({ ...both, STRIPE_MODE: 'test', STRIPE_SECRET_KEY_TEST: live.STRIPE_SECRET_KEY }), undefined)
-  assert.equal(stripeConfig({ ...both, STRIPE_MODE: 'test', PLATFORM_STRIPE_PRICE_BUSINESS_TEST: '' }), undefined)
-  assert.equal(stripeConfig({ ...both, STRIPE_MODE: 'live', PLATFORM_STRIPE_PRICE_BUSINESS: 'price_a' }), undefined)
+  assert.equal(stripeConfig({ STRIPE_SECRET_KEY: 'sk_live_fixture', STRIPE_MODE: 'test' }), undefined)
+  assert.equal(stripeConfig({ ...both, STRIPE_MODE: 'test', STRIPE_SECRET_KEY_TEST: 'sk_live_fixture' }), undefined)
+  assert.equal(stripeConfig({ ...both, STRIPE_MODE: 'live', STRIPE_SECRET_KEY: '' }), undefined)
 })
 
 test('MCP staging preserves sibling handlers, upgrades old staging and refuses a changed chain', async t => {

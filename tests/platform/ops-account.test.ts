@@ -93,7 +93,7 @@ test('team: invitation with grants, members list, owner role, removal', async ()
 
 test('subscription: owners on the website read the plan, its use and the plans on offer', async () => {
   const { db } = await host()
-  const platform = platformFor(db, { prices: { startup: 'price_s', business: 'price_b' } })
+  const platform = platformFor(db, {})
   const owner = caller(await newAccount(db, 'owner'))
   await call(platform, owner, 'initialize_account')
   const read = await call(platform, owner, 'read_subscription')
@@ -110,13 +110,14 @@ test('subscription: owners on the website read the plan, its use and the plans o
 
 test('checkout returns to the selected workspace and rejects a conflicting organization', async () => {
   const { db } = await host()
-  const platform = platformFor(db, { prices: { startup: 'test-price' } })
+  const platform = platformFor(db, {})
   const owner = caller(await newAccount(db, 'billing'))
   const first = await call(platform, owner, 'initialize_account')
   const [workspace] = (first.body as { workspaces: { id: string; organizationId: string }[] }).workspaces
   const input = { workspaceId: workspace.id, organizationId: workspace.organizationId, plan: 'startup' }
   let requests = 0
-  platform.billing!.stripe.request = async (_path, form) => {
+  platform.billing!.stripe.request = async (path, form) => {
+    if (path.startsWith('/products')) return { id: path.split('/')[2] }
     requests++
     for (const key of ['success_url', 'cancel_url']) {
       const back = new URL(form![key])
@@ -149,4 +150,33 @@ test('organization name: an owner renames it on the website; members and assista
   assert.deepEqual(await names(colleague), ['Acme Bio'])
   const audit = await db.run("select user_id, detail from platform.org_audit where org_id = $1 and action = 'organization.rename'", [workspace.organizationId])
   assert.deepEqual(audit.map(r => [r.user_id, r.detail]), [[owner.userId, { from: "Namer's organization", to: 'Acme Bio' }]])
+})
+
+test('Enterprise: an owner asks once and the TrialAgents team is told; the person is told the team will be in touch', async () => {
+  const { db } = await host()
+  const sent: string[] = []
+  const platform = platformFor(db, { sales: message => { sent.push(message) } })
+  const owner = caller(await newAccount(db, 'enterprise'))
+  const first = await call(platform, owner, 'initialize_account')
+  const [workspace] = (first.body as { workspaces: { id: string; organizationId: string }[] }).workspaces
+  const input = { workspaceId: workspace.id, organizationId: workspace.organizationId }
+  const asked = await call(platform, owner, 'request_enterprise_plan', input)
+  assert.equal(asked.status, 200)
+  assert.deepEqual(asked.body, { requested: true, email: owner.email })
+  assert.equal(sent.length, 1)
+  assert.match(sent[0], /Enterprise plan/)
+  assert.match(sent[0], new RegExp(owner.email.replace(/[.]/g, '\\.')))
+  assert.match(sent[0], /Current plan: free/)
+  // a second request the same day tells the person the same, without a second notification
+  assert.equal((await call(platform, owner, 'request_enterprise_plan', input)).status, 200)
+  assert.equal(sent.length, 1)
+  const [audit] = await db.run("select count(*)::int as n from platform.org_audit where org_id = $1 and action = 'enterprise.request'", [workspace.organizationId])
+  assert.equal(audit.n, 1)
+  // members do not ask for the organization; assistants never do
+  const invited = await call(platform, owner, 'create_invitation', { label: 'Colleague', role: 'viewer', days: 7, confirmed: true }, { workspace: workspace.id })
+  const member = caller(await newAccount(db, 'enterprise-member'))
+  await call(platform, member, 'accept_invitation', { token: (invited.body as { path: string }).path.slice(6), confirmed: true })
+  assert.equal((await call(platform, member, 'request_enterprise_plan', { organizationId: workspace.organizationId })).status, 403)
+  assert.equal((await call(platform, { ...owner, channel: 'panel-chatgpt', principal: 'chatgpt' }, 'request_enterprise_plan', input)).status, 403)
+  assert.equal(sent.length, 1)
 })

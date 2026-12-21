@@ -3,7 +3,7 @@ import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import { asWorkspace, closeHost, host, newAccount, newWorkspace } from './host.js'
 import { acceptInvitation, createInvitation, listInvitations, readInvitation, revokeInvitation } from '../../app/server/src/account/invitations.js'
-import { handleStripeEvent, startCheckout, openPortal, type Billing } from '../../app/server/src/account/billing.js'
+import { changePlan, handleStripeEvent, startCheckout, openPortal, PRODUCT, type Billing } from '../../app/server/src/account/billing.js'
 import { readPlans, refuseForPlan } from '../../app/server/src/account/plans.js'
 import { countFlights } from '../../app/server/src/db/database.js'
 import { PlatformError, stateOf } from '../../app/server/src/db/errors.js'
@@ -127,35 +127,54 @@ function refuseForPlanMessage(error: unknown): string {
 // A stand-in for Stripe that holds subscriptions and answers like its API.
 function fakeStripe() {
   const subscriptions = new Map<string, Record<string, any>>()
+  const products = new Set<string>()
+  const forms: Record<string, string>[] = []
   const calls: string[] = []
   const billing: Billing = {
-    origin: 'https://platform.example.invalid', prices: { startup: 'price_startup', business: 'price_business' },
+    origin: 'https://platform.example.invalid',
     stripe: { request: async (path, form) => {
       calls.push(path)
+      if (form) forms.push(form)
       if (path === '/checkout/sessions') return { id: 'cs_1', url: 'https://checkout.example.invalid/cs_1', form }
       if (path === '/billing_portal/sessions') return { url: 'https://portal.example.invalid/' + form?.customer }
+      if (path.startsWith('/products')) {
+        const id = form?.id ?? path.split('/')[2]
+        if (!form && !products.has(id)) throw new Error('no such product')
+        if (form) products.add(id)
+        return { id }
+      }
       const found = subscriptions.get(path.replace('/subscriptions/', ''))
       if (!found) throw new Error('no such subscription')
+      if (form) {
+        // an item's price changed in place, as Stripe does with price_data
+        const product = form['items[0][price_data][product]']
+        found.items.data[0].price = { product, unit_amount: Number(form['items[0][price_data][unit_amount]']) }
+      }
       return found
     } },
   }
-  return { billing, subscriptions, calls }
+  return { billing, subscriptions, calls, forms }
 }
 
 test('a Stripe subscription moves an organization to Startup and its end moves it back to Free, whatever the order of events', async () => {
   const { db } = await host()
   const w = await newWorkspace(db)
-  const { billing, subscriptions } = fakeStripe()
+  const { billing, subscriptions, calls, forms } = fakeStripe()
   const owner = { userId: w.owner, email: 'owner@example.invalid' }
-  const checkout = await startCheckout(db, billing, owner, w.orgId, 'startup') as { url: string; form?: Record<string, string> }
+  const checkout = await startCheckout(db, billing, owner, w.orgId, 'startup')
   assert.match(checkout.url, /^https:\/\/checkout\.example\.invalid\//)
+  // the price is set inline from the plan, under a Platform product made once
+  const sent = forms.at(-1)!
+  assert.deepEqual([sent['line_items[0][price_data][unit_amount]'], sent['line_items[0][price_data][currency]'], sent['line_items[0][price_data][product]']],
+    ['19500', 'usd', PRODUCT.startup])
+  assert.deepEqual(calls.filter(c => c.startsWith('/products')), ['/products/' + PRODUCT.startup, '/products'])
   const member = await newAccount(db, 'member')
   await db.run("insert into platform.org_members(org_id, user_id, role) values ($1, $2, 'member')", [w.orgId, member.userId])
   await assert.rejects(startCheckout(db, billing, { userId: member.userId, email: member.email }, w.orgId, 'startup'), refused('forbidden'))
   await assert.rejects(startCheckout(db, billing, owner, w.orgId, 'enterprise'), refused('invalid_input'))
 
-  const sub = (status: string, price = 'price_startup') => ({ id: 'sub_' + w.orgId, status, customer: 'cus_1', metadata: { platform_organization: w.orgId },
-    items: { data: [{ price: { id: price } }] }, current_period_end: 1800000000, cancel_at_period_end: false })
+  const sub = (status: string, plan: 'startup' | 'business' = 'startup') => ({ id: 'sub_' + w.orgId, status, customer: 'cus_1', metadata: { platform_organization: w.orgId },
+    items: { data: [{ id: 'si_1', price: { product: PRODUCT[plan] } }] }, current_period_end: 1800000000, cancel_at_period_end: false })
   const event = (id: string, type: string, object: Record<string, any>) => ({ id: `${id}_${w.orgId}`, type, data: { object } })
   const plan = async () => String((await db.run('select plan from platform.organizations where id = $1', [w.orgId]))[0].plan)
 
@@ -175,15 +194,19 @@ test('a Stripe subscription moves an organization to Startup and its end moves i
   assert.match((await openPortal(db, billing, w.owner, w.orgId)).url, /cus_1$/)
   await assert.rejects(startCheckout(db, billing, owner, w.orgId, 'business'), refused('conflict'))
 
-  // a change of price in the portal, then an old "updated" event arriving late
-  subscriptions.set('sub_' + w.orgId, sub('active', 'price_business'))
-  await handleStripeEvent(db, billing, event('evt_5', 'customer.subscription.updated', sub('active', 'price_business')))
-  await handleStripeEvent(db, billing, event('evt_late', 'customer.subscription.updated', sub('active', 'price_startup')))
+  // a change of plan in the app, then an old "updated" event arriving late
+  await assert.rejects(changePlan(db, billing, member.userId, w.orgId, 'business'), refused('forbidden'))
+  await assert.rejects(changePlan(db, billing, w.owner, w.orgId, 'enterprise'), refused('invalid_input'))
+  assert.deepEqual(await changePlan(db, billing, w.owner, w.orgId, 'business'), { plan: 'business' })
+  assert.equal(subscriptions.get('sub_' + w.orgId)!.items.data[0].price.unit_amount, 49500)
+  assert.equal(await plan(), 'business')
+  await handleStripeEvent(db, billing, event('evt_5', 'customer.subscription.updated', sub('active', 'business')))
+  await handleStripeEvent(db, billing, event('evt_late', 'customer.subscription.updated', sub('active', 'startup')))
   assert.equal(await plan(), 'business')
 
   // the end of the subscription, with the earlier events delivered once more afterwards
-  subscriptions.set('sub_' + w.orgId, sub('canceled', 'price_business'))
-  await handleStripeEvent(db, billing, event('evt_6', 'customer.subscription.deleted', sub('canceled', 'price_business')))
+  subscriptions.set('sub_' + w.orgId, sub('canceled', 'business'))
+  await handleStripeEvent(db, billing, event('evt_6', 'customer.subscription.deleted', sub('canceled', 'business')))
   assert.equal(await plan(), 'free')
   await handleStripeEvent(db, billing, event('evt_7', 'customer.subscription.updated', sub('active')))
   assert.equal(await plan(), 'free')
