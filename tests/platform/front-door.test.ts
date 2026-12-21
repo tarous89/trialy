@@ -14,5 +14,5 @@ test('the Platform host only forwards its own API, the session endpoints and sta
     assert.equal(platformRoute(path,'GET'),undefined)
   }
   assert.equal(platformRoute('/api/platform','DELETE'),undefined)
-  assert.equal(stripeConfig({PLATFORM_DATABASE_LOG_POLICY:'render-managed',STRIPE_MODE:'test',STRIPE_SECRET_KEY_TEST:'sk_test_fixture',PLATFORM_STRIPE_PRICE_STARTUP_TEST:'price_a',PLATFORM_STRIPE_PRICE_BUSINESS_TEST:'price_b'}),undefined)
+  assert.deepEqual(stripeConfig({PLATFORM_DATABASE_LOG_POLICY:'render-managed',STRIPE_MODE:'test',STRIPE_SECRET_KEY_TEST:'sk_test_fixture',PLATFORM_STRIPE_PRICE_STARTUP_TEST:'price_a',PLATFORM_STRIPE_PRICE_BUSINESS_TEST:'price_b'}),{key:'sk_test_fixture',prices:{startup:'price_a',business:'price_b'}})
 })
