@@ -10,6 +10,7 @@ const pages = {
     body: `<p>Organize your team’s projects, apps and records in one workspace. Start with a catalog app or build a tracker around a table you already use.</p>
       <h2>Work from the same records</h2>
       <p>Use the website to set who can see or edit each app. Connect ChatGPT or Claude to work with the records you have permission to use.</p>
+      <p>Atlas Consulting publishes TrialAgents Platform. See <a href="/connectors">how to connect an assistant</a> or <a href="/support">contact support</a>.</p>
       <a class="action" href="/">Open the platform</a>`,
   },
   connectors: {

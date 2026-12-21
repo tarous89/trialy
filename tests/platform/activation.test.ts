@@ -7,6 +7,22 @@ const production = { RENDER_SERVICE_ID: 'test', PLATFORM_DATABASE_HIGH_WATER_BYT
 const safe = { isolation_ok:true, search_ok:true, logging_ok:true, bytes:'999' }
 const unavailable = { status:503, code:'unavailable', message:'Platform is temporarily unavailable.' }
 
+test('managed logging is explicit, preserves isolation and rechecks the shared disk within two seconds', async () => {
+  const env = {...production, PLATFORM_DATABASE_LOG_POLICY:'render-managed'}
+  const row = {...safe,logging_ok:false,managed_logging_ok:true}
+  await assert.rejects(activationCheck(async()=>[row],production)(),unavailable)
+  await assert.rejects(activationCheck(async()=>[row],{...env,PLATFORM_DATABASE_HIGH_WATER_BYTES:'2147483649'})(),unavailable)
+  for (const change of [{managed_logging_ok:false},{isolation_ok:false},{search_ok:false},{bytes:'1000'}]) {
+    await assert.rejects(activationCheck(async()=>[{...row,...change}],env)(),unavailable)
+  }
+  let now=0
+  const check=activationCheck(async()=>[row],env,()=>now)
+  await check()
+  now=2000
+  row.bytes='1000'
+  await assert.rejects(check(),unavailable)
+})
+
 test('a Platform-only login cannot silently change the target, transport or existing identity', () => {
   const main='postgres://shared:mock@127.0.0.1:15432/control?sslmode=require'
   const valid=main.replace('shared:mock','dedicated:marker')

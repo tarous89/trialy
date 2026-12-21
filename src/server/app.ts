@@ -1,4 +1,5 @@
 import {addTemplateCardRoute} from './apps.js';
+import {platformFrontDoor} from './platform-front-door.js';
 import {platformInformation} from '../../app/shared/platform-information.js';
 import {addWidgetPartRoute} from './widget-parts.js';
 import {importReport} from '../domain/import-report.js';
@@ -40,7 +41,9 @@ import { templates } from '../domain/templates.js';
 /** requestsPerMinute: the per-address request limit. Production uses the default; only the browser-test fixture, whose
  * whole suite arrives from one address, passes a higher number. */
 export function baseApp(requestsPerMinute=180) {
+ const frontDoor=platformFrontDoor();
  const app=express();app.disable('x-powered-by');app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'","data:","blob:"],frameSrc:["'self'",...new Set([new URL(appPublicUrl()).origin,oauthPublicUrl()]),"blob:"],frameAncestors:["'self'"]}}}));
+ app.use(frontDoor);
  // L4.2 (docs/scopes/LOADING_SPEED_2026-11-22.md): responses are compressed (Brotli or gzip, as the browser or host asks),
  // except event streams, which must reach the client as they are written, and bodies under 1 KB. Compression never changes
  // what is cached: private and access-dependent answers stay no-store.
