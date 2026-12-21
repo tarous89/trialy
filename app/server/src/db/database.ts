@@ -4,7 +4,7 @@
 //
 // `sql` is the host's postgres.js client (Intel's shared client in production).
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { valuesMessage } from './values.js'
+import { valuesJson, valuesMessage } from './values.js'
 import { Governor } from './governor.js'
 
 type Rows = Record<string, unknown>[]
@@ -92,7 +92,11 @@ export class Database {
   }
 
   private async send(args: RequestArgs, work: string, begin: string, finish = false): Promise<Rows[]> {
-    const values = valuesMessage(args)
+    // Keep request data out of the SQL text on managed Render. Slow bind logs
+    // may still include parameters, so this is not a guarantee of log privacy.
+    const managed = process.env.PLATFORM_DATABASE_LOG_POLICY === 'render-managed'
+    const values = managed ? "select set_config('platform.args', $1::text, true) is not null" : valuesMessage(args)
+    const params = managed ? [valuesJson(args)] : undefined
     const connection = this.scope?.connection ?? await this.sql.reserve()
     flight()
     let backstop: NodeJS.Timeout | undefined
@@ -101,7 +105,7 @@ export class Database {
       const end = this.scope && !finish
         ? 'set local role none; set local search_path to default; set local statement_timeout to default; release savepoint operation'
         : 'commit'
-      const sent = [connection.unsafe(begin), connection.unsafe(values), connection.unsafe(work), connection.unsafe(end)]
+      const sent = [connection.unsafe(begin), connection.unsafe(values, params), connection.unsafe(work), connection.unsafe(end)]
       // The deadline ends the request inside the database (platform.tick); this cancels
       // it from outside one second later, should the database not have done so.
       backstop = setTimeout(() => sent[2].cancel?.(), (args.budgetMs ?? DEFAULT_BUDGET_MS) + 1000)

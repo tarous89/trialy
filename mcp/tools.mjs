@@ -202,6 +202,8 @@ export function tools(uri) {
     {
       name: panelTool,
       description: 'Request from the TrialAgents panel.',
+      // The private panel can edit existing records and send requested messages.
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
       inputSchema: schema({ op: str, workspace: str, input: obj, requestId: str, approvalToken: str }, ['op']),
       _meta: { ui: { visibility: ['app'] }, 'openai/visibility': 'private', 'openai/widgetAccessible': true },
     },

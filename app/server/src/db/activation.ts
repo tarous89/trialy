@@ -3,7 +3,7 @@
 import { PlatformError } from './errors.js'
 import type { Database } from './database.js'
 
-type Environment = { RENDER_SERVICE_ID?: string; RENDER?: string; PLATFORM_DATABASE_HIGH_WATER_BYTES?: string }
+type Environment = { RENDER_SERVICE_ID?: string; RENDER?: string; PLATFORM_DATABASE_HIGH_WATER_BYTES?: string; PLATFORM_DATABASE_LOG_POLICY?: string }
 const statement = `select
   current_setting('server_version_num')::integer >= 160000 and not rolsuper and not rolbypassrls
     and current_setting('row_security') = 'on' and rolcreaterole
@@ -16,6 +16,9 @@ const statement = `select
     and current_setting('log_parameter_max_length_on_error') = '0'
     and current_setting('log_error_verbosity') = 'terse'
     and current_setting('log_min_error_statement') in ('fatal','panic') as logging_ok,
+  current_setting('log_statement') = 'none'
+    and (select setting::int <> 0 from pg_settings where name='log_min_duration_statement')
+    and current_setting('log_parameter_max_length_on_error') = '0' as managed_logging_ok,
   exists(select from pg_opclass op join pg_am am on am.oid = op.opcmethod
     join pg_depend dep on dep.classid = 'pg_opclass'::regclass and dep.objid = op.oid
       and dep.refclassid = 'pg_extension'::regclass and dep.deptype = 'e'
@@ -63,16 +66,20 @@ export function activationCheck(run: (sql:string) => Promise<Record<string,unkno
   return async () => {
     if (!env.RENDER_SERVICE_ID && env.RENDER !== 'true') return
     const cap = env.PLATFORM_DATABASE_HIGH_WATER_BYTES
-    if (!positive(cap)) throw unavailable()
+    const managed = env.PLATFORM_DATABASE_LOG_POLICY === 'render-managed'
+    if (!positive(cap) || (managed && BigInt(cap) > 2147483648n)) throw unavailable()
     if (clock() >= until) {
       checking ??= (async () => {
         allowed = false
         try {
           const [row] = await run(statement)
-          allowed = row?.isolation_ok === true && row.logging_ok === true && row.search_ok === true
+          // Opt-in testing on managed Postgres. Slow statement logs can still contain
+          // values. No role, session or cluster-wide logging setting is changed.
+          const logging = row?.logging_ok === true || (managed && row?.managed_logging_ok === true)
+          allowed = row?.isolation_ok === true && logging && row.search_ok === true
             && positive(row.bytes) && BigInt(row.bytes) < BigInt(cap)
         } catch { /* Do not forward database messages, query parameters or notices. */ }
-        until = clock() + (allowed ? 30_000 : 5_000)
+        until = clock() + (allowed ? (managed ? 2_000 : 30_000) : 5_000)
       })().finally(() => { checking = undefined })
       await checking
     }

@@ -1,6 +1,7 @@
 // Match Intel's explicit mode and key selection. Neither a test checkout nor
 // the daily worker may fall back to another environment's prices or key.
 export function stripeConfig(env: Record<string, string | undefined> = process.env) {
+  if (env.PLATFORM_DATABASE_LOG_POLICY === 'render-managed') return
   const mode = env.STRIPE_MODE?.trim().toLowerCase()
   if (mode !== 'test' && mode !== 'live') return
   const suffix = mode === 'test' ? '_TEST' : ''
