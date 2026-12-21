@@ -102,7 +102,7 @@ test('subscription: owners on the website read the plan, its use and the plans o
   assert.deepEqual([body.plan, body.planName, body.status, body.checkoutAvailable, body.upcomingPayment], ['free', 'Free', null, true, null])
   assert.deepEqual(body.usage, { externalEmails: 0, apps: 0, members: 1, storage: 0 })
   assert.deepEqual(body.limits, { externalEmails: 10, apps: 5, members: 3, storage: 2 ** 30 })
-  assert.deepEqual(body.plans.map((p: any) => [p.id, p.price?.amount ?? null, p.action]), [['startup', 19500, 'checkout'], ['business', 49500, 'checkout'], ['enterprise', null, 'contact']])
+  assert.deepEqual(body.plans.map((p: any) => [p.id, p.price?.amount ?? null, p.action]), [['free', 0, null], ['startup', 19500, 'checkout'], ['business', 49500, 'checkout'], ['enterprise', null, 'contact']])
   assert.equal((await call(platform, { ...owner, channel: 'panel-chatgpt', principal: 'chatgpt' }, 'read_subscription')).status, 403)
   const checkout = await call(platform, owner, 'start_subscription_checkout', { plan: 'startup' })
   assert.deepEqual(checkout.body, { url: 'https://stripe.test/checkout' })
