@@ -11,6 +11,9 @@ export {Subscription} from './Subscription.js';
 export {AppServicesPanel} from '../shared/AppServicesPanel.js';
 export {WaitingReviewPage} from '../shared/WaitingReviewPage.js';
 export {ConnectorsPanel,ConnectorReview} from '../shared/ConnectorsPanel.js';
+// Platform-only parts the shell passes into shared pages, so the plugin widget never bundles them.
+export {PlatformAssistants} from '../../app/web/Assistants.js';
+export {AssistantMaximum} from '../../app/web/AssistantMaximum.js';
 export {CreationCenter} from '../shared/CreationCenter.js';
 export {AccessPage,AccessPanel} from '../shared/AccessPanel.js';
 export {SupportForm} from './SupportForm.js';

@@ -1,0 +1,21 @@
+.ty-workspace .ty-ai-assistants { display:grid; gap:16px; margin:4px 0 32px }
+.ty-workspace .ty-ai-assistants > .ty-head h2, .ty-workspace .ty-connectors-api-heading h2 { margin:0; font-size:18px }
+.ty-workspace .ty-ai-assistants > .ty-head p, .ty-workspace .ty-connectors-api-heading p { margin:6px 0 0; color:#4f6259; font-size:14px; line-height:1.5 }
+.ty-workspace .ty-ai-assistants > .ty-head a { color:#087b58; font-weight:600 }
+.ty-workspace .ty-ai-assistant-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.ty-workspace .ty-ai-assistant { display:grid; gap:12px; padding:20px; border:1px solid #dfe7e2; border-radius:14px; background:#fff; min-width:0 }
+.ty-workspace .ty-ai-assistant-head { display:flex; align-items:center; gap:12px }
+.ty-workspace .ty-ai-assistant-head > div { flex:1; min-width:0 }
+.ty-workspace .ty-ai-assistant-logo { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:11px; background:#f2f5f3; border:1px solid #e4ebe7; flex:none }
+.ty-workspace .ty-ai-assistant h3 { margin:0; font-size:16px }
+.ty-workspace .ty-ai-assistant small { color:#4f6259; font-size:12px }
+.ty-workspace .ty-ai-assistant-open { font-size:13px; font-weight:600; color:#087b58; text-decoration:none; white-space:nowrap }
+.ty-workspace .ty-ai-assistant-open:hover { text-decoration:underline }
+.ty-workspace .ty-ai-assistant > p { margin:0; color:#4f6259; font-size:13px; line-height:1.5 }
+.ty-workspace .ty-ai-assistant-address { display:flex; align-items:center; gap:8px; padding:6px 6px 6px 12px; border:1px solid #e4ebe7; border-radius:9px; background:#f7f9f8; min-width:0 }
+.ty-workspace .ty-ai-assistant-address code { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; color:#14262a; user-select:all }
+.ty-workspace .ty-ai-assistant-address button, .ty-workspace .ty-ai-assistant-address button { font:inherit; font-size:12px; font-weight:600; min-height:30px; padding:4px 12px; border-radius:7px; border:1px solid #c4d2cb; background:#fff; color:#14262a; cursor:pointer }
+.ty-workspace .ty-ai-assistant-address button:hover { border-color:#087b58; color:#087b58 }
+.ty-workspace .ty-ai-assistant-limits { padding:18px 20px 6px; border:1px solid #dfe7e2; border-radius:14px; background:#fff }
+.ty-workspace .ty-connectors-api-heading { margin:0 0 14px }
+@media (max-width:760px) {  .ty-workspace .ty-ai-assistant-grid { grid-template-columns:1fr } }

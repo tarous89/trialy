@@ -42,9 +42,11 @@ export async function readSubscription(db: Database, userId: string, organizatio
     checkoutAvailable: !!billing && (sold('startup') || sold('business')),
     endsAtPeriodEnd: current.billing?.endsAtPeriodEnd === true,
     limits: current.limits, usage: current.usage,
-    plans: plans.filter(plan => plan.id !== 'free').map(plan => ({
+    // Every plan, Free included, so the page can show the whole ladder. Free has no action:
+    // moving down from a paid plan is done in Stripe's portal from the current plan's card.
+    plans: plans.map(plan => ({
       id: plan.id, name: plan.name, price: money(plan), limits: plan.limits, current: plan.id === current.plan,
-      action: plan.id === 'enterprise' ? 'contact' : current.plan === 'enterprise' || plan.id === current.plan || !sold(plan.id) ? null : subscribed ? 'portal' : 'checkout',
+      action: plan.id === 'free' ? null : plan.id === 'enterprise' ? 'contact' : current.plan === 'enterprise' || plan.id === current.plan || !sold(plan.id) ? null : subscribed ? 'portal' : 'checkout',
     })),
   }
 }
