@@ -52,3 +52,18 @@ export async function addWorkspace(db: Database, userId: string, input: { name: 
   const id = await createWorkspace(db, { orgId, name }, { userId, principal: 'person' })
   return { id, name }
 }
+
+// An owner renames the organization (Settings, Profile). Every workspace of the
+// organization shows the new name; the change is in the organization's audit.
+export async function renameOrganization(db: Database, userId: string, orgId: string, name: string): Promise<{ id: string; name: string }> {
+  return db.transaction(async tx => {
+    const [org] = await tx.unsafe('select name from platform.organizations where id = $1 for update', [orgId])
+    if (!org) return notFound('Organization not found')
+    if (org.name !== name) {
+      await tx.unsafe('update platform.organizations set name = $2 where id = $1', [orgId, name])
+      await tx.unsafe("insert into platform.org_audit(org_id, user_id, principal, action, detail) values ($1, $2, 'person', 'organization.rename', $3::jsonb)",
+        [orgId, userId, JSON.stringify({ from: org.name, to: name })])
+    }
+    return { id: orgId, name }
+  })
+}

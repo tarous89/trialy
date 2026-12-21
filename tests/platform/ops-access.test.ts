@@ -53,11 +53,13 @@ test('access: directory, grid and saving the grid', async () => {
   assertRecorded(AREA, 'grid, everyone', everyone, { ignore: ROWS })
   assert.deepEqual(cell(everyone.body as Grid, 'table', tables.salaries.id), ['mixed', 'mixed'])
   const chatgpt = await op(owner, 'read_access_grid', { subject: 'chatgpt' })
-  assertRecorded(AREA, 'grid, ChatGPT', chatgpt, { ignore: ROWS })
+  assertRecorded(AREA, 'grid, ChatGPT', chatgpt, { ignore: [...ROWS, 'maximum'] })
+  assert.deepEqual((chatgpt.body as { maximum?: unknown }).maximum, { data: 'view', apps: 'view' }, 'the grid carries the maximum its Apps and Database rows set')
   // ChatGPT may view at most: no table is writable through it
   assert.deepEqual(cell(chatgpt.body as Grid, 'table', tables.companies.id), [true, false])
   assert.deepEqual((chatgpt.body as Grid).rows.filter(r => r.kind === 'connection').map(r => [r.name, r.read, r.write, r.canChange]), [['ChatGPT', true, false, true]])
-  assertRecorded(AREA, 'grid, Claude', await op(owner, 'read_access_grid', { subject: 'claude' }), { ignore: ROWS })
+  assertRecorded(AREA, 'grid, Claude', await op(owner, 'read_access_grid', { subject: 'claude' }), { ignore: [...ROWS, 'maximum'] })
+  assert.equal('maximum' in ((await op(owner, 'read_access_grid', { subject: member.userId })).body as object), false)
 
   const mine = await op(member, 'read_access_grid')
   assertRecorded(AREA, 'grid, read by the member', mine, { ignore: ROWS })
@@ -131,6 +133,13 @@ test('access: directory, grid and saving the grid', async () => {
   assert.deepEqual([cell(m2, 'tool', apps.tracker), cell(m2, 'tool', apps.directory), cell(m2, 'connection', w)], [[true, false], [true, false], [false, false]])
   const levels = (await op(owner, 'read_assistant_levels')).body as { assistants: { id: string; maximum: { data: string; apps: string } }[] }
   assert.deepEqual(levels.assistants[0].maximum, { data: 'blocked', apps: 'view' })
+  // The Apps row of an assistant sets its Apps level and leaves its Data level; both in one batch set both.
+  v = await version()
+  assert.equal((await save(owner, v, [{ ...change('chatgpt', 'connection', w, true, true), field: 'apps' }])).status, 200)
+  v = await version()
+  assert.equal((await save(owner, v, [change('claude', 'connection', w, true, false), { ...change('claude', 'connection', w, false, false), field: 'apps' }])).status, 200)
+  const after2 = ((await op(owner, 'read_assistant_levels')).body as { assistants: { id: string; maximum: unknown }[] }).assistants
+  assert.deepEqual(after2.map(a => [a.id, a.maximum]), [['chatgpt', { data: 'blocked', apps: 'edit' }], ['claude', { data: 'view', apps: 'blocked' }]])
   v = await version()
   assert.equal((await save(owner, v, [change('all', 'database', w, true, true)])).status, 200)
   const rules = await db.transaction(async tx => { await tx.unsafe("select set_config('platform.workspaces', $1, true)", [`{${w}}`]); return tx.unsafe('select table_id, subject_kind, level from platform.table_access where workspace_id = $1', [w]) })
@@ -138,7 +147,7 @@ test('access: directory, grid and saving the grid', async () => {
 
   // every save wrote one log row
   const log = await s.audit('access.grid')
-  assert.equal(log.length, 6)
+  assert.equal(log.length, 8)
   assert.ok(log.every(r => (r.how as { kind: string }).kind === 'direct' && Array.isArray((r.detail as { changes: unknown[] }).changes)))
 
   // An assistant cannot save access: its batch waits as a draft for the owner.

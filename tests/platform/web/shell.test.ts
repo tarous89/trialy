@@ -39,6 +39,9 @@ test('website on the rebuilt core', async t => {
       if (result.status >= 400) errors.push(body.op + ' ' + JSON.stringify(result.body))
       return request.fulfill({ status: result.status, json: result.body })
     }
+    // Intel answers whether the signed-in person has connected each assistant (Connectors, Access).
+    if (origin === base && /^\/api\/account\/(chatgpt|claude)$/.test(pathname) && new URL(req.url()).searchParams.get('product') === 'platform')
+      return request.fulfill({ json: { connected: pathname.endsWith('chatgpt') } })
     if (origin === base && pathname === '/api/platform/file/frame') {
       const body = await readFile(path.join(root, 'native.html'), 'utf8')
       const policy = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(body)![1]
@@ -178,7 +181,6 @@ test('website on the rebuilt core', async t => {
   await page.getByRole('button',{name:'Build from a table'}).click()
   await page.getByLabel('App name').fill('Company tracker')
   await page.getByRole('combobox',{name:'Table',exact:true}).selectOption(tables.companies.id)
-  await page.getByRole('button',{name:'Review installation'}).click()
   // Installation commits a schema change, navigates to a new document and then
   // fetches the app's role. Verify each step before interacting with the tracker.
   const installation = page.waitForResponse(response => {
@@ -227,6 +229,6 @@ test('website on the rebuilt core', async t => {
   await drawer.waitFor()
   for (const op of ['read_account_home', 'read_account_schema', 'read_database_table', 'read_workspace_activity',
     'read_access_grid', 'prepare_workspace_change', 'confirm_workspace_change', 'read_subscription', 'list_members',
-    'list_invitation_resources', 'read_assistant_levels', 'prepare_change', 'commit_change']) assert.ok(ops.includes(op), op)
+    'list_invitation_resources', 'prepare_change', 'commit_change']) assert.ok(ops.includes(op), op)
   assert.deepEqual(errors, [])
 })

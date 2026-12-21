@@ -22,7 +22,9 @@
 .ty-no-access .ty-actions{justify-content:center}
 .ty-access-request-note{padding:10px 12px;border-radius:8px;background:#f3f7f4;overflow-wrap:anywhere}
 .ty-workspace.ty-platform-shell .ty-sidebar--desktop{display:flex!important;position:fixed;top:60px;left:0;width:230px;height:calc(100dvh - 60px);padding:22px 14px;z-index:90}
-.ty-workspace.ty-platform-shell .ty-sidebar nav button,.ty-workspace.ty-platform-shell .ty-settings-button{font-size:14px;justify-content:flex-start;white-space:normal}
+.ty-workspace.ty-platform-shell .ty-sidebar nav button,.ty-workspace.ty-platform-shell .ty-settings-button{font-size:15px;font-weight:500;justify-content:flex-start;white-space:normal}
+/* The standard TrialAgents button type (Intel globals: sidebar links and secondary buttons 15px/500, primary 600). */
+.ty-workspace.ty-platform-shell .ty-sidebar .ty-nav-new{font-size:15px;font-weight:600}
 .ty-workspace.ty-platform-shell .ty-main-column{margin-left:var(--shell-nav);padding:0;height:calc(100dvh - 60px);width:calc(100% - var(--shell-nav));min-width:0}
 .ty-workspace.ty-platform-shell #ty-main{height:100%;max-height:100%;max-width:none;overflow:auto}
 .ty-workspace.ty-platform-shell.ty-platform-app #ty-main{padding:0}
@@ -71,9 +73,9 @@
 .ty-template-catalog .ty-gallery-filters label:not(.ty-search){flex-direction:column;align-items:stretch}
 
 /* Keep labeled assistant actions visible across web platform and app screens. */
-.ty-platform-header .ty-assistant-icons a{display:inline-flex;align-items:center;gap:7px;width:auto;padding:8px 10px;color:#edf7f1;font-size:12px;white-space:nowrap;text-decoration:none}
+.ty-platform-header .ty-assistant-icons a{display:inline-flex;align-items:center;gap:8px;width:auto;height:40px;padding:0 14px;color:#edf7f1;font-size:15px;font-weight:500;white-space:nowrap;text-decoration:none}
 .ty-platform-header .ty-assistant-icons img{width:16px;height:16px}
-@media(max-width:600px){.ty-platform-header .ty-platform-brand strong{display:none}.ty-platform-header .ty-assistant-icons{gap:5px}.ty-platform-header .ty-assistant-icons a{padding:8px;font-size:11px}.ty-workspace .ty-platform-header{gap:8px}}
+@media(max-width:600px){.ty-platform-header .ty-platform-brand strong{display:none}.ty-platform-header .ty-assistant-icons{gap:5px}.ty-platform-header .ty-assistant-icons a{height:36px;padding:0 9px;font-size:13px;gap:6px}.ty-workspace .ty-platform-header{gap:8px}}
 /* Embedded assistants keep the same fixed-header/sidebar geometry as the web shell. */
 .ty-workspace.ty-workspace--embedded .ty-main-column>.ty-topbar{left:0}
 .ty-workspace.ty-workspace--embedded .ty-sidebar--desktop{top:var(--shell-header);height:calc(100dvh - var(--shell-header))}
@@ -89,3 +91,5 @@
 @media(max-width:420px){.ty-platform-header .ty-platform-brand strong{display:none}.ty-platform-header .ty-header-app{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ty-header-status>span{display:none}.ty-header-status::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}.ty-header-status:has(button)::before{display:none}.ty-workspace .ty-shell-toggle{min-width:44px;min-height:44px}}
 /* 5.4: inside an assistant the workspace never exceeds the width the host gives it; fullscreen uses the whole height. */
 html[data-ty-display] .ty-workspace--embedded{max-width:var(--ty-host-width,100%);margin:0 auto}html[data-ty-display=fullscreen] .ty-workspace--embedded{min-height:var(--ty-host-height,100dvh)}
+.ty-workspace.ty-platform-shell .ty-account strong{font-size:14px;font-weight:600}.ty-workspace.ty-platform-shell .ty-account .ty-account-email{font-size:12px;line-height:1.45}
+.ty-workspace .ty-settings-form .ty-settings-hint{display:block;margin-top:6px;color:#5d6d66;font-size:12px;font-weight:400}.ty-workspace .ty-settings-form input[readonly]{background:#f3f6f4;color:#3f4d47;cursor:default}

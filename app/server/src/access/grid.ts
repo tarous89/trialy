@@ -117,6 +117,8 @@ export function grid(state: AccessState, catalog: Catalog, viewerId: string, ask
   const subject = subjectOf(state, viewerId, asked)
   return {
     workspaceId: state.workspace.id, name: state.workspace.name, version: Number(state.workspace.accessVersion), canManage: manager, subject: subject.id,
+    // An assistant's organization maximum, which its Apps and Database rows set (owners only).
+    ...(manager && subject.kind === 'assistant' ? { maximum: state.workspace.maxima[subject.id] } : {}),
     people: manager ? gridPeople(state) : [], restrictions: [], legacy: [],
     connections: manager ? gridConnections(state) : [],
     rows: gridRows(state, catalog, subject),

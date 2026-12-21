@@ -130,3 +130,23 @@ test('checkout returns to the selected workspace and rejects a conflicting organ
   assert.equal((await call(platform, owner, 'start_subscription_checkout', input)).status, 200)
   assert.equal(requests, 1)
 })
+
+test('organization name: an owner renames it on the website; members and assistants cannot', async () => {
+  const { db } = await host()
+  const platform = platformFor(db)
+  const owner = caller(await newAccount(db, 'namer'))
+  const [workspace] = ((await call(platform, owner, 'initialize_account')).body as { workspaces: { id: string; organizationId: string }[] }).workspaces
+  const invited = await call(platform, owner, 'create_invitation', { label: 'Colleague', role: 'viewer', days: 7, confirmed: true }, { workspace: workspace.id })
+  const colleague = caller(await newAccount(db, 'renamer'))
+  await call(platform, colleague, 'accept_invitation', { token: (invited.body as { path: string }).path.slice(6), confirmed: true })
+
+  assert.equal((await call(platform, owner, 'rename_organization', { organizationId: workspace.organizationId, name: '  ' })).status, 400)
+  assert.equal((await call(platform, colleague, 'rename_organization', { organizationId: workspace.organizationId, name: 'Taken over' })).status, 403)
+  assert.equal((await call(platform, { ...owner, channel: 'panel-claude', principal: 'claude' }, 'rename_organization', { organizationId: workspace.organizationId, name: 'By Claude' })).status, 403)
+  assert.deepEqual((await call(platform, owner, 'rename_organization', { organizationId: workspace.organizationId, name: ' Acme Bio ' })).body, { id: workspace.organizationId, name: 'Acme Bio' })
+  const names = async (who: typeof owner) => ((await call(platform, who, 'me')).body as { workspaces: { organization: string }[] }).workspaces.map(w => w.organization)
+  assert.deepEqual(await names(owner), ['Acme Bio'])
+  assert.deepEqual(await names(colleague), ['Acme Bio'])
+  const audit = await db.run("select user_id, detail from platform.org_audit where org_id = $1 and action = 'organization.rename'", [workspace.organizationId])
+  assert.deepEqual(audit.map(r => [r.user_id, r.detail]), [[owner.userId, { from: "Namer's organization", to: 'Acme Bio' }]])
+})

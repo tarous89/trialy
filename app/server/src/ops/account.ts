@@ -4,7 +4,7 @@
 import { fail, invalid, notFound } from '../db/errors.js'
 import { define } from '../router/route.js'
 import type { Context } from '../router/types.js'
-import { accountWorkspaces, addWorkspace, initializeAccount, type WorkspaceRow } from '../account/organizations.js'
+import { accountWorkspaces, addWorkspace, initializeAccount, renameOrganization, type WorkspaceRow } from '../account/organizations.js'
 import { listMembers, previewRemoval, removeMember, setOrganizationRole } from '../account/members.js'
 import { acceptInvitation, createInvitation, listInvitations, readInvitation, revokeInvitation, type Invitation } from '../account/invitations.js'
 import { readSubscription } from '../account/subscription.js'
@@ -74,6 +74,16 @@ define({
       const firstName = text(input.firstName, 'firstName', 100), lastName = text(input.lastName, 'lastName', 100)
       await context.platform.accounts.saveName(context.caller.userId, firstName, lastName)
       return { id: context.caller.userId, name: `${firstName} ${lastName}`, email: context.caller.email, first_name: firstName, last_name: lastName }
+    },
+  },
+
+  // Settings, Profile: an owner names the organization {organizationId|workspaceId, name}.
+  rename_organization: {
+    scope: 'account', write: true, website: true,
+    run: async (context, input) => {
+      const organization = await organizationOf(context, input)
+      if (organization.role !== 'owner') fail(403, 'owner_required', 'Only organization owners can rename the organization')
+      return renameOrganization(context.db, context.caller.userId, organization.id, text(input.name, 'name', 120))
     },
   },
 
