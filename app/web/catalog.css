@@ -1,7 +1,7 @@
 .ty-workspace .catalog-page { --cat-green:#087b58; --cat-ink:#14262a; --cat-muted:#4f6259; --cat-line:#dfe7e2; padding:32px; height:100%; overflow:auto; color:var(--cat-ink); box-sizing:border-box }
 .ty-workspace .catalog-page h1 { font-size:26px; margin:0; letter-spacing:-.01em }
 .ty-workspace .catalog-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px }
-.ty-workspace .catalog-heading p, .ty-workspace .catalog-setup .ty-head p, .ty-workspace .catalog-review .ty-head p { margin:6px 0 0; color:var(--cat-muted); font-size:15px }
+.ty-workspace .catalog-heading p { margin:6px 0 0; color:var(--cat-muted); font-size:15px }
 .ty-workspace .catalog-error { color:#ab3220; background:#fdf1ee; border:1px solid #f1cfc6; padding:10px 14px; border-radius:8px }
 .ty-workspace .catalog-note { color:var(--cat-muted); font-size:13px; line-height:1.5 }
 .ty-workspace .catalog-page :is(select, .ty-workspace input:not([type=radio])) { font:inherit; font-size:14px; border:1px solid #c4d2cb; border-radius:8px; padding:9px 12px; background:#fff; color:var(--cat-ink); max-width:100%; min-height:40px; box-sizing:border-box }
@@ -26,56 +26,62 @@
 .ty-workspace .catalog-chips button[aria-pressed=true] { background:var(--cat-ink); border-color:var(--cat-ink); color:#fff }
 .ty-workspace .catalog-empty { padding:48px; text-align:center; border:1px dashed var(--cat-line); border-radius:14px; color:var(--cat-muted) }
 
-/* Cards */
+/* Cards: one action, no hover overlay */
 .ty-workspace .catalog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:20px }
-.ty-workspace .catalog-card { display:flex; flex-direction:column; border:1px solid var(--cat-line); border-radius:14px; background:#fff; overflow:hidden; transition:box-shadow .18s,border-color .18s,transform .18s }
-.ty-workspace .catalog-card:hover, .ty-workspace .catalog-card:focus-within { box-shadow:0 10px 28px #16352814; border-color:#c9d8d0; transform:translateY(-2px) }
-.ty-workspace .catalog-shot { position:relative; display:block; padding:0; border:0; border-bottom:1px solid #edf1ee; background:#f3f6f4; cursor:zoom-in; aspect-ratio:16/10; overflow:hidden }
-.ty-workspace .catalog-shot img { display:block; width:100%; height:100%; object-fit:cover; object-position:top; transition:transform .3s }
-.ty-workspace .catalog-card:hover .catalog-shot img { transform:scale(1.03) }
-.ty-workspace .catalog-features { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:18px 20px; text-align:left; color:#fff; background:linear-gradient(160deg,#0d3b2cf2,#14241cf5); opacity:0; transition:opacity .2s }
-.ty-workspace .catalog-shot:hover .catalog-features, .ty-workspace .catalog-shot:focus-visible .catalog-features { opacity:1 }
-.ty-workspace .catalog-features strong { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#9fe0c4; margin-bottom:10px }
-.ty-workspace .catalog-features ul { margin:0; padding:0; list-style:none; display:grid; gap:8px; font-size:13px; line-height:1.4 }
-.ty-workspace .catalog-features li { position:relative; padding-left:20px }
-.ty-workspace .catalog-features li::before, .ty-workspace .catalog-preview li::before { content:''; position:absolute; left:2px; top:4px; width:9px; height:5px; border-left:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg); color:#5fd3a3 }
+.ty-workspace .catalog-card { display:flex; flex-direction:column; border:1px solid var(--cat-line); border-radius:14px; background:#fff; overflow:hidden; transition:box-shadow .18s,border-color .18s }
+.ty-workspace .catalog-card:hover, .ty-workspace .catalog-card:focus-within { box-shadow:0 8px 24px #16352812; border-color:#c9d8d0 }
+.ty-workspace .catalog-shot { border-bottom:1px solid #edf1ee; background:#f3f6f4; aspect-ratio:16/10; overflow:hidden }
+.ty-workspace .catalog-shot img { display:block; width:100%; height:100%; object-fit:cover; object-position:top }
 .ty-workspace .catalog-card-body { display:flex; flex-direction:column; flex:1; padding:16px 18px 18px }
-.ty-workspace .catalog-card-body small, .ty-workspace .catalog-preview small { color:var(--cat-green); font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase }
+.ty-workspace .catalog-card-body small, .ty-workspace .catalog-view small { color:var(--cat-green); font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase }
 .ty-workspace .catalog-card-body h2 { font-size:17px; margin:6px 0 6px }
 .ty-workspace .catalog-card-body p { flex:1; margin:0 0 16px; font-size:14px; line-height:1.5; color:var(--cat-muted) }
-.ty-workspace .catalog-card-body .catalog-actions .catalog-button { flex:1 }
+.ty-workspace .catalog-card-body .catalog-button { width:100% }
 
-/* Preview */
-.ty-workspace .catalog-preview { width:min(1120px,calc(100vw - 48px)); max-height:calc(100vh - 48px); padding:0; border:0; border-radius:16px; box-shadow:0 24px 64px #0b1a1440; color:var(--cat-ink) }
-.ty-workspace .catalog-preview::backdrop { background:#0b1a14a6; backdrop-filter:blur(2px) }
-.ty-workspace .catalog-preview-inner > .ty-head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 24px; border-bottom:1px solid #edf1ee; position:sticky; top:0; background:#fff; z-index:1 }
-.ty-workspace .catalog-preview-inner h2 { margin:4px 0 0; font-size:20px }
-.ty-workspace .catalog-preview-body { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr); gap:28px; padding:24px }
-.ty-workspace .catalog-preview-body > img { width:100%; border:1px solid var(--cat-line); border-radius:10px; box-shadow:0 6px 20px #1635280f }
-.ty-workspace .catalog-preview aside h3 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--cat-muted); margin:22px 0 10px }
-.ty-workspace .catalog-preview aside p { margin:0; font-size:14px; line-height:1.6 }
-.ty-workspace .catalog-preview-summary { font-size:16px!important; font-weight:600 }
-.ty-workspace .catalog-preview aside ul { margin:0; padding:0; list-style:none; display:grid; gap:10px; font-size:14px }
-.ty-workspace .catalog-preview aside li { position:relative; padding-left:22px }
-.ty-workspace .catalog-preview aside li::before { color:var(--cat-green); top:5px }
-.ty-workspace .catalog-preview aside .catalog-note { margin-top:18px }
+/* View app: large image, then name, actions and features below */
+.ty-workspace .catalog-view { width:min(980px,calc(100vw - 32px)); max-height:calc(100vh - 32px); padding:0; border:0; border-radius:16px; box-shadow:0 24px 64px #0b1a1440; color:var(--cat-ink); overflow:auto }
+.ty-workspace :is(.catalog-view,.catalog-demo)::backdrop { background:#0b1a14a6; backdrop-filter:blur(2px) }
+.ty-workspace .catalog-view-close { position:absolute; top:12px; right:12px; background:#fffffff0; border-color:var(--cat-line); z-index:1 }
+.ty-workspace .catalog-view-shot { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; object-position:top; background:#f3f6f4; border-bottom:1px solid var(--cat-line) }
+.ty-workspace .catalog-view-body { padding:22px 28px 28px }
+.ty-workspace .catalog-view-head { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap }
+.ty-workspace .catalog-view-head > div:first-child { min-width:0; flex:1 1 320px }
+.ty-workspace .catalog-view h2 { margin:4px 0 6px; font-size:22px }
+.ty-workspace .catalog-view-summary { margin:0; font-size:15px; line-height:1.5; color:var(--cat-muted) }
+.ty-workspace .catalog-view h3 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--cat-muted); margin:24px 0 10px }
+.ty-workspace .catalog-view-body > p { margin:0; font-size:14px; line-height:1.6 }
+.ty-workspace .catalog-view-body > .catalog-note { margin-top:18px; font-size:13px }
+.ty-workspace .catalog-view-features { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:10px 24px; font-size:14px; line-height:1.45 }
+.ty-workspace .catalog-view-features li { position:relative; padding-left:22px }
+.ty-workspace .catalog-view-features li::before { content:''; position:absolute; left:2px; top:5px; width:9px; height:5px; border-left:2px solid var(--cat-green); border-bottom:2px solid var(--cat-green); transform:rotate(-45deg) }
 
-/* Setup */
-.ty-workspace .catalog-setup { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:28px; align-items:start; max-width:1100px }
-.ty-workspace .catalog-setup-main { display:grid; gap:20px; min-width:0 }
+/* Preview: the sample app, full screen */
+.ty-workspace .catalog-demo { width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#fff; color:var(--cat-ink) }
+.ty-workspace .catalog-demo[open] { display:flex; flex-direction:column }
+.ty-workspace .catalog-demo header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 16px 10px 20px; border-bottom:1px solid var(--cat-line); flex:none }
+.ty-workspace .catalog-demo header > div:first-child { display:grid; gap:2px; min-width:0 }
+.ty-workspace .catalog-demo header strong { font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.ty-workspace .catalog-demo header small { color:var(--cat-muted); font-size:12px }
+.ty-workspace .catalog-demo iframe { flex:1; width:100%; border:0; display:block }
+
+/* Install: one step */
+.ty-workspace .catalog-install { display:grid; gap:20px; max-width:860px }
+.ty-workspace .catalog-install-head { display:flex; align-items:center; gap:18px }
+.ty-workspace .catalog-install-head img { width:132px; aspect-ratio:16/10; object-fit:cover; object-position:top; border-radius:8px; border:1px solid var(--cat-line); flex:none }
+.ty-workspace .catalog-install .ty-head p { margin:6px 0 0; color:var(--cat-muted); font-size:15px }
 .ty-workspace .catalog-panel { border:1px solid var(--cat-line); border-radius:14px; background:#fff; padding:22px 24px }
 .ty-workspace .catalog-panel h2 { font-size:16px; margin:0 0 6px }
-.ty-workspace .catalog-help { margin:0 0 16px; color:var(--cat-muted); font-size:14px; line-height:1.5 }
+.ty-workspace .catalog-help { margin:0 0 14px; color:var(--cat-muted); font-size:14px; line-height:1.5 }
 .ty-workspace .catalog-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:14px }
 .ty-workspace .catalog-fields label { display:grid; gap:6px; font-size:13px; font-weight:600 }
 .ty-workspace .catalog-roles { list-style:none; margin:0; padding:0; border:1px solid #edf1ee; border-radius:10px }
-.ty-workspace .catalog-roles li { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; border-top:1px solid #edf1ee }
+.ty-workspace .catalog-roles li { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 16px; border-top:1px solid #edf1ee; min-height:44px }
 .ty-workspace .catalog-roles li:first-child { border-top:0 }
 .ty-workspace .catalog-roles li > div { display:grid; gap:2px; min-width:0 }
 .ty-workspace .catalog-roles strong { font-size:14px }
 .ty-workspace .catalog-roles small { color:var(--cat-muted); font-size:12px }
 .ty-workspace .catalog-roles select { width:280px; flex-shrink:0 }
-.ty-workspace .catalog-radios { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px }
+.ty-workspace .catalog-radios { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
 .ty-workspace .catalog-radios label { display:flex; gap:10px; align-items:flex-start; padding:14px; border:1px solid var(--cat-line); border-radius:10px; cursor:pointer; transition:border-color .15s,background .15s }
 .ty-workspace .catalog-radios label:hover { border-color:#b9d1c5 }
 .ty-workspace .catalog-radios label.is-checked { border-color:var(--cat-green); background:#f1f8f4; box-shadow:0 0 0 1px var(--cat-green) inset }
@@ -83,35 +89,13 @@
 .ty-workspace .catalog-radios span { display:grid; gap:3px }
 .ty-workspace .catalog-radios strong { font-size:14px }
 .ty-workspace .catalog-radios small { color:var(--cat-muted); font-size:12px; line-height:1.4 }
-.ty-workspace .catalog-summary { position:sticky; top:0; display:grid; gap:12px; border:1px solid var(--cat-line); border-radius:14px; background:#fff; padding:18px }
-.ty-workspace .catalog-summary img { width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top; border-radius:8px; border:1px solid #edf1ee }
-.ty-workspace .catalog-summary h2 { margin:4px 0 0; font-size:18px }
-.ty-workspace .catalog-summary > p { margin:0; color:var(--cat-muted); font-size:14px; line-height:1.5 }
-.ty-workspace .catalog-summary dl { margin:4px 0; display:grid; gap:0; border-top:1px solid #edf1ee }
-.ty-workspace .catalog-summary dl div { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #edf1ee; font-size:14px }
-.ty-workspace .catalog-summary dt { color:var(--cat-muted) }
-.ty-workspace .catalog-summary dd { margin:0; font-weight:600 }
-.ty-workspace .catalog-summary details { font-size:13px; color:var(--cat-muted) }
-.ty-workspace .catalog-summary summary { cursor:pointer; font-weight:600; color:var(--cat-ink) }
-.ty-workspace .catalog-summary details p { margin:8px 0 0; line-height:1.5 }
-.ty-workspace .catalog-summary .catalog-note { margin:0 }
-.ty-workspace .catalog-summary .catalog-button { width:100% }
-
-/* Review */
-.ty-workspace .catalog-review { display:grid; gap:20px; max-width:760px }
-.ty-workspace .catalog-review-list { margin:0 0 18px; display:grid; grid-template-columns:1fr 1fr; gap:12px }
-.ty-workspace .catalog-review-list div { background:#f3f7f4; border-radius:10px; padding:12px 14px }
-.ty-workspace .catalog-review-list dt { font-size:12px; color:var(--cat-muted); margin-bottom:4px }
-.ty-workspace .catalog-review-list dd { margin:0; font-weight:600 }
-.ty-workspace .catalog-review-links { list-style:none; margin:10px 0 0; padding:0; border:1px solid #edf1ee; border-radius:10px; max-height:420px; overflow:auto }
-.ty-workspace .catalog-review-links li { display:flex; justify-content:space-between; gap:12px; padding:11px 14px; border-top:1px solid #edf1ee; font-size:14px }
-.ty-workspace .catalog-review-links li:first-child { border-top:0 }
-.ty-workspace .catalog-mode { font-size:12px; font-weight:600; padding:2px 9px; border-radius:999px; background:#eef1ef; color:#3d4a43; white-space:nowrap }
+.ty-workspace .catalog-install-actions { justify-content:flex-end }
+.ty-workspace .catalog-panel > .catalog-note { margin:12px 0 0 }
+.ty-workspace .catalog-mode { font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; background:#eef1ef; color:#3d4a43; white-space:nowrap }
 .ty-workspace .catalog-mode--create { background:#e3f1ea; color:#0b5e43 }
-.ty-workspace .catalog-mode--write, .ty-workspace .catalog-mode--read { background:#e6eefb; color:#24467a }
 
-@media (max-width:900px) {  .ty-workspace .catalog-setup { grid-template-columns:1fr } .ty-workspace .catalog-summary { position:static } .ty-workspace .catalog-preview-body { grid-template-columns:1fr } .ty-workspace .catalog-radios { grid-template-columns:1fr } }
-@media (max-width:640px) {  .ty-workspace .catalog-page { padding:20px } .ty-workspace .catalog-roles li { flex-direction:column; align-items:stretch } .ty-workspace .catalog-roles select { width:100% } .ty-workspace .catalog-toolbar input[type=search] { width:100% } }
+@media (max-width:900px) { .ty-workspace .catalog-radios { grid-template-columns:1fr } }
+@media (max-width:640px) { .ty-workspace .catalog-page { padding:20px } .ty-workspace .catalog-roles li { flex-direction:column; align-items:stretch } .ty-workspace .catalog-roles select { width:100% } .ty-workspace .catalog-toolbar input[type=search] { width:100% } .ty-workspace .catalog-view-body { padding:18px } .ty-workspace .catalog-view-head .catalog-actions { width:100% } .ty-workspace .catalog-view-head .catalog-button { flex:1 } .ty-workspace .catalog-install-head img { width:88px } .ty-workspace .catalog-demo header small { display:none } }
 
 /* Tracker built from a table */
 .ty-workspace .native-page > .standard-view { overflow:auto; flex:1 }

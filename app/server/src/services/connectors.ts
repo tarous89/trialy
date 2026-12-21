@@ -89,6 +89,7 @@ export async function listConnections(c: Context, i: Json = {}) {
         {
           id: r.id,
           name: cfg.name,
+          description: cfg.description ?? '',
           enabled: valid(cfg),
           baseUrl: cfg.baseUrl,
           version: r.version,

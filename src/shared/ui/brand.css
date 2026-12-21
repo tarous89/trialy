@@ -193,16 +193,7 @@
 .ty-assistant-levels-grid [role=columnheader]{color:#58665e;font-size:12px;font-weight:600}.ty-assistant-levels-grid [role=cell]{display:grid;gap:4px;justify-items:start;min-width:0}
 .ty-assistant-levels select{width:auto;min-width:118px;min-height:36px;margin:0}.ty-assistant-levels small{color:#58665e;font-size:12px;font-weight:400}
 @media(max-width:600px){.ty-assistant-levels-grid [role=row]{grid-template-columns:1fr 1fr}.ty-assistant-levels-grid [role=row]>:first-child{grid-column:1/-1}.ty-assistant-levels-grid [role=row]:first-child>:first-child{display:none}}
-/* Access (Platform, 21 December 2026): Apps and Database as clear sections; one assistant's maximum above the grid. */
+/* Access (Platform): Apps and Database as clear sections, each header setting every app or table at once. */
 .ty-access-grid .ty-access-grid-section{background:#f1f5f2;border-top:1px solid #dfe6e1;padding:16px 14px 12px}
 .ty-access-grid .ty-access-grid-head+.ty-access-grid-section{border-top:0}
 .ty-access-grid .ty-access-grid-section h3{font-size:12px!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2f4a3d}
-.ty-access-assistant-tip{margin:12px 2px 0;color:#58665e;font-size:13px}
-.ty-assistant-maximum{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin:0 0 16px;padding:16px 18px;border:1px solid #cfe3d8;border-radius:10px;background:#f2f9f5}
-.ty-assistant-maximum h3{margin:0 0 4px!important;font-size:15px}
-.ty-assistant-maximum p{margin:0!important;color:#4f6259;font-size:13px!important;line-height:1.5;max-width:520px}
-.ty-assistant-maximum-fields{display:flex;gap:16px;flex-wrap:wrap}
-.ty-assistant-maximum-fields label{display:grid;gap:6px;font-size:13px;font-weight:600}
-.ty-assistant-maximum-fields label>span{display:grid;gap:1px}
-.ty-assistant-maximum-fields small{font-weight:400;color:#58665e;font-size:12px}
-.ty-assistant-maximum select{min-width:140px;min-height:36px;margin:0}

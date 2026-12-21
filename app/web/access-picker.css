@@ -1,0 +1,22 @@
+.ty-workspace .ty-subject-picker{position:relative;min-width:260px}
+.ty-workspace .ty-subject-button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 12px;border:1px solid #cfd8d3;border-radius:8px;background:#fff;color:#14262a;font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
+.ty-workspace .ty-subject-button:hover:not(:disabled){border-color:#087b58}
+.ty-workspace .ty-subject-button:focus-visible{outline:2px solid #087b58;outline-offset:2px}
+.ty-workspace .ty-subject-button:disabled{background:#f4f6f5;color:#7a8680;cursor:not-allowed}
+.ty-workspace .ty-subject-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ty-workspace .ty-subject-name small{color:#6b7872;font-size:13px;font-weight:400}
+.ty-workspace .ty-subject-caret{width:16px;height:16px;flex:none;fill:none;stroke:#5d6b64;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ty-workspace .ty-subject-avatar{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:#e3f0e9;color:#08704f;font-size:12px;font-weight:700}
+.ty-workspace .ty-subject-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:max(100%,320px);max-height:360px;overflow:auto;padding:6px;border:1px solid #dbe3de;border-radius:10px;background:#fff;box-shadow:0 12px 32px rgb(20 38 42/.14)}
+.ty-workspace .ty-subject-group{padding:10px 10px 4px;color:#5d6b64;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.ty-workspace .ty-subject-option{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:7px;font-size:15px;cursor:pointer}
+.ty-workspace .ty-subject-option:hover:not([aria-disabled]),.ty-workspace .ty-subject-option:focus-visible{background:#f0f6f3;outline:none}
+.ty-workspace .ty-subject-option[aria-selected=true]{background:#e6f2ec;font-weight:600}
+.ty-workspace .ty-subject-option[aria-disabled]{color:#8b9691;cursor:not-allowed}
+.ty-workspace .ty-subject-option[aria-disabled] img{opacity:.5}
+/* The Apps and Database headers carry the setting for every app or table at once. */
+.ty-workspace .ty-access-grid-section.ty-access-section-head{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;align-items:center;padding:14px 0 12px 14px}
+.ty-workspace .ty-access-section-head .ty-access-cell{justify-content:center}
+@media(max-width:700px){.ty-workspace .ty-access-grid-section.ty-access-section-head{grid-template-columns:minmax(0,1fr) 58px 58px}}
+/* An assistant: single apps and tables follow the two headers and cannot be set one by one. */
+.ty-workspace .ty-access-grid.is-following .ty-access-grid-row:not(.ty-access-section-head) .ty-access-check{opacity:.45;filter:saturate(.4)}

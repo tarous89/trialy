@@ -1,0 +1,7 @@
+/* A status as a small coloured label: Connected, Not connected, Enabled, Disabled. */
+.ty-workspace .ty-status-badge{display:inline-flex;align-items:center;gap:5px;flex:none;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+.ty-workspace .ty-status-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ty-workspace .ty-status-badge--on{background:#e3f4ea;color:#08704f}
+.ty-workspace .ty-status-badge--off{background:#eef1ef;color:#5d6b64}
+.ty-workspace .ty-status-badge--warn{background:#fdf1dc;color:#8a5300}
+.ty-workspace .ty-status-badge--muted{background:#f1f3f2;color:#7a8680}

@@ -1,0 +1,43 @@
+/* The Platform's connector cards and their dialogs (app/web/Connectors.tsx). */
+.ty-workspace .ty-connector-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:4px 0 20px}
+.ty-workspace .ty-connector-card{display:flex;flex-direction:column;gap:12px;min-height:178px;padding:18px;border:1px solid #dde5e0;border-radius:12px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.ty-workspace .ty-connector-card:hover{border-color:#bcd0c5;box-shadow:0 6px 18px rgb(20 38 42/.06)}
+.ty-workspace .ty-connector-card-top{display:flex;align-items:flex-start;gap:12px}
+.ty-workspace .ty-connector-logo{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid #e3e9e5;border-radius:10px;background:#f6f8f7;color:#087b58}
+.ty-workspace .ty-connector-title{flex:1;min-width:0}
+.ty-workspace .ty-connector-title h3{margin:0;font-size:16px;font-weight:650;line-height:1.3;color:#14262a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ty-workspace .ty-connector-title small{display:block;margin-top:2px;overflow:hidden;color:#62706a;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.ty-workspace .ty-connector-card>p{flex:1;margin:0;color:#3d4c46;font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ty-workspace .ty-connector-card-actions{display:flex;gap:8px;justify-content:flex-end}
+.ty-workspace .ty-connector-card-actions .ty-button{min-height:36px;font-size:14px}
+.ty-workspace .ty-connector-danger{color:#a3361f}
+.ty-workspace .ty-connector-danger:hover{border-color:#e3b3a6;background:#fdf3f0}
+.ty-workspace .ty-connector-danger-solid{border-color:#b83c22;background:#b83c22;color:#fff}
+.ty-workspace .ty-connector-danger-solid:hover:not(:disabled){background:#9c321b}
+.ty-workspace .ty-connectors .ty-toolbar{margin-bottom:12px}
+
+.ty-workspace .ty-connector-dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:0;border-radius:14px;background:#fff;color:#14262a;box-shadow:0 24px 64px rgb(15 30 25/.28)}
+.ty-workspace .ty-connector-dialog::backdrop{background:rgb(15 26 22/.5)}
+.ty-workspace .ty-connector-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 4px}
+.ty-workspace .ty-connector-dialog-head h2{margin:0;font-size:20px}
+.ty-workspace .ty-connector-dialog-close{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#5d6b64;font-size:22px;line-height:1;cursor:pointer}
+.ty-workspace .ty-connector-dialog-close:hover{background:#f0f4f2;color:#14262a}
+.ty-workspace .ty-connector-dialog-body{padding:8px 24px 4px;font-size:15px;line-height:1.55}
+.ty-workspace .ty-connector-dialog-body p{margin:0 0 12px}
+.ty-workspace .ty-connector-dialog-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:16px 24px 20px;border-top:1px solid #eef2ef;margin-top:12px}
+.ty-workspace .ty-connector-dialog-foot a.ty-button{text-decoration:none;display:inline-flex;align-items:center}
+.ty-workspace .ty-connector-steps{margin:4px 0 16px;padding-left:22px}
+.ty-workspace .ty-connector-steps li{margin:0 0 6px;padding-left:4px}
+.ty-workspace .ty-connector-label{margin:0 0 6px!important;color:#5d6b64;font-size:13px;font-weight:600}
+.ty-workspace .ty-connector-address{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.ty-workspace .ty-connector-address code{flex:1;min-width:0;padding:9px 12px;border:1px solid #dde5e0;border-radius:8px;background:#f6f8f7;font-size:13px;overflow-wrap:anywhere}
+.ty-workspace .ty-connector-note{color:#5d6b64;font-size:13px}
+.ty-workspace .ty-connector-limit{margin:4px 0 18px}
+.ty-workspace .ty-connector-limit h3{margin:0 0 10px;font-size:15px}
+.ty-workspace .ty-connector-limit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ty-workspace .ty-connector-limit-grid label{display:grid;gap:6px;padding:12px;border:1px solid #e3e9e5;border-radius:10px;font-weight:600}
+.ty-workspace .ty-connector-limit-grid label small{display:block;color:#62706a;font-size:12px;font-weight:400}
+.ty-workspace .ty-connector-limit-grid select{min-height:38px}
+@media(max-width:560px){.ty-workspace .ty-connector-limit-grid{grid-template-columns:1fr}}
+.ty-workspace .ty-connectors .ty-connector-card{margin:0}
+.ty-workspace .ty-connectors .ty-assistant-connectors:empty{display:none}

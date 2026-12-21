@@ -44,7 +44,7 @@ export type Plan = {
   expected: number; users: string[]; projects: string[]
   rules: Rule[]; clears: Clear[]                       // platform.table_access
   roles: { app: string; user: string; role: string }[]; defaults: { app: string; role: string }[]; teamApps: string[]   // app_members, apps.team_default_role
-  maxima: { assistant: Assistant; level: string }[]
+  maxima: { assistant: Assistant; data: string | null; apps: string | null }[]
   detail: Json
 }
 
@@ -56,14 +56,14 @@ export type Plan = {
 //   person, app        that person's role on the app: none, viewer or editor (an owner stays owner when given edit)
 //   everyone, app      the app's team default; roles of single people on it go, owners stay
 //   project            the same for every app in the project
-//   assistant, its row the organization's maximum Data level for that assistant
+//   assistant, its row the organization's maximum Data level for that assistant (field 'apps': its Apps level)
 // What has no counterpart is refused, so that nobody believes a restriction was saved.
 // `apps` are the live apps as the owner's snapshot has them: an owner reaches every app.
 export function planGrid(batch: GridBatch, catalog: Catalog, apps: Map<string, { projectId: string | null }>, workspaceId: string): Plan {
   const rules = new Map<string, Rule>()
   const roles = new Map<string, { app: string; user: string; role: string }>()
   const defaults = new Map<string, string>()
-  const maxima = new Map<Assistant, string>()
+  const maxima = new Map<Assistant, { data: string | null; apps: string | null }>()
   const clears: Clear[] = []
   const users = new Set<string>(), projects = new Set<string>()
   const ruleKey = (r: Pick<Rule, 'table' | 'kind' | 'user'>) => `${r.table ?? '*'}|${r.kind}|${r.user ?? ''}`
@@ -76,7 +76,9 @@ export function planGrid(batch: GridBatch, catalog: Catalog, apps: Map<string, {
     if (c.kind === 'connection') {
       if (!assistant) invalid(`changes.${i}: A person sets their own assistant limit. Select the assistant to set what it may do for everyone.`)
       if (c.resourceId !== workspaceId) notFound('Connection unavailable')
-      maxima.set(c.subject as Assistant, c.read ? (c.write ? 'edit' : 'view') : 'blocked')
+      // The assistant's Data level, or with field 'apps' its Apps level; the other stays as it is.
+      const was = maxima.get(c.subject as Assistant) ?? { data: null, apps: null }, value = c.read ? (c.write ? 'edit' : 'view') : 'blocked'
+      maxima.set(c.subject as Assistant, c.field === 'apps' ? { ...was, apps: value } : { ...was, data: value })
       return
     }
     if (assistant) invalid(`changes.${i}: An assistant follows the access of the person it acts for. Set what it may do with the assistant levels.`)
@@ -113,7 +115,7 @@ export function planGrid(batch: GridBatch, catalog: Catalog, apps: Map<string, {
   return {
     expected: batch.expectedVersion, users: [...users], projects: [...projects], rules: [...rules.values()], clears,
     roles: [...roles.values()], defaults: [...defaults].map(([app, r]) => ({ app, role: r })), teamApps: [...defaults.keys()],
-    maxima: [...maxima].map(([assistant, l]) => ({ assistant, level: l })),
+    maxima: [...maxima].map(([assistant, l]) => ({ assistant, ...l })),
     detail: { changes: batch.changes as unknown as Json[] },
   }
 }
@@ -151,7 +153,7 @@ roled as (insert into platform.app_members(workspace_id, app_id, user_id, role, 
     granted_by = excluded.granted_by, granted_at = now() returning 1),
 defaulted as (update platform.apps p set team_default_role = d.role from a, guard, jsonb_to_recordset(a.g->'defaults') as d(app uuid, role text)
   where guard.ok and p.workspace_id = ${W} and p.id = d.app returning 1),
-maxima as (select platform.set_assistant_maximum(m.assistant, m.level) as done from a, guard, jsonb_to_recordset(a.g->'maxima') as m(assistant text, level text) where guard.ok)
+maxima as (select platform.set_assistant_maximum(m.assistant, m.data, m.apps) as done from a, guard, jsonb_to_recordset(a.g->'maxima') as m(assistant text, data text, apps text) where guard.ok)
 select json_build_object('tableAccess', (select count(*) from ruled) + (select count(*) from cleared), 'appRoles', (select count(*) from roled) + (select count(*) from dropped),
   'teamDefaults', (select count(*) from defaulted), 'assistants', (select count(*) from maxima),
   'log', platform.log('access.grid', a.g->'detail', how => platform.args()->'how')) as r
