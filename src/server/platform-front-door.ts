@@ -25,6 +25,10 @@ export function platformRoute(path: string, method: string) {
 export function platformFrontDoor(): RequestHandler {
   const router = express.Router()
   const root = resolve('dist/platform-web')
+  // The shared signup form uses the full policy paths. Only forward the
+  // fixed path, never a return address or the user's query string.
+  router.get('/privacy-policy', (_req,res) => res.redirect(302,'https://trialagents.com/privacy-policy'))
+  router.get('/terms-of-service', (_req,res) => res.redirect(302,'https://trialagents.com/terms-of-service'))
   // The shared sign-in shell references this script, but Platform isn't an
   // analytics host. Avoid returning the legacy SPA HTML as JavaScript.
   router.get('/analytics.js', (_req,res) => { res.type('js').send('/* Analytics disabled on Platform. */') })
