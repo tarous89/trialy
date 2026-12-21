@@ -11,7 +11,7 @@ export function AccountProfile({user,api,onSaved,organization,renameOrganization
    const nameChanged=first.trim()!==(user.first_name??'')||last.trim()!==(user.last_name??'');
    if(nameChanged||!orgChanged)onSaved(await api('/api/account/profile','POST',{firstName:first,lastName:last}));
    if(orgChanged)await renameOrganization!(organization!.id,org.trim());
-   setNotice('Profile saved.');
+   setNotice(organization?'Profile saved.':'Name saved.');
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  return <section className="ty-settings-card"><h2>Profile</h2><form className="ty-settings-form" onSubmit={save}>
