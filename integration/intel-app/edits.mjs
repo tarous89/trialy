@@ -255,7 +255,7 @@ export const EDITS = [
   },
   {
     file: 'app/lib/email.ts', why: 'the sign-up app type knows the Platform',
-    marker: '| "fundraise" | "platform";',
+    marker: '| "fundraise" | "platform"',
     anchor: 'export type SignupApp = "intel" | "site" | "ctis" | "pipeline" | "outsource" | "feasibility" | "fundraise";',
     replace: 'export type SignupApp = "intel" | "site" | "ctis" | "pipeline" | "outsource" | "feasibility" | "fundraise" | "platform";',
   },
