@@ -8,7 +8,7 @@ const host = 'platform.trialagents.com'
 const origin = 'https://' + host
 const pages = /^\/(?:apps\/[\w./-]{1,200}|shared-app|join-app|join|shared|collect|exchange|report-abuse)?\/?$/
 const api = /^\/api\/platform(?:\/(?:upload|external(?:\/[a-zA-Z0-9_.-]+)*|file\/(?:frame|document\/[a-zA-Z0-9_-]+)|webhooks\/resend))?\/?$/
-const auth = /^\/api\/auth\/(?:login|signup|logout)$/
+const auth = /^\/api\/auth\/(?:login|signup|logout|request-password-reset|reset-password)$/
 const assets = /^\/_next\/static\/[a-zA-Z0-9_./%()[\]@~-]+$/
 const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src https://platform.trialagents.com/api/platform/file/frame; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
 
@@ -16,7 +16,7 @@ export function platformRoute(path: string, method: string) {
   const read = method === 'GET' || method === 'HEAD'
   if (path.includes('..') || /%2e|%2f|%5c/i.test(path) || path.startsWith('//')) return
   if (read && pages.test(path)) return 'page'
-  if (read && path === '/auth') return 'signin'
+  if (read && ['/auth','/forgot-password','/reset-password'].includes(path)) return 'signin'
   if (read && assets.test(path)) return 'static'
   if (method === 'POST' && auth.test(path)) return 'auth'
   if ((read || method === 'POST') && api.test(path)) return 'api'
@@ -25,6 +25,9 @@ export function platformRoute(path: string, method: string) {
 export function platformFrontDoor(): RequestHandler {
   const router = express.Router()
   const root = resolve('dist/platform-web')
+  // The shared sign-in shell references this script, but Platform isn't an
+  // analytics host. Avoid returning the legacy SPA HTML as JavaScript.
+  router.get('/analytics.js', (_req,res) => { res.type('js').send('/* Analytics disabled on Platform. */') })
   router.use('/platform-assets', express.static(root, { index: false, redirect: false, fallthrough: false }))
   router.use((req, res, next) => {
     const route = platformRoute(req.path, req.method)
