@@ -75,7 +75,7 @@
 /* Keep labeled assistant actions visible across web platform and app screens. */
 .ty-platform-header .ty-assistant-icons a{display:inline-flex;align-items:center;gap:8px;width:auto;height:40px;padding:0 14px;color:#edf7f1;font-size:15px;font-weight:500;white-space:nowrap;text-decoration:none}
 .ty-platform-header .ty-assistant-icons img{width:16px;height:16px}
-@media(max-width:600px){.ty-platform-header .ty-platform-brand strong{display:none}.ty-platform-header .ty-assistant-icons{gap:5px}.ty-platform-header .ty-assistant-icons a{height:36px;padding:0 9px;font-size:14px}.ty-workspace .ty-platform-header{gap:8px}}
+@media(max-width:600px){.ty-platform-header .ty-platform-brand strong{display:none}.ty-platform-header .ty-assistant-icons{gap:5px}.ty-platform-header .ty-assistant-icons a{height:36px;padding:0 9px;font-size:13px;gap:6px}.ty-workspace .ty-platform-header{gap:8px}}
 /* Embedded assistants keep the same fixed-header/sidebar geometry as the web shell. */
 .ty-workspace.ty-workspace--embedded .ty-main-column>.ty-topbar{left:0}
 .ty-workspace.ty-workspace--embedded .ty-sidebar--desktop{top:var(--shell-header);height:calc(100dvh - var(--shell-header))}
