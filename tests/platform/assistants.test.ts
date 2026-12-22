@@ -173,6 +173,55 @@ for (const name of ['chatgpt', 'claude'])
     })
     assert.notEqual(revised.versionId, draft.versionId)
   })
+
+for (const assistant of ['chatgpt', 'claude'])
+  test(assistant + ' requires effective Data Edit to queue email, even with panel approval', async () => {
+    const { db } = await host()
+    const { platform, owner, w: workspace, at } = await homeScenario(db)
+    const { tool, ok } = client(platform, owner, assistant)
+    const setLevel = async (op: 'set_my_assistant_limit' | 'set_assistant_maximum', data: string) => {
+      const result = await call(platform, owner, op, { assistant, data, apps: 'edit' }, at)
+      assert.equal(result.status, 200, JSON.stringify(result.body))
+    }
+    const input = {
+      sender: 'trialagents',
+      to: ['reviewer@example.invalid'],
+      subject: 'Review',
+      text: 'Example',
+      requestKey: randomUUID(),
+    }
+    const op = 'send_email'
+    const send = () => tool(op, { workspace, ...input })
+    // An approval obtained before a downgrade must not override current access.
+    const token = await tool(privateTool, { workspace, op: 'begin_approval', input: { op, input } })
+    const approvalToken = token._meta.approvalToken
+    assert.ok(approvalToken)
+    await setLevel('set_my_assistant_limit', 'view')
+    assert.equal((await send()).structuredContent.error, 'forbidden')
+    const panel = await tool(privateTool, { workspace, op, input, approvalToken })
+    assert.equal(panel.structuredContent.error, 'forbidden')
+    await setLevel('set_my_assistant_limit', 'blocked')
+    assert.equal((await send()).structuredContent.error, 'forbidden')
+    await setLevel('set_my_assistant_limit', 'edit')
+    await setLevel('set_assistant_maximum', 'view')
+    assert.equal((await send()).structuredContent.error, 'forbidden')
+    const outbox = () =>
+      asWorkspace(db, workspace, (tx) =>
+        tx.unsafe('select id from platform.email_outbox where workspace_id=$1 and request_key=$2', [
+          workspace,
+          input.requestKey,
+        ]),
+      )
+    assert.equal((await outbox()).length, 0)
+    assert.equal((await logOf(db, workspace, 'email.queued')).length, 0)
+    await setLevel('set_assistant_maximum', 'edit')
+    const queued = await ok(op, { workspace, ...input })
+    assert.equal(queued.status, 'queued')
+    assert.equal((await ok(op, { workspace, ...input })).id, queued.id)
+    assert.equal((await outbox()).length, 1)
+    assert.equal((await logOf(db, workspace, 'email.queued')).length, 1)
+  })
+
 test('assistant data, connector, scanned file, email audit and plan limits use the same router', async () => {
   const { db } = await host(),
     { platform, owner, w: workspace, at, tables } = await homeScenario(db)

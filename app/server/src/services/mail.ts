@@ -20,7 +20,7 @@ function address(v: unknown) {
 export function sendEmail(c: Context, i: Json, activated = false) {
   return scoped(c, true, async (s) => {
     if (c.caller.channel.startsWith('panel-') && !c.approval) forbidden('Approve this send in the panel')
-    if (!s.access.orgRole || s.access.assistant?.data === 'blocked') forbidden()
+    if (!s.access.orgRole || (s.access.assistant && s.access.assistant.data !== 'edit')) forbidden()
     if (s.app && !s.manifest.email) forbidden('Email is not declared')
     if (s.app && !activated) fail(403, 'user_action_required', 'Use a button in the app to send an email')
     if (!Array.isArray(i.to) || !i.to.length || i.to.length > 20) return invalid('Choose 1 to 20 recipients')
