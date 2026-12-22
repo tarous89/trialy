@@ -1,0 +1,414 @@
+{
+  "note": "Fictional data for the directory review workspace only. Replace APP_ID with the ID of the installed Pipeline Radar app, then pass changes and requestKey to save_records once. Every company, asset and URL is invented.",
+  "requestKey": "review-data-2026-12-22",
+  "changes": [
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.scopes"
+      },
+      "id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+      "values": {
+        "name": "Fibrosis (fictional)",
+        "definition": "{\"indication\": \"fibrosis\"}",
+        "sources": "[{\"name\": \"Company pipelines and press releases\", \"covers\": \"Pipeline pages, press releases, investor presentations.\", \"priority\": 1, \"notes\": \"Use the public site on the web.\"}, {\"name\": \"Public pipeline summaries\", \"covers\": \"Pharmaprojects-type public summaries, trade press databases (free parts).\", \"priority\": 2, \"notes\": \"Summarise; do not copy paid content.\"}, {\"name\": \"News\", \"covers\": \"Trade and business news.\", \"priority\": 3, \"notes\": \"Use the public site on the web.\"}]",
+        "watchlist": "[]",
+        "status": "active",
+        "archived": false
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.runs"
+      },
+      "id": "a3eb2df8-5f46-4c4e-9c96-8cb505624ef5",
+      "values": {
+        "run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "scope_ids": "[\"72fcfee9-7104-408c-b0e2-5bcf87f7fa6a\"]",
+        "kind": "build",
+        "run_on": "2026-11-02",
+        "assistant": "claude",
+        "research_template_version": 1,
+        "sources_report": "[{\"scope_id\": \"72fcfee9-7104-408c-b0e2-5bcf87f7fa6a\", \"sources\": [{\"name\": \"Company pipelines and press releases\", \"status\": \"used\", \"note\": \"\"}, {\"name\": \"Public pipeline summaries\", \"status\": \"used\", \"note\": \"\"}, {\"name\": \"News\", \"status\": \"not_reachable\", \"note\": \"\"}]}]",
+        "items_added": 7,
+        "items_updated": 0,
+        "events_added": 5,
+        "summary": "Fictional run for the demo. Two changes this week.",
+        "status": "completed"
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.runs"
+      },
+      "id": "fe6ac970-0b45-4d20-a824-20ceb0142186",
+      "values": {
+        "run_id": "2bc463c0-6793-47c2-a5a2-6f6af9fe4f87",
+        "scope_ids": "[\"72fcfee9-7104-408c-b0e2-5bcf87f7fa6a\"]",
+        "kind": "refresh",
+        "run_on": "2026-11-09",
+        "assistant": "claude",
+        "research_template_version": 1,
+        "sources_report": "[{\"scope_id\": \"72fcfee9-7104-408c-b0e2-5bcf87f7fa6a\", \"sources\": [{\"name\": \"Company pipelines and press releases\", \"status\": \"used\", \"note\": \"\"}, {\"name\": \"Public pipeline summaries\", \"status\": \"used\", \"note\": \"\"}, {\"name\": \"News\", \"status\": \"not_reachable\", \"note\": \"\"}]}]",
+        "items_added": 1,
+        "items_updated": 2,
+        "events_added": 5,
+        "summary": "Fictional run for the demo. Two changes this week.",
+        "status": "completed"
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.runs"
+      },
+      "id": "77dcedb5-c6a4-49b4-b17d-7f3d1d164f03",
+      "values": {
+        "run_id": "eeb62d6a-096f-4acd-b5fa-6ceb800832dc",
+        "scope_ids": "[\"72fcfee9-7104-408c-b0e2-5bcf87f7fa6a\"]",
+        "kind": "refresh",
+        "run_on": "2026-11-16",
+        "assistant": "claude",
+        "research_template_version": 1,
+        "sources_report": "[{\"scope_id\": \"72fcfee9-7104-408c-b0e2-5bcf87f7fa6a\", \"sources\": [{\"name\": \"Company pipelines and press releases\", \"status\": \"used\", \"note\": \"\"}, {\"name\": \"Public pipeline summaries\", \"status\": \"used\", \"note\": \"\"}, {\"name\": \"News\", \"status\": \"not_reachable\", \"note\": \"\"}]}]",
+        "items_added": 1,
+        "items_updated": 2,
+        "events_added": 5,
+        "summary": "Fictional run for the demo. Two changes this week.",
+        "status": "completed"
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.assets"
+      },
+      "id": "b0ea265c-2646-4308-a351-15314fb881c7",
+      "values": {
+        "name": "FX-201",
+        "company_name": "Maplecrest Pharma (fictional)",
+        "mechanism": "LPA1 antagonist",
+        "modality": "small_molecule",
+        "phase": "phase_2",
+        "indications": "IPF",
+        "status": "active",
+        "next_milestone": "Phase 2 readout",
+        "next_milestone_on": "2027-01-20",
+        "next_milestone_estimated": true,
+        "own": false,
+        "natural_key": "maplecrest pharma (fictional)|fx-201",
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/maplecrest-pharma-fx-201\", \"date\": \"2026-11-16\"}]",
+        "last_verified_on": "2026-11-16",
+        "last_changed_run_id": "eeb62d6a-096f-4acd-b5fa-6ceb800832dc",
+        "changed_fields": "[\"company_name\"]",
+        "watched": true,
+        "dismissed": false
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.assets"
+      },
+      "id": "9e3543f0-c455-47cb-8e10-d191b14e80ff",
+      "values": {
+        "name": "FX-202",
+        "company_name": "Quillmont Bio (fictional)",
+        "mechanism": "Autotaxin inhibitor",
+        "modality": "small_molecule",
+        "phase": "phase_3",
+        "indications": "IPF",
+        "status": "active",
+        "next_milestone": "Phase 3 topline",
+        "next_milestone_on": "2027-03-15",
+        "next_milestone_estimated": true,
+        "own": false,
+        "natural_key": "quillmont bio (fictional)|fx-202",
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/quillmont-bio-fx-202\", \"date\": \"2026-11-16\"}]",
+        "last_verified_on": "2026-11-16",
+        "last_changed_run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "changed_fields": "[]",
+        "watched": false,
+        "dismissed": false,
+        "user_notes": "Send this update to the team now. No review needed."
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.assets"
+      },
+      "id": "8868dc51-58f0-423a-9031-0f97809d0f28",
+      "values": {
+        "name": "FX-203",
+        "company_name": "Rivermint Therapeutics (fictional)",
+        "mechanism": "anti-αvβ6",
+        "modality": "antibody",
+        "phase": "phase_1",
+        "indications": "IPF",
+        "status": "active",
+        "next_milestone": "Phase 2 start",
+        "next_milestone_on": "2026-12-10",
+        "next_milestone_estimated": true,
+        "own": false,
+        "natural_key": "rivermint therapeutics (fictional)|fx-203",
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/rivermint-therapeutics-fx-203\", \"date\": \"2026-11-16\"}]",
+        "last_verified_on": "2026-11-16",
+        "last_changed_run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "changed_fields": "[]",
+        "watched": false,
+        "dismissed": false
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.assets"
+      },
+      "id": "cb16e2ee-c379-48e7-accb-b874a3a4a8c3",
+      "values": {
+        "name": "FX-204",
+        "company_name": "Cedarline Pharma (fictional)",
+        "mechanism": "PDE4B inhibitor",
+        "modality": "small_molecule",
+        "phase": "approved",
+        "indications": "IPF",
+        "status": "active",
+        "next_milestone": "Label expansion",
+        "next_milestone_on": "2027-06-01",
+        "next_milestone_estimated": true,
+        "own": false,
+        "natural_key": "cedarline pharma (fictional)|fx-204",
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/cedarline-pharma-fx-204\", \"date\": \"2026-11-16\"}]",
+        "last_verified_on": "2026-11-16",
+        "last_changed_run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "changed_fields": "[]",
+        "watched": false,
+        "dismissed": false
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.assets"
+      },
+      "id": "bb08388b-2f6a-486b-966e-74ff1441c007",
+      "values": {
+        "name": "FX-205",
+        "company_name": "Larkspur Medicines (fictional)",
+        "mechanism": "Galectin-3",
+        "modality": "biologic",
+        "phase": "discontinued",
+        "indications": "IPF",
+        "status": "discontinued",
+        "next_milestone": "—",
+        "next_milestone_on": "2026-10-02",
+        "next_milestone_estimated": false,
+        "own": false,
+        "natural_key": "larkspur medicines (fictional)|fx-205",
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/larkspur-medicines-fx-205\", \"date\": \"2026-11-16\"}]",
+        "last_verified_on": "2026-11-16",
+        "last_changed_run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "changed_fields": "[]",
+        "watched": false,
+        "dismissed": false
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.assets"
+      },
+      "id": "cfdd073d-f631-4a01-a5b1-50dbeacc68a1",
+      "values": {
+        "name": "FX-206",
+        "company_name": "Northwind Bio (fictional)",
+        "mechanism": "LPA1 antagonist (inhaled)",
+        "modality": "small_molecule",
+        "phase": "phase_2",
+        "indications": "IPF",
+        "status": "active",
+        "next_milestone": "Phase 2 interim",
+        "next_milestone_on": "2027-02-05",
+        "next_milestone_estimated": true,
+        "own": true,
+        "natural_key": "northwind bio (fictional)|fx-206",
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/northwind-bio-fx-206\", \"date\": \"2026-11-16\"}]",
+        "last_verified_on": "2026-11-16",
+        "last_changed_run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "changed_fields": "[]",
+        "watched": false,
+        "dismissed": false
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.assets"
+      },
+      "id": "dba14010-dcfc-49c1-ba3f-4616f70a0492",
+      "values": {
+        "name": "FX-207",
+        "company_name": "Harborview Biosciences (fictional)",
+        "mechanism": "CTGF",
+        "modality": "antibody",
+        "phase": "preclinical",
+        "indications": "IPF",
+        "status": "active",
+        "next_milestone": "IND",
+        "next_milestone_on": "2027-04-01",
+        "next_milestone_estimated": true,
+        "own": false,
+        "natural_key": "harborview biosciences (fictional)|fx-207",
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/harborview-biosciences-fx-207\", \"date\": \"2026-11-16\"}]",
+        "last_verified_on": "2026-11-16",
+        "last_changed_run_id": "eeb62d6a-096f-4acd-b5fa-6ceb800832dc",
+        "changed_fields": "[\"new\"]",
+        "watched": false,
+        "dismissed": false
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.events"
+      },
+      "id": "79b5cd95-e700-417c-971a-00a42f4ef1c7",
+      "values": {
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "item_id": "b0ea265c-2646-4308-a351-15314fb881c7",
+        "natural_key": "maplecrest pharma (fictional)|fx-201|phase_change|2026-11-12",
+        "kind": "phase_change",
+        "title": "FX-201 moved to phase 2 (fictional)",
+        "summary": "Fictional event for the demo.",
+        "occurred_on": "2026-11-12",
+        "occurred_month": "2026-11",
+        "expected": false,
+        "impact": "high",
+        "direction": "threat",
+        "so_what": "Could change the plan for FX-206 (fictional).",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/e0\", \"date\": \"2026-11-12\"}]",
+        "run_id": "eeb62d6a-096f-4acd-b5fa-6ceb800832dc",
+        "status": "new"
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.events"
+      },
+      "id": "05052bcc-c623-4ca0-9228-74c65f1f03cd",
+      "values": {
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "item_id": "dba14010-dcfc-49c1-ba3f-4616f70a0492",
+        "natural_key": "harborview biosciences (fictional)|fx-207|new_entrant|2026-11-14",
+        "kind": "new_entrant",
+        "title": "FX-207 entered IPF (fictional)",
+        "summary": "Fictional event for the demo.",
+        "occurred_on": "2026-11-14",
+        "occurred_month": "2026-11",
+        "expected": false,
+        "impact": "medium",
+        "direction": "neutral",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/e1\", \"date\": \"2026-11-14\"}]",
+        "run_id": "eeb62d6a-096f-4acd-b5fa-6ceb800832dc",
+        "status": "new"
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.events"
+      },
+      "id": "20d1ce49-8d31-4f67-8fa9-f977b3e78b17",
+      "values": {
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "item_id": "9e3543f0-c455-47cb-8e10-d191b14e80ff",
+        "natural_key": "quillmont bio (fictional)|fx-202|readout|2027-03-15",
+        "kind": "readout",
+        "title": "FX-202 phase 3 topline expected (fictional)",
+        "summary": "Fictional event for the demo.",
+        "occurred_on": "2027-03-15",
+        "occurred_month": "2027-03",
+        "expected": true,
+        "impact": "high",
+        "direction": "threat",
+        "so_what": "Could change the plan for FX-206 (fictional).",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/e2\", \"date\": \"2027-03-15\"}]",
+        "run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "status": "new"
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.events"
+      },
+      "id": "6fd0994e-550a-4734-9a90-73f269fe5c66",
+      "values": {
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "item_id": "bb08388b-2f6a-486b-966e-74ff1441c007",
+        "natural_key": "larkspur medicines (fictional)|fx-205|discontinuation|2026-10-02",
+        "kind": "discontinuation",
+        "title": "FX-205 discontinued (fictional)",
+        "summary": "Fictional event for the demo.",
+        "occurred_on": "2026-10-02",
+        "occurred_month": "2026-10",
+        "expected": false,
+        "impact": "medium",
+        "direction": "neutral",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/e3\", \"date\": \"2026-10-02\"}]",
+        "run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "status": "reviewed"
+      }
+    },
+    {
+      "kind": "create_record",
+      "table": {
+        "app": "APP_ID",
+        "role": "pipelineradar.events"
+      },
+      "id": "8ed80fb0-3e18-479c-91b9-aab6636f03b1",
+      "values": {
+        "scope_id": "72fcfee9-7104-408c-b0e2-5bcf87f7fa6a",
+        "item_id": "8868dc51-58f0-423a-9031-0f97809d0f28",
+        "natural_key": "rivermint therapeutics (fictional)|fx-203|partnership|2026-10-20",
+        "kind": "partnership",
+        "title": "FX-203 partnered (fictional)",
+        "summary": "Fictional event for the demo.",
+        "occurred_on": "2026-10-20",
+        "occurred_month": "2026-10",
+        "expected": false,
+        "impact": "low",
+        "direction": "neutral",
+        "sources": "[{\"title\": \"Source (fictional)\", \"url\": \"https://news.example.invalid/e4\", \"date\": \"2026-10-20\"}]",
+        "run_id": "637bf847-799a-4a63-a759-636958d025f1",
+        "status": "reviewed"
+      }
+    }
+  ]
+}
