@@ -94,14 +94,7 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "The app links a TrialAgents account to a workspace. Account administration takes place on the website.",
-        "prompts": [
-          "Open the Pipeline Radar app in Northstar Demo.",
-          "As of 1 February 2027, which competing assets in Pipeline Radar have a milestone in the next 90 days, and which have passed their expected date?",
-          "Compare our asset FX-206 with FX-201 using only the records in Pipeline Radar. How do they differ, and what should we watch next?",
-          "In Pipeline Radar, change FX-204’s expected label expansion from 1 June 2027 to 1 September 2027. Show me the updated record.",
-          "Install the Programs app from the TrialAgents catalog in Northstar Demo. Show me what it will create before anything is installed."
-        ]
+        "commerce_description": "The app links a TrialAgents account to a workspace. Account administration takes place on the website."
       },
       "publication": {
         "countries": [],

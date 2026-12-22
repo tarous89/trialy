@@ -409,5 +409,7 @@ test('each package is complete and matches the approved listing and review cases
       positive.map((r) => [r[0].split(' · ')[1], r[1], r[2].replaceAll('`', ''), r[4]]))
     assert.deepEqual(review.test_cases.negative.map((c: any) => [c.prompt, c.description]), negative.map((r) => [r[1], r[2]]))
     for (const c of review.test_cases.positive) for (const t of c.tools_triggered.split(', ')) assert.ok(own.has(t), t)
+    const reasons = (await read('docs/plugins/ANNOTATIONS.md')).split('\n').filter((l) => l.startsWith('| `')).map((l) => l.split('|').slice(1, 5).map((c) => c.trim().replaceAll('`', '')))
+    assert.deepEqual(reasons, tools(name, 'ui://x').map((t: any) => [t.name, ...['readOnlyHint', 'destructiveHint', 'openWorldHint'].map((h) => String(t.annotations[h]))]))
   }
 })
