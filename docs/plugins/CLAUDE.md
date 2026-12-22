@@ -106,7 +106,7 @@ No tool both reads and writes. Anthropic requires those operations in separate t
 | 12 | `documents` | Read | List, search and read permitted versions, return a scan for reading and verify a quote. |
 | 13 | `save_document_text` | Write | Store the text read from a scan, when permitted and explicitly requested. |
 | 14 | `exchange` | Read | Read groups, threads and responses. |
-| 15 | `send_exchange` | Write, destructive, open world | Send the requested invitation, reply or update. |
+| 15 | `send_exchange` | Write, destructive, open world | Create the requested invitation, or send the requested reply or update. Creating an invitation emails nobody. Its email follows through `prepare_review`. |
 | 16 | `send_email` | Write, destructive, open world | Queue a requested email and report recipient and status. |
 | 17 | `connectors` | Read | List permitted services and their declared effects. Setup takes place on the web. |
 | 18 | `read_connector` | Read, open world | Run a permitted operation declared as a read, or fetch its background result. Refuse a write or unknown effect. |
