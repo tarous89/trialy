@@ -4,58 +4,11 @@ import { randomUUID, createHash } from 'node:crypto'
 import { host, closeHost, asWorkspace, newAccount, person } from './host.js'
 import { caller, platformFor, call } from './router-host.js'
 import { homeScenario, logOf } from './ops-home-scenario.js'
-import { route } from '../../app/server/src/router/route.js'
 import { extractOne } from '../../app/server/src/services/extraction.js'
 import { upload } from '../../app/server/src/services/documents.js'
-import type { Caller, Platform, Request as Op } from '../../app/server/src/router/types.js'
-const { platformHttp } = await import('../../mcp/' + 'http.mjs')
-const privateTool = 'platform_workspace_request'
+import { client, privateTool } from './assistant-client.js'
 after(closeHost)
-function client(platform: Platform, user: Caller, host: string) {
-  const audience = 'https://mcp.trialagents.com/platform/' + host
-  const handle = platformHttp({
-    host,
-    audience,
-    readWidget: async () => '<html>' + host + '</html>',
-    authorize: async (token: string, aud: string) =>
-      token === host && aud === audience ? { ...user, id: user.userId } : null,
-    run: (who: Caller, r: Op) => route(platform, who, r, (e) => console.error(e)),
-  })
-  const send = (method: string, params: any, token = host) =>
-    handle(
-      new Request(audience, {
-        method: 'POST',
-        headers: {
-          authorization: 'Bearer ' + token,
-          'content-type': 'application/json',
-          accept: 'application/json, text/event-stream',
-        },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      }),
-    )
-  async function rpc(method: string, params: any = {}) {
-    const res = await send(method, params),
-      raw = await res.text()
-    assert.equal(res.status, 200, raw.slice(0, 300))
-    const message = JSON.parse(
-      raw
-        .split('\n')
-        .find((l: string) => l.startsWith('data:'))
-        ?.slice(5) ?? raw,
-    )
-    assert.ok(message.result, JSON.stringify(message.error))
-    return message.result
-  }
-  const tool = (name: string, args: object) => rpc('tools/call', { name, arguments: args })
-  const ok = async (name: string, args: object) => {
-    const r = await tool(name, args)
-    assert.ok(!r.isError, name + JSON.stringify(r.structuredContent).slice(0, 400))
-    assert.deepEqual(JSON.parse(r.content[0].text), r.structuredContent)
-    return r.structuredContent
-  }
-  return { send, rpc, tool, ok }
-}
-for (const name of ['chatgpt', 'claude'])
+for (const name of ['chatgpt', 'claude'] as const)
   test(name + ' stateless MCP, three model calls, single-click approval and replay protection', async () => {
     const { db } = await host(),
       platform = platformFor(db),
@@ -89,8 +42,9 @@ for (const name of ['chatgpt', 'claude'])
     const { workspace } = await ok('open_workspace', {})
     assert.ok(workspace)
     assert.ok(Buffer.byteLength((await ok('read_guide', { workspace })).guide) < 8192)
-    const draft = await ok('write_app', {
+    const draft = await ok('write_app_draft', {
       workspace,
+      requestKey: randomUUID(),
       name: 'Decision board',
       manifest: { manifest: 2, runtime: 'native', entry: 'index.html', scope: 'workspace', roles: [] },
       files: { 'index.html': '<h1>Decisions</h1>' },
@@ -126,6 +80,8 @@ for (const name of ['chatgpt', 'claude'])
       'prepare_exchange',
       'access',
       'write_app',
+      'templates',
+      'call_connector',
     ]) {
       assert.ok((await tool(n, { ...claim, approvalToken })).isError, n)
     }
@@ -145,27 +101,23 @@ for (const name of ['chatgpt', 'claude'])
     const app = await ok(privateTool, { workspace, op: 'open_panel_app', input: { appId: draft.appId } })
     assert.ok(app.websiteOnly && !app.content)
     const source = await ok('read_app', { workspace, appId: draft.appId })
-    const share = await ok('access', {
-      workspace,
-      share: {
-        kind: 'public',
-        appId: draft.appId,
-        appVersion: source.version,
-        mode: 'view',
-        days: 7,
-        reviewedSource: true,
-      },
-    })
-    const review = await ok(privateTool, { op: 'read_app_service_review', workspace, input: { reviewId: share.id } })
+    // Sharing starts on Claude. The person reads and approves the same review in its panel.
+    const shareInput = { appId: draft.appId, appVersion: source.version, mode: 'view', days: 7, reviewedSource: true }
+    const share =
+      name === 'claude'
+        ? await ok('prepare_review', { workspace, proposal: { kind: 'app_sharing', audience: 'public', ...shareInput } })
+        : { reviewId: ((await call(platform, user, 'prepare_app_sharing', { kind: 'public', ...shareInput }, { workspace })).body as any).id }
+    const review = await ok(privateTool, { op: 'read_app_service_review', workspace, input: { reviewId: share.reviewId } })
     const sharing = {
       op: 'confirm_app_service_review',
-      input: { reviewId: share.id, digest: review.digest, confirmed: true },
+      input: { reviewId: share.reviewId, digest: review.digest, confirmed: true },
     }
     const permission = await tool(privateTool, { workspace, op: 'begin_approval', input: sharing })
     const link = await ok(privateTool, { workspace, ...sharing, approvalToken: permission._meta.approvalToken })
     assert.match(link.url, /\/shared-app#/)
-    const revised = await ok('write_app', {
+    const revised = await ok('write_app_draft', {
       workspace,
+      requestKey: randomUUID(),
       appId: draft.appId,
       expectedVersion: source.version,
       manifest: source.manifest,
@@ -174,7 +126,7 @@ for (const name of ['chatgpt', 'claude'])
     assert.notEqual(revised.versionId, draft.versionId)
   })
 
-for (const assistant of ['chatgpt', 'claude'])
+for (const assistant of ['chatgpt', 'claude'] as const)
   test(assistant + ' requires effective Data Edit to queue email, even with panel approval', async () => {
     const { db } = await host()
     const { platform, owner, w: workspace, at } = await homeScenario(db)
@@ -225,7 +177,7 @@ for (const assistant of ['chatgpt', 'claude'])
 test('assistant data, connector, scanned file, email audit and plan limits use the same router', async () => {
   const { db } = await host(),
     { platform, owner, w: workspace, at, tables } = await homeScenario(db)
-  const { ok, tool } = client(platform, owner, 'chatgpt')
+  const { ok, tool, refused } = client(platform, owner, 'claude')
   const table = tables.companies.id
   const schema = await ok('describe_schema', { workspace, exact: true })
   assert.equal(schema.tables.find((t: any) => t.id === table).count, 3)
@@ -267,17 +219,28 @@ test('assistant data, connector, scanned file, email audit and plan limits use t
     requests++
     return { status: 200, body: '{"value":"accepted"}', bytes: 20, durationMs: 3 }
   }
-  await ok('call_connector', { workspace, connectionId, operation: 'lookup', requestKey: randomUUID() })
+  const looked = await ok('read_connector', { workspace, connectionId, operation: 'lookup' })
   assert.equal(requests, 1)
-  const write = await ok('call_connector', { workspace, connectionId, operation: 'submit', requestKey: randomUUID() })
-  assert.equal(write.status, 'review_required')
+  assert.deepEqual((await ok('read_connector', { workspace, resultId: looked.id })).result, { value: 'accepted' })
+  const reviews = () =>
+    asWorkspace(db, workspace, (tx) => tx.unsafe("select id from platform.connector_reviews where workspace_id=$1", [workspace]))
+  const waiting = (await reviews()).length
+  await refused('read_connector', { workspace, connectionId, operation: 'submit' }, 'review_required')
+  assert.equal((await reviews()).length, waiting, 'a refused write leaves no review behind')
+  const proposal = { kind: 'connector_write', connectionId, operation: 'submit', requestKey: randomUUID() }
+  await refused('prepare_review', { workspace, proposal: { ...proposal, operation: 'lookup' } }, 'invalid_input')
+  const stored = await ok('prepare_review', { workspace, proposal })
+  assert.equal(stored.status, 'waiting_for_person')
+  assert.equal(stored.digest, undefined)
   assert.equal(requests, 1)
+  const { digest } = await ok(privateTool, { workspace, op: 'read_connector_review', input: { reviewId: stored.reviewId } })
+  const write = { reviewId: stored.reviewId, digest }
   const confirm = async (op: string, input: any) => {
     const token = await tool(privateTool, { workspace, op: 'begin_approval', input: { op, input } })
     return tool(privateTool, { workspace, op, input, approvalToken: token._meta.approvalToken })
   }
   const accept = (p: any) =>
-    confirm('confirm_connector_review', { reviewId: p.reviewId, digest: p.digest, confirmed: true })
+    confirm('confirm_connector_review', { reviewId: p.reviewId ?? p.id, digest: p.digest, confirmed: true })
   assert.ok((await accept(review)).isError)
   assert.ok(!(await accept(write)).isError)
   assert.equal(requests, 2)
@@ -299,11 +262,11 @@ test('assistant data, connector, scanned file, email audit and plan limits use t
     (await tool('documents', { workspace, action: 'text', versionId })).structuredContent.error,
     'text_unavailable',
   )
-  assert.equal(
-    (await ok('documents', { workspace, action: 'get_original', versionId })).base64,
-    part.toString('base64'),
-  )
-  await ok('documents', { workspace, action: 'store_text', versionId, pages: [{ page: 1, text: 'cobalt evidence' }] })
+  const scan = await tool('documents', { workspace, action: 'get_original', versionId })
+  assert.deepEqual(scan.content[1], { type: 'image', mimeType: 'image/png', data: part.toString('base64') })
+  assert.ok(!JSON.stringify(scan.structuredContent).includes(part.toString('base64')))
+  await refused('documents', { workspace, action: 'store_text', versionId, pages: [] }, 'invalid_input')
+  await ok('save_document_text', { workspace, versionId, pages: [{ page: 1, text: 'cobalt evidence' }] })
   assert.equal(
     (await ok('documents', { workspace, action: 'search', query: 'cobalt' })).results[0].versionId,
     versionId,
@@ -319,7 +282,7 @@ test('assistant data, connector, scanned file, email audit and plan limits use t
   assert.equal(queued.status, 'queued')
   assert.equal(
     ((await logOf(db, workspace, 'email.queued'))[0].detail as { channel: string }).channel,
-    'conversation-chatgpt',
+    'conversation-claude',
   )
   assert.ok(
     (await tool(privateTool, { workspace, op: 'send_email', input: { ...email, requestKey: randomUUID() } })).isError,
@@ -340,12 +303,17 @@ test('schema reviews bind the person and workspace, and removing fields requires
   const { db } = await host(),
     { platform, owner, member, w: workspace } = await homeScenario(db)
   const api = client(platform, owner, 'claude')
-  const field = (key: string) => ({ key, name: key, kind: 'text', ai: true })
+  const field = (key: string) => ({ key, name: key, kind: 'text' })
   const fields = [field('title'), field('notes')]
-  const plan = (operation: any) => api.ok('plan_schema_change', { workspace, operation })
-  const prepared = await plan({ kind: 'create_type', name: 'Review matrix', fields })
-  assert.match(prepared.reviewUrl, /platformReview=/)
-  assert.equal(prepared.impact.rows, 0)
+  const { schemaVersion } = await api.ok('describe_schema', { workspace })
+  const propose = (schemaVersion: number, step: any) => api.ok('plan_schema_change', { workspace, schemaVersion, steps: [step] })
+  const read = (reviewId: string) =>
+    api.ok(privateTool, { op: 'read_panel_preview', workspace, input: { previewId: reviewId } })
+  const proposed = await propose(schemaVersion, { kind: 'create_table', label: 'Review matrix', fields })
+  assert.match(proposed.reviewUrl, /platformReview=/)
+  assert.equal(proposed.status, 'waiting_for_person')
+  assert.equal(proposed.digest, undefined)
+  const prepared = await read(proposed.reviewId)
   const op = 'commit_change'
   const claim = async (p: any) => {
     const input = { previewId: p.id, digest: p.digest, confirmed: true }
@@ -355,7 +323,11 @@ test('schema reviews bind the person and workspace, and removing fields requires
   const first = await claim(prepared)
   const other = await call(platform, owner, 'create_workspace', { name: 'Another' })
   assert.ok(other.status < 400)
-  const different = (await api.ok('open_workspace', {})).workspaces.find((w: any) => w.id !== workspace).id
+  // With two workspaces and no choice, the answer is a question and nothing is opened.
+  const which = await api.ok('open_workspace', {})
+  assert.equal(which.workspace, undefined)
+  assert.match(which.next, /which workspace/)
+  const different = which.workspaces.find((w: any) => w.id !== workspace).id
   assert.equal(
     (await api.tool(privateTool, { ...first, workspace: different })).structuredContent.error,
     'approval_required',
@@ -365,16 +337,11 @@ test('schema reviews bind the person and workspace, and removing fields requires
     'approval_required',
   )
   const result = await api.ok(privateTool, first)
-  const typeId = result.objects[0].id
-  const remove = await plan({
-    kind: 'update_type',
-    typeId,
-    name: 'Review matrix',
-    expectedVersion: 1,
-    fields: fields.slice(0, 1),
-  })
-  const p = await api.ok(privateTool, { op: 'read_panel_preview', workspace, input: { previewId: remove.id } })
-  assert.ok(p.websiteOnly)
+  const table = result.objects[0].id
+  const now = (await api.ok('describe_schema', { workspace })).schemaVersion
+  await api.refused('plan_schema_change', { workspace, schemaVersion: now - 1, steps: [{ kind: 'archive_table', table }] }, 'stale_version')
+  const remove = await read((await propose(now, { kind: 'archive_column', table, column: 'notes' })).reviewId)
+  assert.ok(remove.websiteOnly)
   const attempt = await claim(remove)
   assert.equal((await api.tool(privateTool, attempt)).structuredContent.error, 'website_required')
   assert.equal((await call(platform, owner, op, attempt.input, { csrf: 'wrong' })).status, 403)
