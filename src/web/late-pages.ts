@@ -5,7 +5,7 @@
  */
 export {TemplateCatalog} from '../shared/TemplateCatalog.js';
 export {Catalog} from '../../app/web/Catalog.js';
-export {SchemaTools} from '../../app/web/SchemaTools.js';
+export {MergeRecovery} from '../../app/web/MergeRecovery.js';
 export {AccountProfile} from './AccountProfile.js';
 export {Subscription} from './Subscription.js';
 export {AppServicesPanel} from '../shared/AppServicesPanel.js';

@@ -10,6 +10,7 @@ const TEAM = [
   { id: 'editor', label: 'Team can edit', help: 'Everyone in the workspace can add and change records.' },
 ]
 const image = (id: string) => '/platform-assets/catalog/' + id + '.jpg'
+const largeImage = (id: string) => '/platform-assets/catalog/' + id + '-large.jpg'
 const demo = (id: string) => '/platform-assets/catalog/' + id + '.html'
 const Close = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
 
@@ -19,6 +20,25 @@ function Modal({ open, onClose, className, label, children }: { open: boolean; o
   useEffect(() => { const d = ref.current; if (!d) return; if (open && !d.open) d.showModal(); else if (!open && d.open) d.close() }, [open])
   return <dialog ref={ref} className={className} aria-label={label}
     onCancel={e => { e.preventDefault(); onClose() }} onClick={e => { if (e.target === e.currentTarget) onClose() }}>{open && children}</dialog>
+}
+
+// The app itself with sample data, drawn at desktop size and scaled to fit, so it stays sharp on any screen.
+// It is a picture here: Preview opens the interactive one. The screenshot shows until the app has loaded.
+const SHOT_WIDTH = 1440
+function LiveShot({ id, name }: { id: string; name: string }) {
+  const box = useRef<HTMLDivElement>(null), [scale, setScale] = useState(0), [ready, setReady] = useState(false)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const watch = new ResizeObserver(() => setScale(el.clientWidth / SHOT_WIDTH))
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+  return <div ref={box} className="catalog-view-shot">
+    <img alt={name + ' screenshot'} src={largeImage(id)} />
+    {scale > 0 && <iframe title={name + ' with sample data'} src={demo(id)} sandbox="allow-scripts" referrerPolicy="no-referrer"
+      inert tabIndex={-1} aria-hidden="true" onLoad={() => setReady(true)} style={{ transform: `scale(${scale})`, opacity: ready ? 1 : 0 }} />}
+  </div>
 }
 
 export function Catalog({ workspaceId, call }: Props) {
@@ -99,7 +119,7 @@ export function Catalog({ workspaceId, call }: Props) {
     <Modal open={!!viewing} onClose={() => setViewing(undefined)} className="catalog-view" label={viewing ? viewing.name : 'Template'}>
       {viewing && g && <>
         <button className="catalog-icon catalog-view-close" aria-label="Close" onClick={() => setViewing(undefined)}><Close /></button>
-        <img className="catalog-view-shot" alt={viewing.name + ' screenshot'} src={image(viewing.id)} />
+        <LiveShot key={viewing.id} id={viewing.id} name={viewing.name} />
         <div className="catalog-view-body">
           <div className="catalog-view-head">
             <div><small>{g.category}</small><h2>{viewing.name}</h2><p className="catalog-view-summary">{g.summary}</p></div>

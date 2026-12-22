@@ -27,3 +27,9 @@ The assistant workspace opens Home, apps, the catalog, tables and records, docum
 ## Phase 7 — 20 December 2026
 
 Database now opens Schema tools on demand. It shows app connections, estimated or exact counts, similar fields and tables, duplicate groups, merge and recovery controls, and a link back after a review. The calculation editor explains nulls, text and dates. Installation suggests compatible tables by template contract first, then field overlap. A review names affected rows, views, apps, expanded access and whether recovery can undo the entire merge. A large change shows an applying state.
+
+## 22 December 2026
+
+The Schema tools panel is gone from Database. Assistants plan merges, renames and archives, and Database still restores archived tables and fields. Undoing a merge had no other place, so Database lists recent merges for an organization owner while they can be undone and shows nothing otherwise.
+
+View app draws the template's sample app at desktop size and scales it to fit, over the 1440×960 screenshot. Preview had stopped loading because the page's `frame-src` did not list the preview files and the site's `script-src` blocked their inline scripts. The page now allows `/platform-assets/catalog/`. Those files get their own policy with no network and no access to the site's origin. `tests/platform/web/preview.test.ts` runs all 16 through the real front door.

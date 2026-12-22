@@ -7,9 +7,10 @@ export const dynamic = 'force-dynamic'
 
 // The TrialAgents Platform on platform.trialagents.com: proxy.ts rewrites "/" and the page
 // routes of the single-page app here. The page signs visitors in through /auth when the API
-// answers 401. Scripts come from this origin only; frames only from the app frame route.
+// answers 401. Scripts come from this origin only; frames only from the app frame route and the
+// template previews (self-contained documents in a sandboxed frame).
 const csp = (origin: string) => ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
-  "connect-src 'self'", `frame-src ${origin}/api/platform/file/frame`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'self'"].join('; ')
+  "connect-src 'self'", `frame-src ${origin}/api/platform/file/frame ${origin}/platform-assets/catalog/`, "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'self'"].join('; ')
 let page: Promise<string> | undefined
 
 export async function GET(request: NextRequest) {

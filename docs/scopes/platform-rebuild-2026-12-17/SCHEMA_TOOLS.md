@@ -1,6 +1,6 @@
 # Schema tools
 
-Open Database → Schema tools on the rebuilt website. Select a source table, check its connections and choose Count values for exact counts. Find duplicates uses declared unique fields or the first text field by default. Choose which row survives and review the field rule. Every change needs a separate human approval. A merge, archive or unlink must be approved on the website.
+Ask ChatGPT or Claude to check a table's connections, find duplicates or plan a change. Duplicate checks use declared unique fields or the first text field by default. Every change needs a separate human approval. A merge, archive or unlink must be approved on the website. Database no longer has its own Schema tools panel (22 December 2026). It lists merges that can still be undone.
 
 ## Planning through the router or an assistant
 
@@ -45,7 +45,7 @@ Value rules are `keep_into`, `keep_from`, `prefer_non_empty` and `concatenate` f
 
 ## Recovery
 
-Use Review recovery under Schema tools. The review identifies later edits that prevent a full reversal. In that case the archived source returns and the current data and app connections remain. Check this report before approving. Changes since the preview can require a new review. Ordinary archive restores only reactivate catalog entries. Use merge recovery for an inverse operation.
+An organization owner sees recent merges at the top of Database for 90 days. Choose Review undo. The review identifies later edits that prevent a full reversal. In that case the archived source returns and the current data and app connections remain. Check this report before approving. Changes since the preview can require a new review. Ordinary archive restores only reactivate catalog entries. Use merge recovery for an inverse operation.
 
 Large approved plans return `applying`. The website polls `schema_job` with the previewId for the final receipt. An interrupted worker can resume from the approved preview. Confirming the same preview again returns the recorded outcome.
 

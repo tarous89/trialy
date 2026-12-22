@@ -10,7 +10,11 @@ const pages = /^\/(?:apps\/[\w./-]{1,200}|shared-app|join-app|join|shared|collec
 const api = /^\/api\/platform(?:\/(?:upload|external(?:\/[a-zA-Z0-9_.-]+)*|file\/(?:frame|document\/[a-zA-Z0-9_-]+)|webhooks\/resend))?\/?$/
 const auth = /^\/api\/auth\/(?:login|signup|logout|request-password-reset|reset-password)$/
 const assets = /^\/_next\/static\/[a-zA-Z0-9_./%()[\]@~-]+$/
-const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src https://platform.trialagents.com/api/platform/file/frame; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
+const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src https://platform.trialagents.com/api/platform/file/frame https://platform.trialagents.com/platform-assets/catalog/; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
+// Template previews are self-contained documents with inline scripts, which the site's own policy
+// blocks. They get this policy instead: no network, and no access to this origin even when opened alone.
+const preview = /^\/catalog\/[\w.-]+\.html$/
+const previewCsp = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts"
 
 export function platformRoute(path: string, method: string) {
   const read = method === 'GET' || method === 'HEAD'
@@ -32,6 +36,10 @@ export function platformFrontDoor(): RequestHandler {
   // The shared sign-in shell references this script, but Platform isn't an
   // analytics host. Avoid returning the legacy SPA HTML as JavaScript.
   router.get('/analytics.js', (_req,res) => { res.type('js').send('/* Analytics disabled on Platform. */') })
+  router.use('/platform-assets', (req, res, next) => {
+    if (preview.test(req.path)) res.set('Content-Security-Policy', previewCsp)
+    next()
+  })
   router.use('/platform-assets', express.static(root, { index: false, redirect: false, fallthrough: false }))
   router.use((req, res, next) => {
     const route = platformRoute(req.path, req.method)

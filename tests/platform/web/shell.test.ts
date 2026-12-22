@@ -83,18 +83,32 @@ test('website on the rebuilt core', async t => {
   await row.waitFor({ state: 'hidden' })
   await page.reload()
   await page.getByText('Browser company', { exact: true }).first().waitFor()
-  await page.getByText('Schema tools',{exact:true}).click()
-  await page.getByLabel('Source table').selectOption(tables.companies.id)
-  await page.getByRole('button',{name:'Count values'}).click()
-  await page.getByText('4 rows',{exact:false}).first().waitFor()
-  await page.getByRole('button',{name:'Find duplicates'}).click()
-  await page.getByText('No duplicates found').waitFor()
-  await page.locator('.schema-tools').getByRole('combobox',{name:'Action',exact:true}).selectOption('rename_table')
-  await page.getByLabel('New table name').fill('Company directory records')
-  await page.getByRole('button',{name:'Review rename'}).click()
-  await page.getByText(/rename table · 4 affected rows/).waitFor()
-  await page.getByRole('button',{name:'Approve change'}).click()
-  await page.getByText('Change saved',{exact:true}).waitFor()
+  // Nothing about merges shows until there is one to undo.
+  assert.equal(await page.getByText('Schema tools').count(), 0)
+  assert.equal(await page.getByRole('region', { name: 'Recent merges' }).count(), 0)
+  // An assistant proposes a merge. The person approves it on the website and can undo it from Database.
+  const assistant = { ...owner, principal: 'chatgpt' as const, channel: 'conversation-chatgpt' as const }
+  const ask = async (op: string, input: Record<string, unknown>) => {
+    const r = await call(platform, assistant, op, input, { workspace: w })
+    assert.equal(r.status, 200, JSON.stringify(r.body))
+    return r.body as any
+  }
+  const { schemaVersion } = await ask('describe_schema', {})
+  const { rows } = await ask('query_records', { table: tables.companies.id })
+  const merge = await ask('plan_schema_change', { operation: { kind: 'schema_change', schemaVersion,
+    steps: [{ kind: 'merge_rows', table: tables.companies.id, keep: rows[0].id, absorb: [rows[1].id], field_rule: 'keep_into' }] } })
+  const approve = async (steps: string) => {
+    await page.getByText(steps, { exact: false }).first().waitFor()
+    await page.getByRole('button', { name: 'Approve change' }).click()
+    await page.getByText('Change saved', { exact: true }).waitFor()
+  }
+  await page.goto(base + '/?workspaceId=' + w + '&platformReview=' + merge.id)
+  await approve('merge rows ·')
+  assert.equal((await ask('query_records', { table: tables.companies.id })).rows.length, rows.length - 1)
+  await page.getByRole('link', { name: 'Return to Database' }).click()
+  await page.getByRole('region', { name: 'Recent merges' }).getByRole('button', { name: 'Review undo' }).click()
+  await approve('restore merge ·')
+  assert.equal((await ask('query_records', { table: tables.companies.id })).rows.length, rows.length)
   await open('connectors','Add connector')
   await page.getByRole('button',{name:'Add connector'}).click()
   await page.getByRole('button',{name:'Save changes'}).waitFor()

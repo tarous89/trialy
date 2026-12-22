@@ -19,14 +19,16 @@ const cards=path.join(root,'resources/template-gallery/cards')
 const names=await readdir(cards)
 const {apps}=JSON.parse(await readFile(path.join(root,'templates/catalog-availability.json'),'utf8'))
 await mkdir(path.join(outDir,'catalog'),{recursive:true})
-// Each template's interactive demo (synthetic data, as the gallery screenshots): opened full screen by
-// "Preview" in a sandboxed frame. The brand mark is inlined and a policy forbids every network request.
+// Each template's interactive demo (synthetic data, as the gallery screenshots): shown scaled in
+// "View app" and full screen by "Preview", each in a sandboxed frame. The brand mark is inlined and a policy forbids every network request.
 const installers=JSON.parse(await readFile(path.join(root,'templates/catalog-installers.json'),'utf8'))
 const logo='data:image/png;base64,'+(await readFile(path.join(root,'public/trialagents-mark-white.png'))).toString('base64')
 const policy=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`
 for(const [id,channels] of Object.entries(apps))if(channels.platform){
   const card=names.filter(name=>name.startsWith(id+'@')&&name.endsWith('.jpg')).sort().at(-1)
   await copyFile(path.join(cards,card),path.join(outDir,'catalog',id+'.jpg'))
+  // The full-size screenshot (1440×960) behind the live app in "View app", shown while the app loads.
+  await copyFile(path.join(root,'resources/template-gallery',card),path.join(outDir,'catalog',id+'-large.jpg'))
   const schema=installers[card.slice(0,-4)]
   const dir=path.join(root,path.dirname(schema)),demo=(await readdir(dir)).filter(n=>n.endsWith('.preview.html')||n==='preview.html')
   if(demo.length!==1)throw Error('Expected one preview for '+id)

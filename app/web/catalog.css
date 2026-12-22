@@ -42,7 +42,9 @@
 .ty-workspace .catalog-view { width:min(980px,calc(100vw - 32px)); max-height:calc(100vh - 32px); padding:0; border:0; border-radius:16px; box-shadow:0 24px 64px #0b1a1440; color:var(--cat-ink); overflow:auto }
 .ty-workspace :is(.catalog-view,.catalog-demo)::backdrop { background:#0b1a14a6; backdrop-filter:blur(2px) }
 .ty-workspace .catalog-view-close { position:absolute; top:12px; right:12px; background:#fffffff0; border-color:var(--cat-line); z-index:1 }
-.ty-workspace .catalog-view-shot { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; object-position:top; background:#f3f6f4; border-bottom:1px solid var(--cat-line) }
+.ty-workspace .catalog-view-shot { position:relative; aspect-ratio:3/2; overflow:hidden; background:#f3f6f4; border-bottom:1px solid var(--cat-line) }
+.ty-workspace .catalog-view-shot img { display:block; width:100%; height:100%; object-fit:cover; object-position:top }
+.ty-workspace .catalog-view-shot iframe { position:absolute; top:0; left:0; width:1440px; height:960px; border:0; background:#fff; transform-origin:0 0; pointer-events:none }
 .ty-workspace .catalog-view-body { padding:22px 28px 28px }
 .ty-workspace .catalog-view-head { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap }
 .ty-workspace .catalog-view-head > div:first-child { min-width:0; flex:1 1 320px }
