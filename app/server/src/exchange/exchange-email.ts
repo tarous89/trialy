@@ -5,18 +5,19 @@ import type { Connection, Database } from './core.js'
 import { fail, type Actor } from './core.js'
 import { checksum } from './core.js'
 import { appPublicUrl, PLATFORM_ORIGIN } from './core.js'
+import { SENDER } from '../services/sender.js'
 
 import { updateEmailHtml, emailContentText, checkEmailClients, type StoredContent } from './exchange-update-content.js'
 
 /**
  * Outbound email for external exchanges (docs/product/EXTERNAL_EXCHANGE.md §2.3).
- * Every message is sent from no-reply@trialagents.com with a display name that always ends
+ * Every message is sent from no-reply@mail.trialagents.com with a display name that always ends
  * in " at TrialAgents", Reply-To the sending person, links only (no attachments, no tracking
  * pixels), a fixed footer naming the sender and organization, and a report-abuse link.
  * Text is prepared from defaults with placeholders, edited for the batch or personalised per
  * recipient, shown exactly as it will be sent, and confirmed by a person before anything is queued.
  */
-export const FROM_ADDRESS = 'no-reply@trialagents.com'
+export const FROM_ADDRESS = SENDER
 export const SUFFIX = ' at TrialAgents'
 export const REQUEST_EMAIL_TYPES = ['invitation', 'reminder', 'clarification', 'message', 'revoked'] as const
 /** Room emails (§5 R8): access granted is the room invitation; the digest goes out automatically only with owner-approved text. */

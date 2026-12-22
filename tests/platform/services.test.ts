@@ -138,7 +138,7 @@ test('native HTTPS, scoped connectors, reviews, both senders, cancellation, outb
   }
   await sdk('email.send', [msg], false, 403)
   const appMail = await sdk('email.send', [msg], true)
-  const delivery = { transport, key: randomUUID(), from: 'sender@example.invalid' }
+  const delivery = { transport, key: randomUUID() }
   assert.equal(await deliverOne(db, delivery, appMail.id), false)
   await run('cancel_email', { id: appMail.id })
   const sent = []
@@ -170,6 +170,7 @@ test('native HTTPS, scoped connectors, reviews, both senders, cancellation, outb
   await deliverOne(db, delivery, own.id)
   assert.equal(inbox.length, 2)
   assert.equal(inbox[0].message.reply_to, owner.email)
+  assert.match(inbox[0].message.from, / via TrialAgents <no-reply@mail\.trialagents\.com>$/)
   assert.equal(inbox[1].message.from, 'customer@example.invalid')
   assert.equal(inbox[1].key, 'platform/' + own.id)
   assert.equal(

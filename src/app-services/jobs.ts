@@ -68,7 +68,7 @@ export async function processServiceJob(db:Database,options:{email?:EmailTranspo
    if(j.payload.test){const {authorizeTestEmail}=await import('../automations/testing.js');const {reserveNotification}=await import('./notifications.js');const tenant=await authorizeTestEmail(db,j),reservation=await reserveNotification(db,tenant,message.to[0],j.id,true);if(!reservation.allowed){await db.query("UPDATE app_service_jobs SET status='queued',attempts=attempts-1,available_at=$2,lease_until=NULL,diagnostic=$3 WHERE id=$1 AND lease_token=$4",[j.id,reservation.nextAt,reservation.reason,j.lease_token]);return true;}}
    await active();
    const display=(message.appName??'TrialAgents').replace(/[<>\r\n"]/g,'').slice(0,80);
-   result=await (options.email??resendEmail)({from:`${display}${display==='TrialAgents'?'':' via TrialAgents'} <notifications@trialagents.com>`,to:message.to,subject:message.subject,text:message.text},j.id,AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]));providerId=result.id;
+   result=await (options.email??resendEmail)({from:`${display}${display==='TrialAgents'?'':' via TrialAgents'} <notifications@mail.trialagents.com>`,to:message.to,subject:message.subject,text:message.text},j.id,AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]));providerId=result.id;
   }else{
    const f=new WorkspaceFoundation(db),c=options.connector??new Connectors(db,(tx,a,w,id)=>f.component(tx,a,w,id));result=await withActor(a,()=>c.executeAuthorized(a,j.workspace_id,j.payload.call,async()=>{await active();},controller.signal));if(result.status!=='succeeded')throw Object.assign(Error('Connector outcome '+result.status),{unknown:result.status==='unknown',permanent:true});
   }

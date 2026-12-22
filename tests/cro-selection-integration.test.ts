@@ -47,7 +47,7 @@ test('Acceptance 1: quick quote — three suppliers in one confirmed send (one p
   const form:any={email_type:'invitation',name_kind:'organization'};for(const k of ['quartz','ember','sable'])form['to_'+exOf[orgs[k]]]='on';form['pers_'+exOf[orgs.ember]]=personal;
   await ui.submit('prepare-email',form);const batch=ui.state().batch;assert.equal(batch.recipients.length,3);
   const shown=[...ui.html.matchAll(/<pre>([\s\S]*?)<\/pre>/g)].map(m=>unesc(m[1]));assert.deepEqual(shown,batch.recipients.map((r:any)=>r.text),'the send review shows each email exactly as returned');
-  assert.equal(batch.from,'Example Therapeutics at TrialAgents <no-reply@trialagents.com>');assert.ok(batch.recipients.find((r:any)=>r.exchangeId===exOf[orgs.ember]).personalised);
+  assert.equal(batch.from,'Example Therapeutics at TrialAgents <no-reply@mail.trialagents.com>');assert.ok(batch.recipients.find((r:any)=>r.exchangeId===exOf[orgs.ember]).personalised);
   await ui.click('send-email');const review=ui.last.proposal;assert.equal(review.body.kind,'send_exchange_email');
   assert.deepEqual(review.body.records.changes.map((c:any)=>c.data.status??c.data.stage).sort(),['rfp','rfp_invited','rfp_invited','rfp_invited'],'the invited status and the stage are in the same review');
   assert.equal(review.exchangeReview.plan.recipients.length,3);assert.equal(x.sent.length,0);

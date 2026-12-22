@@ -266,6 +266,91 @@ export const EDITS = [
     replace: '  fundraise: "TrialAgents Fundraise",\n  platform: "TrialAgents Platform",\n};',
   },
   {
+    file: 'app/lib/email.ts', why: 'account emails for the Platform leave from its mail subdomain',
+    marker: 'export function platformSender',
+    anchor: 'export const ADMIN_EMAIL = "admin@trialagents.com";\n',
+    after: `
+// Every TrialAgents Platform email leaves from mail.trialagents.com. The display name stays.
+export function platformSender(from: string, mailbox = "no-reply") {
+  return \`\${from.match(/^\\s*([^<]*?)\\s*<[^>]+>\\s*$/)?.[1] || "TrialAgents"} <\${mailbox}@mail.trialagents.com>\`;
+}
+`,
+  },
+  {
+    file: 'app/lib/email.ts', why: 'requests forwarded by the Platform host keep their page',
+    marker: 'const forwardedPlatform',
+    anchor: '  const trustedHosts = publicSite ? [...requestHosts, ...PUBLIC_SITE_HOSTS] : requestHosts;',
+    replace: `  // The Platform's front door forwards sign-up and password requests here under Intel's own host.
+  const forwardedPlatform = "platform.trialagents.com";
+  const trustedHosts = [...requestHosts, forwardedPlatform, ...(publicSite ? PUBLIC_SITE_HOSTS : [])];`,
+  },
+  {
+    file: 'app/lib/email.ts', why: 'sign-ups from a Platform connection are Platform sign-ups',
+    marker: '"platform", "claude"]',
+    anchor: '  [/\\/fundraise\\/chatgpt\\/?$/, "fundraise", "chatgpt"],\n',
+    after: '  [/\\/platform\\/claude\\/?$/, "platform", "claude"],\n  [/\\/platform\\/chatgpt\\/?$/, "platform", "chatgpt"],\n',
+  },
+  {
+    file: 'app/lib/email.ts', why: 'the password-reset function knows a Platform request',
+    marker: 'resetUrl: string, platform = false',
+    anchor: 'export async function sendPasswordResetEmail(email: string, resetUrl: string) {',
+    replace: 'export async function sendPasswordResetEmail(email: string, resetUrl: string, platform = false) {',
+  },
+  {
+    file: 'app/lib/email.ts', why: 'the password-reset sender',
+    marker: 'from: platform ? platformSender(from) : from,\n      to: [email]',
+    anchor: '      from,\n      to: [email],\n      subject: "Reset your TrialAgents Intel password",',
+    replace: '      from: platform ? platformSender(from) : from,\n      to: [email],\n      subject: "Reset your TrialAgents Intel password",',
+  },
+  {
+    file: 'app/lib/email.ts', why: 'the sender of Platform support and plan requests',
+    marker: 'source === "platform_app_support" || source',
+    anchor: '      from,\n      to: [pipelineSupport ? ',
+    replace: '      from: source === "platform_app_support" || source === "platform_sales" ? platformSender(from) : from,\n      to: [pipelineSupport ? ',
+  },
+  {
+    file: 'app/lib/email.ts', why: 'the sender of the new-account notice',
+    marker: 'from: origin?.app === "platform"',
+    anchor: '      from,\n      to: [ADMIN_EMAIL],\n      reply_to: email,',
+    replace: '      from: origin?.app === "platform" ? platformSender(from) : from,\n      to: [ADMIN_EMAIL],\n      reply_to: email,',
+  },
+  {
+    file: 'app/lib/email.ts', why: 'the welcome email knows a Platform sign-up',
+    marker: 'firstName: string; platform?: boolean };',
+    anchor: 'export type WelcomeEmail = { userId: string; email: string; firstName: string };',
+    replace: 'export type WelcomeEmail = { userId: string; email: string; firstName: string; platform?: boolean };',
+  },
+  {
+    file: 'app/lib/email.ts', why: 'the welcome email reads it',
+    marker: 'sendWelcomeEmail({ userId, email, firstName, platform }',
+    anchor: 'sendWelcomeEmail({ userId, email, firstName }: WelcomeEmail) {',
+    replace: 'sendWelcomeEmail({ userId, email, firstName, platform }: WelcomeEmail) {\n  const from = "Alex at TrialAgents <alex@trialagents.com>";',
+  },
+  {
+    file: 'app/lib/email.ts', why: 'the welcome sender; replies still reach Alex',
+    marker: 'platformSender(from, "alex")',
+    anchor: 'JSON.stringify({ from: "Alex at TrialAgents <alex@trialagents.com>", reply_to',
+    replace: 'JSON.stringify({ from: platform ? platformSender(from, "alex") : from, reply_to',
+  },
+  {
+    file: 'app/api/auth/signup/route.ts', why: 'the welcome email of a Platform sign-up',
+    marker: 'platform: origin?.app === "platform"',
+    anchor: 'await sendWelcomeEmail({ userId: id, email, firstName });',
+    replace: 'await sendWelcomeEmail({ userId: id, email, firstName, platform: origin?.app === "platform" });',
+  },
+  {
+    file: 'app/api/auth/request-password-reset/route.ts', why: 'which product asked for the reset',
+    marker: 'notificationPage, sendPasswordResetEmail',
+    anchor: 'import { sendPasswordResetEmail } from "@/app/lib/email";',
+    replace: 'import { notificationPage, sendPasswordResetEmail, signupOrigin } from "@/app/lib/email";',
+  },
+  {
+    file: 'app/api/auth/request-password-reset/route.ts', why: 'the sender of a reset asked for on the Platform',
+    marker: 'signupOrigin(notificationPage(request))',
+    anchor: 'await sendPasswordResetEmail(user.email, resetUrl);',
+    replace: 'await sendPasswordResetEmail(user.email, resetUrl, signupOrigin(notificationPage(request))?.app === "platform");',
+  },
+  {
     file: 'app/api/stripe/webhook/route.ts', why: 'subscription events of a Platform organization (5.4)',
     marker: 'platformWebhook',
     anchor: '    if (await publicationWebhook(event))',

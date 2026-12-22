@@ -8,6 +8,7 @@ import { uuid } from '../home/input.js'
 import { connection, operation, rate, valid } from './connectors.js'
 import { outbound } from './dispatch.js'
 import { connectorVault } from './secrets.js'
+import { SENDER } from './sender.js'
 import { httpsTransport } from './transport.js'
 import { workerTx, scoped, audit, string, hash, type Json } from './scope.js'
 
@@ -147,7 +148,7 @@ define({
   },
 })
 
-export type Delivery = { transport?: typeof httpsTransport; key?: string; from?: string }
+export type Delivery = { transport?: typeof httpsTransport; key?: string }
 export async function deliverOne(db: Database, options: Delivery = {}, only?: string) {
   const lease = randomUUID()
   const [m] = await workerTx(db, (tx) =>
@@ -176,9 +177,8 @@ export async function deliverOne(db: Database, options: Delivery = {}, only?: st
         return true
       }
       token = options.key ?? process.env.RESEND_API_KEY
-      const from = options.from ?? process.env.AUTH_FROM_EMAIL
-      if (!from || !token) throw Error('Missing sender')
-      body.from = String(organization).replace(/[<>"\r\n]/g,' ') + (String(m.request_key).startsWith('exchange:')?' <':' via TrialAgents <') + address(from.match(/<([^>]+)>/)?.[1] ?? from) + '>'
+      if (!token) throw Error('Missing key')
+      body.from = String(organization).replace(/[<>"\r\n]/g,' ') + (String(m.request_key).startsWith('exchange:')?' <':' via TrialAgents <') + SENDER + '>'
     } else {
       const [r] = await workerTx(db, (tx) =>
         tx.unsafe(
