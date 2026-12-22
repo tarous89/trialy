@@ -8,6 +8,7 @@ import * as x from './external-exchange.js'
 import { listExchangeQuestions } from './exchange-rooms.js'
 import { redactExchangeLinks } from './exchange-email.js'
 import { workerTx } from '../services/scope.js'
+import { retryKey, keyReused } from '../records/retry.js'
 
 async function checked<T>(run: () => Promise<T>) {
   try {
@@ -119,12 +120,24 @@ define({
   send_exchange_update: {
     scope:'workspace',write:true,run:(c,i)=>checked(()=>member(c,true,async(db,a,w)=>{
       if(!c.caller.channel.startsWith('conversation-'))return forbidden()
+      const {requestKey:_key,...message}=i
       const schema=x.exchangeOperations.find(s=>s.shape.kind.value===i.kind)
       if(!schema||!['invite_exchange','publish_exchange_clarification','publish_exchange_answer','reply_exchange','reply_exchanges'].includes(i.kind))return invalid('Choose an invitation or a message to send')
-      const op=schema.parse(i)
+      const op=schema.parse(message)
       if(('notify' in op && !op.notify)||('records' in op && op.records))return invalid('Review non-send changes separately')
       await x.exchangeOperationApp(db,w,op)
-      return redactExchangeLinks(await x.commitExchangeOperation(db,{...a,actionConfirmed:true},w,op,{channel:c.caller.channel,request:c.requestId}))
+      // One send per key: the claim, the message and its emails commit together.
+      const key=retryKey(c.session,'exchange',i.requestKey,op)
+      const row=[w,a.userId,key?.scope,key?.key]
+      if(key&&!(await db.query('insert into platform.request_keys(workspace_id,user_id,scope,key,digest) values($1,$2,$3,$4,$5) on conflict do nothing returning key',[...row,key.digest])).rows.length){
+        const [seen]=(await db.query('select digest,result from platform.request_keys where workspace_id=$1 and user_id=$2 and scope=$3 and key=$4',row)).rows
+        if(seen?.digest!==key.digest)return keyReused()
+        return {status:'already_sent',replayed:true,...seen.result}
+      }
+      const sent=redactExchangeLinks(await x.commitExchangeOperation(db,{...a,actionConfirmed:true},w,op,{channel:c.caller.channel,request:c.requestId})) as any
+      if(key)await db.query('update platform.request_keys set result=$5::jsonb where workspace_id=$1 and user_id=$2 and scope=$3 and key=$4',[...row,JSON.stringify({
+        kind:op.kind,messageId:sent.messageId,groupId:sent.groupId,messageIds:sent.messages?.map((m:any)=>m.messageId),exchangeIds:sent.exchanges?.map((e:any)=>e.id??e.exchangeId)})])
+      return sent
     }))
   },
   // A send is a separate operation. It grants no ability to confirm a preview.

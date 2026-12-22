@@ -44,6 +44,10 @@ export const outcomeOf = (event: Event): string => (typeof event.detail?.outcome
 export const originOf = (principal: string | null): string =>
   principal === 'person' ? 'human' : principal === 'chatgpt' || principal === 'claude' ? 'ai' : principal ?? 'system'
 
+// Which assistant made the change, where one did.
+export const assistantOf = (principal: string | null): { assistant?: string } =>
+  principal === 'chatgpt' ? { assistant: 'ChatGPT' } : principal === 'claude' ? { assistant: 'Claude' } : {}
+
 // Who authorised a change (13.2 item 4). An approval is a person's click on a preview and
 // carries the preview id; a direct save by a person is its own authorisation; a trigger-
 // written row of an assistant or the worker records none.
