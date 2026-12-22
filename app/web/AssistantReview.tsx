@@ -8,6 +8,8 @@ type Props = {
   panel?: boolean
   draftUrl?: string
 }
+const MODES: Record<string, string> = { create: 'Create', skip: 'Skip', read: 'Reuse for reading', write: 'Reuse for editing' }
+const TEAM: Record<string, string> = { none: 'Only me', viewer: 'Team can view', editor: 'Team can edit' }
 export function Review({ preview: p, approve, open, panel, draftUrl }: Props) {
   const [saving, setSaving] = useState(false)
   const op = p.operation ?? p.body
@@ -30,6 +32,7 @@ export function Review({ preview: p, approve, open, panel, draftUrl }: Props) {
       : p.family === 'data'
         ? 'commit_change'
         : 'confirm_workspace_change'
+  const batch: Json[] = p.shown?.review?.recipients ?? p.shown?.recipients ?? []
   const input = {
     ...(connector || sharing ? { reviewId: p.id } : { previewId: p.id }),
     digest: p.digest,
@@ -81,11 +84,19 @@ export function Review({ preview: p, approve, open, panel, draftUrl }: Props) {
           · {p.shown.permissions.connectors.length} · Exchange · {p.shown.permissions.exchange ? 'Yes' : 'No'}
         </p>
       )}
-      {(publish || install) && <p>Team access · {op.teamRole ?? 'Unchanged'}</p>}
+      {(publish || install) && <p>Access · {TEAM[op.teamRole] ?? 'Unchanged'}</p>}
       {(p.shown?.connections ?? op.links ?? []).map((b: Json) => (
         <p key={b.role}>
-          {b.label ?? b.role} · {b.table ?? b.mode}
+          {b.label ?? b.role} · {b.table ?? MODES[b.mode] ?? b.mode}
         </p>
+      ))}
+      {batch.map((r: Json, n: number) => (
+        <details key={n}>
+          <summary>
+            To {r.to} · {r.subject}
+          </summary>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{r.text}</pre>
+        </details>
       ))}
       {p.shown?.removed?.length > 0 && <p>Fields to archive · {p.shown.removed.join(', ')}</p>}
       {connector && (

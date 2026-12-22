@@ -291,11 +291,12 @@ async function openWorkspace(c, i, claude) {
 }
 async function openApp(c, i) {
   const { appId: app, draft, recordId, page } = i
+  if (page && !/^[\w-]+(\/[\w-]+)*$/.test(page)) refuse('page: expected the path of a screen, such as plan')
   const { apps } = await c.ask('assistant_apps', { appId: app, ...(draft && { draft }) })
   c.view = { screen: 'app', appId: app, draft, recordId, page }
   const url = new URL(apps[0].url)
   if (recordId) url.searchParams.set('recordId', recordId)
-  if (page) url.searchParams.set('page', page)
+  if (page) url.pathname += '/' + page
   return { ...apps[0], url: url.href }
 }
 async function describeSchema(c, i) {
@@ -415,7 +416,7 @@ const both = {
   open_app: {
     title: 'Open app',
     description: 'Shows one saved app or private draft in the panel and returns its web link. Changes nothing.',
-    input: { appId, 'draft?': id('Draft version ID'), 'recordId?': id('Record to show'), 'page?': S(100, 'Screen of the app') },
+    input: { appId, 'draft?': id('Draft version ID'), 'recordId?': id('Record to show'), 'page?': S(100, 'Path of a screen in the app') },
     effect: READ,
     view: true,
     run: openApp,

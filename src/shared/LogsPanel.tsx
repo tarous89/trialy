@@ -21,7 +21,8 @@ function actionLabel(action:string){const labels:Record<string,string>={'tool.mo
 
 
 const authorizationLabel=(kind:string)=>({approval:'Confirmed save',maintenance_grant:'Standing permission',execution_grant:'Execution permission',direct_action:'Direct action',unrecorded:'Not recorded'}[kind]??'Not recorded');
-function LogCard({event:r,project,call,onFilter}:{event:any;project?:string;call:(args:any)=>Promise<any>;onFilter:()=>void}){
+/** One entry. The assistants' panel shows the same card. */
+export function LogCard({event:r,project,call,onFilter}:{event:any;project?:string;call:(args:any)=>Promise<any>;onFilter:()=>void}){
  const [details,setDetails]=useState<any>(null),[error,setError]=useState(''),[loading,setLoading]=useState(false);
  const resource=r.resource_name==='Workspace event'?'Account':r.resource_name;
  async function load(){if(details||loading||!r.has_change_values)return;setLoading(true);setError('');try{setDetails(await call({eventId:r.id}));}catch(e){setError((e as Error).message);}finally{setLoading(false);}}

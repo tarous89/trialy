@@ -155,7 +155,7 @@ Do not rely on network, cookies, localStorage, IndexedDB, workers, downloads, po
     if(!c.caller.channel.startsWith('panel-')) return forbidden()
     const id=uuid(i.appId,'appId'),draft=i.draft?uuid(i.draft,'draft'):undefined
     const v=await load(c,id,draft)
-    if(v.manifest.runtime==='native')return {name:v.name,websiteOnly:true,url:c.platform.origin+'/apps/'+id+'?workspaceId='+c.workspaceId+(draft?'&draft='+draft:'')}
+    if(v.manifest.runtime==='native')return {name:v.name,version:v.version,appRole:v.appRole,websiteOnly:true,url:c.platform.origin+'/apps/'+id+'?workspaceId='+c.workspaceId+(draft?'&draft='+draft:'')}
     return v
   }},
   open_native_app:{scope:'workspace',website:true,run:(c,i) => load(c,uuid(i.appId,'appId'),i.draft ? uuid(i.draft,'draft') : undefined)},
