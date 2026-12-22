@@ -1,5 +1,5 @@
 // The account emails Intel sends for the Platform, after the checked edits: Platform mail leaves
-// from mail.trialagents.com and every other product keeps its sender. Mock transport only.
+// from mail.trialagents.com, except the welcome email; every other product keeps its sender. Mock transport only.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -36,12 +36,12 @@ test('Platform account emails use the mail subdomain and other products do not',
   const contact = { name: 'A', email: 'a@example.invalid', message: 'm', interest: 'general', formType: 'support', page: 'https://platform.trialagents.com/' }
   for (const platform of [true, false]) {
     sent.length = 0
-    await mail.sendWelcomeEmail({ userId: 'u', email: account.email, firstName: 'A', platform })
+    await mail.sendWelcomeEmail({ userId: 'u', email: account.email, firstName: 'A' })
     await mail.sendPasswordResetEmail(account.email, 'https://intel.trialagents.com/reset-password?token=x', platform)
     await mail.sendAccountCreatedNotification({ ...account, page: page(platform ? 'https://platform.trialagents.com' : 'https://intel.trialagents.com') })
     await mail.sendContactNotification({ ...contact, source: platform ? 'platform_app_support' : 'outsource_app_support' })
     assert.deepEqual(sent.map(m => m.from), platform
-      ? ['Alex at TrialAgents <alex@mail.trialagents.com>', ...Array(3).fill('TrialAgents <no-reply@mail.trialagents.com>')]
+      ? ['Alex at TrialAgents <alex@trialagents.com>', ...Array(3).fill('TrialAgents <no-reply@mail.trialagents.com>')]
       : ['Alex at TrialAgents <alex@trialagents.com>', ...Array(3).fill('TrialAgents <hello@trialagents.com>')])
     assert.equal(sent[0].reply_to, 'alex@trialagents.com')
   }

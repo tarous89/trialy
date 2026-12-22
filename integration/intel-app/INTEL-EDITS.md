@@ -15,7 +15,7 @@ file is used.
 | `proxy.ts` | On host `platform.trialagents.com`, `/` and the page routes `/apps/…`, `/shared-app`, `/join-app`, `/join`, `/shared`, `/collect`, `/exchange` rewrite to `/platform-app` | Host routing (section 4; Appendix A §3e) |
 | `app/auth/page.tsx` | `platformReturn`: on the Platform host, `?return=` may be `/` with parameters or one of the page routes above; added to the destination after sign-in | Return addresses (5.2) |
 | `app/lib/email.ts` | `SignupApp` gains `"platform"`; `ACCOUNT_HOSTS` and `APP_NAMES` gain the Platform host and the label "TrialAgents Platform" | Product label in account emails (5.2) |
-| `app/lib/email.ts`, `app/api/auth/signup/route.ts`, `app/api/auth/request-password-reset/route.ts` | Welcome, password-reset, new-account, support and plan emails for the Platform use `@mail.trialagents.com`. Other products keep their sender. Sign-ups forwarded by the Platform host or made from its connection count as Platform | Platform mail has its own subdomain (22 Dec 2026) |
+| `app/lib/email.ts`, `app/api/auth/request-password-reset/route.ts` | Password-reset, new-account, support and plan emails for the Platform use `@mail.trialagents.com`. The welcome email stays on `alex@trialagents.com`. Other products keep their sender. Sign-ups forwarded by the Platform host or made from its connection count as Platform | Platform mail has its own subdomain (22 Dec 2026) |
 | `app/api/stripe/webhook/route.ts` | A branch on `metadata.platform_organization` (also under `subscription_details`) that calls `platformWebhook` | Billing (5.4; Appendix D8) |
 
 Files the staging adds (none of them exists in Intel before): `app/lib/platform/**`,
@@ -60,7 +60,7 @@ the shared production service into test mode for a rehearsal. Use a disposable d
 and Stripe test mode for the upgrade, cancellation and repeated webhook checks.
 
 The Platform also needs `PLATFORM_CONNECTOR_ENCRYPTION_KEY` for stored connection credentials
-and `PLATFORM_RESEND_WEBHOOK_SECRET` for signed delivery events. Every TrialAgents sender is `@mail.trialagents.com`, fixed in code, not taken from
+and `PLATFORM_RESEND_WEBHOOK_SECRET` for signed delivery events. Every TrialAgents sender except the welcome email is `@mail.trialagents.com`, fixed in code, not taken from
 `AUTH_FROM_EMAIL`. Before release, `mail.trialagents.com` must be verified in Resend and
 `RESEND_API_KEY` allowed to send from it, otherwise every Platform email fails. Check it,
 delivery to a designated test inbox and event replay before cutover. Keep key values out

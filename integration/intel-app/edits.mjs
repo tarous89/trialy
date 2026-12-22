@@ -270,9 +270,10 @@ export const EDITS = [
     marker: 'export function platformSender',
     anchor: 'export const ADMIN_EMAIL = "admin@trialagents.com";\n',
     after: `
-// Every TrialAgents Platform email leaves from mail.trialagents.com. The display name stays.
-export function platformSender(from: string, mailbox = "no-reply") {
-  return \`\${from.match(/^\\s*([^<]*?)\\s*<[^>]+>\\s*$/)?.[1] || "TrialAgents"} <\${mailbox}@mail.trialagents.com>\`;
+// TrialAgents Platform emails leave from mail.trialagents.com; the display name stays. The welcome email is
+// the exception: it is a personal note from Alex and keeps the main domain.
+export function platformSender(from: string) {
+  return \`\${from.match(/^\\s*([^<]*?)\\s*<[^>]+>\\s*$/)?.[1] || "TrialAgents"} <no-reply@mail.trialagents.com>\`;
 }
 `,
   },
@@ -313,30 +314,6 @@ export function platformSender(from: string, mailbox = "no-reply") {
     marker: 'from: origin?.app === "platform"',
     anchor: '      from,\n      to: [ADMIN_EMAIL],\n      reply_to: email,',
     replace: '      from: origin?.app === "platform" ? platformSender(from) : from,\n      to: [ADMIN_EMAIL],\n      reply_to: email,',
-  },
-  {
-    file: 'app/lib/email.ts', why: 'the welcome email knows a Platform sign-up',
-    marker: 'firstName: string; platform?: boolean };',
-    anchor: 'export type WelcomeEmail = { userId: string; email: string; firstName: string };',
-    replace: 'export type WelcomeEmail = { userId: string; email: string; firstName: string; platform?: boolean };',
-  },
-  {
-    file: 'app/lib/email.ts', why: 'the welcome email reads it',
-    marker: 'sendWelcomeEmail({ userId, email, firstName, platform }',
-    anchor: 'sendWelcomeEmail({ userId, email, firstName }: WelcomeEmail) {',
-    replace: 'sendWelcomeEmail({ userId, email, firstName, platform }: WelcomeEmail) {\n  const from = "Alex at TrialAgents <alex@trialagents.com>";',
-  },
-  {
-    file: 'app/lib/email.ts', why: 'the welcome sender; replies still reach Alex',
-    marker: 'platformSender(from, "alex")',
-    anchor: 'JSON.stringify({ from: "Alex at TrialAgents <alex@trialagents.com>", reply_to',
-    replace: 'JSON.stringify({ from: platform ? platformSender(from, "alex") : from, reply_to',
-  },
-  {
-    file: 'app/api/auth/signup/route.ts', why: 'the welcome email of a Platform sign-up',
-    marker: 'platform: origin?.app === "platform"',
-    anchor: 'await sendWelcomeEmail({ userId: id, email, firstName });',
-    replace: 'await sendWelcomeEmail({ userId: id, email, firstName, platform: origin?.app === "platform" });',
   },
   {
     file: 'app/api/auth/request-password-reset/route.ts', why: 'which product asked for the reset',
