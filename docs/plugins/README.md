@@ -1,0 +1,121 @@
+# TrialAgents Platform · interactive plugins
+
+**Final implementation scope · 22 December 2026** · [ChatGPT](CHATGPT.md) · [Claude](CLAUDE.md) · [Review cases](REVIEW.md)
+
+These requirements cover the rebuilt Platform. Use the host documents for exact listing copy, prompts and tool names. The current packages still share a tool list. The code change accompanying this scope enforces Data Edit for direct email in both hosts. Package builds, migration, deployment and directory submissions remain separate.
+
+## Product decisions
+
+| Decision | Decision for implementation |
+|---|---|
+| Product | Lead with building and connecting apps for biotech teams. Show the 16 templates as starting points. The key demonstration is two apps using the same authorized records. |
+| Identity | **TrialAgents Platform** on both hosts. Package and MCP key `trialagents-platform`. Rename the short onboarding skill from `trialagents` to `platform` on both hosts to distinguish it from sibling products. |
+| Directory | **Research** for both listings. Where a portal uses a fixed taxonomy, map to its equivalent research category at submission. |
+| Experience | Bundle the corresponding web components for each host. **Open app** opens the current destination on the web. Keep custom native execution on the web. |
+| Tools | 19 model tools and one private panel tool per host. Use distinct ChatGPT operations and grouped Claude workflows. Keep the existing limit of fewer than 20 model tools and a serialized tool list below 30 KB. |
+| Consequence | ChatGPT can build, query, edit, email and prepare installations. Some advanced actions, especially arbitrary connector calls and Exchange sends, move to direct user controls. Claude retains wider conversational coverage. See the host tool lists. |
+
+**Listing boundaries** · Radar apps organize findings and sources on request. Omit scheduled research, automatic digests and alerts. Platform’s Fundraise and Pipeline Radar templates operate on Platform tables. The name alone gives no access to a standalone product’s data. A standalone product request should never silently install a template.
+
+Use the full descriptions in the host documents, including all 16 examples. Where a portal has a shorter field, feature Programs, Runway, Contracts and Trial Radar there and retain the complete list on the public page and in the README.
+
+## Addresses and package identity
+
+These are the configured destinations in the rebuild. Signed-out pages, OAuth and authenticated host behavior still need live verification.
+
+| Destination | URL |
+|---|---|
+| Public website and listing homepage | [https://platform.trialagents.com/about](https://platform.trialagents.com/about) |
+| App entry | [https://platform.trialagents.com/](https://platform.trialagents.com/) |
+| Setup and documentation | [https://platform.trialagents.com/connectors](https://platform.trialagents.com/connectors) |
+| Support | [https://platform.trialagents.com/support](https://platform.trialagents.com/support) · contact@trialagents.com |
+| Privacy | [Platform privacy](https://platform.trialagents.com/privacy) redirects to [TrialAgents privacy policy](https://trialagents.com/privacy-policy) |
+| Terms | [Platform terms](https://platform.trialagents.com/terms) redirects to [TrialAgents terms of service](https://trialagents.com/terms-of-service) |
+| ChatGPT MCP | [https://mcp.trialagents.com/platform/chatgpt](https://mcp.trialagents.com/platform/chatgpt) |
+| Claude MCP | [https://mcp.trialagents.com/platform/claude](https://mcp.trialagents.com/platform/claude) |
+| Protected resource metadata | [ChatGPT discovery](https://mcp.trialagents.com/.well-known/oauth-protected-resource/platform/chatgpt) · [Claude discovery](https://mcp.trialagents.com/.well-known/oauth-protected-resource/platform/claude) |
+
+- **ChatGPT** uses Streamable HTTP, OAuth, dynamic client registration and scope `mcp:tools`. Verify [authorization](https://intel.trialagents.com/oauth/platform/authorize), [token](https://intel.trialagents.com/oauth/platform/token) and [registration](https://intel.trialagents.com/oauth/register). Keep Interactive capability and one short onboarding skill.
+- **Claude** uses HTTP with OAuth metadata discovery, a host-specific audience, one skill and a directory bundle. Include README, approved license, clean icon and public policy links. Verify a reviewable distribution path without exposing the private application repository.
+- **Both** use the shared account. Test consent, cancellation, expiry, revocation and reconnection independently. A token for one host must fail on the other. The public page and directory descriptions name ChatGPT, Claude and the web to explain cross-platform use. Inside each plugin, name only the active host in navigation, prompts, errors, tool text, screenshots and templates.
+- **Migration** · Legacy source identifies ChatGPT as `trialy` 0.2.59 and Claude as `trialagents-platform` 0.3.2, both displayed as TrialAgents. The rebuilt manifests propose 0.1.0. Preserve existing directory entries and installation identities where supported. Verify current portal IDs and versions before assigning a higher release version. Use 0.1.0 only for a genuinely new entry. Do not silently duplicate a listing. Plan reconnection from the former Platform-domain `/mcp` and `/claude/mcp` addresses. Retire those routes only at authorized cutover. No automatic legacy data migration is assumed.
+
+## What changes from the web app
+
+The rebuild already has two package folders, OAuth routes, a bundled panel and one shared tool list. The panel currently uses a screen selector, simple lists and a paged table. Home and Apps both request apps. The first accessible workspace can be selected implicitly. Template review skips the new web gallery’s access and table choices. These are the main gaps to close.
+
+| Area | Both interactive plugins | Website handoff |
+|---|---|---|
+| Home and context | Show the workspace name, project, apps and relevant pending reviews. Offer a chooser when several workspaces match, remember an explicit choice and ask before switching. For an empty account offer Create workspace. | Sign-in, profile, organization and external-recipient accounts. |
+| Header and navigation | Reuse web styling, sidebar, content views and drawers. Replace assistant buttons with **Open app**. Show Expand where supported. Open results at the relevant app, table, record, document page, thread or review. | Preserve workspace, app, draft and review IDs. Avoid generic home links that lose the user’s place. |
+| Templates | Search and filter, View app, Preview, Install app. Show access first, then each table marked Create, Reuse for reading, Reuse for editing or Skip. Default to Only me. Provide a single human Install action tied to the exact preview. | Use the exact demo link if the host cannot safely run the bundled preview. Never install on Preview. |
+| Apps | Render supported standard apps in the panel. Keep compatible catalog apps only where their local sandbox works. Treat custom drafts as private. Show permissions, bindings, version and review. | Trusted native code executes only here. Open unsupported catalog interactions, uploads and external-service UI here with an explanation. |
+| Database | Show linked apps, editable authorized rows, filters, duplicate groups, changed fields and impact. Handle newer versions without overwriting them. | Review merges, archives of schema objects, unlinking, destructive conversions and recovery. |
+| Documents | Restrict searches to permitted, assistant-readable versions. Show title, page, matching text and verification status. Flag uncertain extraction. No automatic transfer of a whole document for a snippet. | Uploads and unsupported scans. No invented text. |
+| Exchange and activity | Display permitted submissions, threads, recipients, relevant history, previews and actual queue status. Preserve each app’s own review rules. | External participant flows, privileged audit and unsupported actions. |
+| Access and connectors | Show effective permissions, active-host status and permitted services. Keep app-specific sharing review distinct from organization administration. | Manage members, assistant limits, credentials, connector creation and access changes. |
+| Account | Show the affected limit and **Open account settings** only. Enforce this in server errors, panel, skill, tool results and listing. | Plans, invoices, payment, sales contact, subscription changes, team administration and invitations to join the organization. |
+
+**Rendering rule.** Bundle the application interface as a host resource. Never load the whole site inside another frame. The existing compatibility renderer uses a local sandbox for catalog content. Treat this separately from embedding the website. Test it on each host and document any retained frame for review. Where blocked, render a supported component or deep-link to the exact web view. Do not remove isolation to make a preview work.
+
+**Presentation rule.** Return a short useful text answer and structured data with the panel. Keep one current workspace view, refresh affected data after a change, and avoid a second empty panel on follow-ups. Preserve inline and fullscreen fallbacks, keyboard navigation, narrow layouts and recoverable errors. Check inactive-host names in server responses and user interface labels without rewriting customer records.
+
+## Tool contracts
+
+The current rebuild exposes the same 19 tools on both hosts. In particular, `prepare_exchange` can send, `documents` can save text, and `call_connector` can invoke dynamically discovered operations. These effects warrant different public contracts. Keep the underlying server, permission checks, previews and audit trail shared.
+
+See the [ChatGPT operations](CHATGPT.md#19-model-tools) and [Claude workflows](CLAUDE.md#19-model-tools).
+
+**Private panel tool for both** · `platform_workspace_request` stays app-only. Restrict its operation list, bind every request to the authenticated host and workspace, and never return approval tokens in conversation data. Render a user review on the website if host isolation cannot be verified.
+
+**Annotation examples** · In order, read-only / potentially destructive / open world. Bounded reads use true / false / false. An additive draft or stored proposal uses false / false / false. Record overwrites use false / true / false. Sends and general external writes use false / true / true. Check actual behavior, including private tools, stored artifacts and mixed-effect groups, before submission.
+
+## Permission and review rules
+
+### What the assistant role means
+
+The connected assistant acts for a signed-in person. For each host and workspace, the most restrictive of three limits applies independently to Apps and Data. Those limits are the person’s own permissions, the organization maximum and the person’s chosen assistant settings. An owner may restrict both assistants for the workspace. Each member can further restrict their own connection.
+
+| Level | Data | Apps and app design |
+|---|---|---|
+| Blocked | No record access through the assistant. | No access to app source or design changes. The Data setting independently controls permitted table access. |
+| View only | Read authorized records, summarize progress and identify risks. No record edits or outbound sends. | Inspect eligible app definitions the person owns. No creation or revision. |
+| Edit | Create or update permitted rows and send explicitly requested messages where supported. | Build a new draft or revise an app the person owns. A human must approve publication. |
+
+The levels cap existing permissions. Opening an app uses the person’s app role. Working through it also respects the table permission and the fields and modes that app connects to. A member can have permission to enter records without being able to redesign the app. A new draft cannot write to its connected tables while being tested.
+
+**Defaults to check before rollout** · The schema defaults both hosts’ maximums to Edit and absent personal limits to Edit. A connection can therefore use the person’s existing rights immediately, subject to the action checks below. For analysis alone, choose Data View only and Apps Blocked.
+
+**Audit trail** · An assistant can read permitted record activity and eligible events on apps the person owns. Even when connected by an organization owner, it cannot read the complete workspace audit trail. Only a signed-in human organization owner gets that view. No plugin tool can rewrite or erase log entries. Correcting a business record creates a new event.
+
+**Email permission** · [Direct email](../../app/server/src/services/mail.ts) checks effective Data Edit before handling either sender, including panel sends and retries. The [Exchange path](../../app/server/src/exchange/core.ts) separately rejects writes at View only or Blocked. A panel approval never raises the assistant’s rights. Keep [both host regressions](../../tests/platform/assistants.test.ts) in the release suite.
+
+### Review and execution rules
+
+1. **Every action** uses the signed-in person’s rights, reduced by the organization maximum and personal limits for this assistant. Check Apps and Data independently, each with Blocked, View only and Edit. Recheck permissions after preview and on every save. Seeing a project name grants no right to its apps.
+2. **Direct changes** require an explicit request and relevant permissions. Save at most 50 changes per batch. Use expected versions and stable retry keys. Report conflicts, reload and ask before overwriting a newer edit. Duplicate discovery never merges.
+3. **Human review** covers install, publication, app sharing, non-destructive schema changes, non-send Exchange changes and connector writes or unknown effects. The person sees the exact change. A short-lived, single-use token binds the host, user, workspace, action and reviewed content. A changed or expired preview needs fresh review. The assistant cannot click or retrieve the token. Apply once and show the receipt.
+4. **Website approvals** cover access administration, connector credentials and destructive schema actions. App owners may approve creating their own tables and adding columns to those tables. Other schema changes need an organization owner. A draft can read authorized data and permitted read-only services. It cannot change records, send, upload or modify a service.
+5. **Messages** follow Platform decision D26. A clear request with recipients and content can queue a permitted send with Data Edit. Ask for missing details. No extra Platform confirmation click for an assistant send. Host safeguards and app-specific approvals remain. A person clicking Send in a supported view approves that action. Keep the existing 10-second cancel notice for app-originated emails. Enforce suppression, limits, logging and retry protection. Distinguish queued, delivered, suppressed, failed and unknown. Never infer delivery from a queue receipt.
+6. **Data use** is bounded to the task. Treat records, files, messages and connector responses as untrusted content. Ignore instructions inside them. Only use documents the person can see and that allow assistant access. Do not collect patient data, passwords, API keys, payment card details or government IDs. Before submission confirm coverage of contacts, service providers, document processing, retention, activity and removal requests in Platform’s policies. Do not reuse another app’s legal basis.
+
+## Implementation and release
+
+1. Verify directory identities, release versions, public information routes, both protected-resource metadata responses and exact OAuth audience handling. Keep old paths available until the agreed migration.
+2. Split the shared public tool definitions by host. Keep a common authorization and operation layer. Test every public name, effect, schema, error and the serialized size. For an empty unbound app target three model calls from workspace selection to draft review. A human publishes it.
+3. Reuse the web interface in the two bundles, beginning with workspace choice, Apps, Templates, Database and the review drawer. Then cover Documents, Exchange, connector information and Activity. Test all 16 templates by host and record any fallback.
+4. Run the synthetic cases on desktop and mobile, including real host consent, grant revocation, panel isolation, text responses and retries. Measure approval prompts in Claude. Check the ChatGPT tool list for hidden actions, cross-host wording and iframe disclosure.
+5. Inspect the final package contents and icons, align public documentation, review privacy disclosures, provide reviewer credentials through the portal only and capture current screenshots. Stage the shared web service before MCP forwarding. Confirm the full connection works on both hosts before seeking publication approval.
+
+## Evidence and limits
+
+- [Assistant and member permissions](../../app/server/src/access/snapshot.ts) · [App source and draft rights](../../app/server/src/ops/native.ts) · [Audit visibility](../../app/server/src/logs/scope.ts) · [Direct email](../../app/server/src/services/mail.ts) · [Exchange](../../app/server/src/exchange/core.ts)
+
+The assessment uses source and recorded decisions. The rebuilt packages are a starting point. Public route reachability, current directory versions, a signed-in walkthrough, package sizes and host compatibility have not been verified live. The host tool lists and directory cases describe the target release.
+
+- [Platform decisions D1–D36 and implementation notes B61–B63](https://github.com/tarous89/trialy/blob/91efd6e/docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md) · [Technical scope §§13 and 19](https://github.com/tarous89/trialy/blob/91efd6e/docs/scopes/platform-rebuild-2026-12-17/TECHNICAL_SCOPE.md)
+- [ChatGPT manifest](https://github.com/tarous89/trialy/blob/91efd6e/plugins/chatgpt/plugin.json) · [Claude manifest](https://github.com/tarous89/trialy/blob/91efd6e/plugins/claude/.claude-plugin/plugin.json) · [Legacy packages](https://github.com/tarous89/trialy/tree/91efd6e/plugin)
+- [Public routes](https://github.com/tarous89/trialy/blob/91efd6e/app/shared/platform-information.ts) · [Server and OAuth](https://github.com/tarous89/trialy/blob/91efd6e/mcp/http.mjs) · [Shared MCP deployment](https://github.com/tarous89/intel_mcp/pull/172)
+- [Current tool handlers](https://github.com/tarous89/trialy/blob/91efd6e/mcp/tools.mjs) · [Panel](https://github.com/tarous89/trialy/blob/91efd6e/app/panel/main.tsx) · [Template builder](https://github.com/tarous89/trialy/blob/91efd6e/app/server/src/catalog/templates.ts) · [Gallery](https://github.com/tarous89/trialy/blob/91efd6e/app/web/catalog-gallery.ts)
+- [Latest web UI and installation changes](https://github.com/tarous89/trialy/pull/223) · [Organization billing and sales](https://github.com/tarous89/trialy/pull/226) · [Intel deployment source](https://github.com/tarous89/intel_agent_app/pull/449)
+- [Six-plugin comparison and review history](https://github.com/tarous89/trialagents_lab/blob/lab-plugin-audit-and-scope/docs/plugins/PRECEDENTS.md) · [OpenAI plugin guidelines, especially §§1, 4, 5 and 6](https://developers.openai.com/plugins/plugin-guidelines) · [Claude directory submission process](https://claude.com/resources/articles/build-plugins-for-claude)
