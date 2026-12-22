@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { Server, createMcpHandler } from '@modelcontextprotocol/server'
 import { tools, invoke, instructions } from './tools.mjs'
-export const version = '0.1.0'
+export const version = '0.4.0'
 const origin = 'https://platform.trialagents.com'
 const mime = 'text/html;profile=mcp-app'
 export const claudeDomain = (audience) =>

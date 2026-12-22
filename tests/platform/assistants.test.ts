@@ -348,26 +348,66 @@ test('schema reviews bind the person and workspace, and removing fields requires
   assert.equal((await call(platform, owner, op, attempt.input)).status, 200)
 })
 
-test('plugin packages resolve their skills, endpoints and review tools', async () => {
+test('each package is complete and matches the approved listing and review cases word for word', async () => {
   const { readFile, readdir } = await import('node:fs/promises')
   const { tools } = await import('../../mcp/' + 'tools.mjs')
-  const visible = tools('ui://trialagents-platform/example.html').filter((t: any) => t.name !== privateTool)
-  const names = new Set(visible.map((t: any) => t.name))
-  assert.equal(names.size, 19)
-  for (const name of ['claude', 'chatgpt']) {
-    const dir = 'plugins/' + name + '/'
-    const json = async (f: string) => JSON.parse(await readFile(dir + f, 'utf8'))
-    const manifest = await json(name === 'claude' ? '.claude-plugin/plugin.json' : 'plugin.json')
-    const cfg = await json(name === 'claude' ? '.mcp.json' : 'mcp.json')
-    const spec = manifest.extensions?.['com.openai']
-    const skill = await readFile(dir + (spec?.onboardingSkill ?? 'skills/trialagents/SKILL.md'), 'utf8')
-    assert.deepEqual(await readdir(dir + 'skills'), ['trialagents'])
+  const { version } = await import('../../mcp/' + 'http.mjs')
+  const read = (f: string) => readFile(f, 'utf8')
+  const rows = (await read('docs/plugins/REVIEW.md')).split('\n').filter((l) => /^\| [PN]\d/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()))
+  const positive = rows.filter((r) => r[0].startsWith('P')), negative = rows.filter((r) => r[0].startsWith('N'))
+  assert.deepEqual([positive.length, negative.length], [5, 3])
+  const allowed = { chatgpt: ['LICENSE', 'README.md', 'assets/icon-dark.png', 'assets/icon.png', 'mcp.json', 'plugin.json', 'skills/platform/SKILL.md'],
+    claude: ['.claude-plugin/plugin.json', '.mcp.json', 'LICENSE', 'README.md', 'assets/icon.png', 'skills/platform/SKILL.md'] }
+  for (const name of ['claude', 'chatgpt'] as const) {
+    const dir = 'plugins/' + name + '/', other = name === 'claude' ? 'chatgpt' : 'claude'
+    const files = (await readdir(dir, { recursive: true, withFileTypes: true })).filter((f) => !f.isDirectory())
+    assert.ok(files.every((f) => f.isFile()), 'no links')
+    assert.deepEqual(files.map((f) => (f.parentPath + '/' + f.name).replace(/\/+/g, '/').slice(dir.length)).sort(), allowed[name])
+    const manifest = JSON.parse(await read(dir + (name === 'claude' ? '.claude-plugin/plugin.json' : 'plugin.json')))
+    const cfg = JSON.parse(await read(dir + (name === 'claude' ? '.mcp.json' : 'mcp.json')))
+    const skill = await read(dir + 'skills/platform/SKILL.md'), readme = await read(dir + 'README.md')
+    assert.equal(manifest.name, 'trialagents-platform')
+    assert.equal(manifest.version, version)
+    assert.deepEqual(Object.keys(cfg.mcpServers), [manifest.name])
     assert.equal(cfg.mcpServers[manifest.name].url, 'https://mcp.trialagents.com/platform/' + name)
-    assert.doesNotMatch(JSON.stringify([manifest, cfg, skill, visible]), /upgrade|checkout|priceCents|\bUSD\b/i)
-    if (name === 'chatgpt') {
-      assert.equal(spec.onboardingSkill, './skills/trialagents/SKILL.md')
-      for (const scenario of spec.review.test_cases.positive)
-        for (const tool of scenario.tools_triggered.split(', ')) assert.ok(names.has(tool), tool)
+    assert.match(skill, /^---\nname: platform\n/)
+
+    const listing = await read(`docs/plugins/${name.toUpperCase()}.md`)
+    const part = (from: string, to: string) => listing.split(from)[1].split(to)[0].trim()
+    const long = part('**Long description**', '## Conversation starters')
+    const starters = [...part('## Conversation starters', '## Implementation').matchAll(/^- (.+)$/gm)].map((m) => m[1])
+    assert.equal(manifest.description, part('**Package description**', '**Long description**'))
+    assert.ok(readme.includes(long))
+    assert.equal(long.match(/^- \*\*/gm)!.length, 16, 'all 16 apps')
+    assert.equal(starters.length, 3)
+    assert.match(starters[0], /Pipeline Radar/)
+    for (const s of starters) assert.ok(s.length <= 128 && readme.includes(s))
+
+    // A skill names only tools this host has.
+    const own = new Set<string>(tools(name, 'ui://x').map((t: any) => t.name)), theirs = tools(other, 'ui://x').map((t: any) => t.name)
+    for (const t of theirs) if (!own.has(t) && t.includes('_')) assert.ok(!skill.includes(t), name + ' skill names ' + t)
+    assert.ok([...own].filter((t) => skill.includes(t)).length >= 12)
+    assert.doesNotMatch(skill, name === 'claude' ? /ChatGPT/ : /Claude/)
+    const everything = JSON.stringify([manifest, cfg, skill, readme, tools(name, 'ui://x')])
+    assert.doesNotMatch(everything, /upgrade|checkout|priceCents|\bUSD\b|\bpricing plan|subscribe/i)
+    const mails = everything.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? []
+    assert.ok(mails.every((m) => m === 'contact@trialagents.com'), mails.join())
+    assert.doesNotMatch(everything, /(sk|pk|ghp|xox)[-_][A-Za-z0-9]{12}|BEGIN [A-Z ]*KEY|eyJ[A-Za-z0-9_-]{20}/)
+
+    if (name === 'claude') {
+      for (const k of ['icon', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl', 'license']) assert.ok(manifest[k], k)
+      const short = part('**Connector description**', '## Conversation starters').split('\n').filter((l) => l.startsWith('>')).map((l) => l.replace(/^> ?/, '')).join('\n')
+      assert.ok(short.length <= 2000 && short.match(/^- \*\*/gm)!.length === 16)
+      continue
     }
+    const { interface: ui, review, onboardingSkill } = manifest.extensions['com.openai']
+    assert.equal(ui.longDescription, long.replaceAll('**', ''))
+    assert.ok(ui.longDescription.length <= 4000 && ui.shortDescription.length <= 30 && ui.displayName.length <= 30)
+    assert.deepEqual(ui.defaultPrompt, starters)
+    assert.equal(onboardingSkill, './skills/platform/SKILL.md')
+    assert.deepEqual(review.test_cases.positive.map((c: any) => [c.description, c.prompt, c.tools_triggered, c.expected_behavior]),
+      positive.map((r) => [r[0].split(' · ')[1], r[1], r[2].replaceAll('`', ''), r[4]]))
+    assert.deepEqual(review.test_cases.negative.map((c: any) => [c.prompt, c.description]), negative.map((r) => [r[1], r[2]]))
+    for (const c of review.test_cases.positive) for (const t of c.tools_triggered.split(', ')) assert.ok(own.has(t), t)
   }
 })

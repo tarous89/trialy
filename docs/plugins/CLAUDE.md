@@ -76,7 +76,7 @@ The connector form is shorter than the plugin README. Use this text there. It ke
 
 ## Conversation starters
 
-- Open Programs and show me the milestones blocking our next decision.
+- Open Pipeline Radar and show me which competitor milestones are coming up.
 - Build a new milestone board using our existing Programs records.
 - Review our development plan for dependencies, missing owners and risks.
 
