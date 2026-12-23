@@ -8,7 +8,7 @@ file is used.
 |---|---|---|
 | Production builds in `max-agent.yml`, `public-site.yml`, `site-agent.yml` and `workspace-redesign.yml` | Install the staged lockfiles before building Next.js | A clean checkout excludes nested `node_modules` |
 | `.github/workflows/workspace-redesign.yml` | Watch Platform paths, install both packages, run the worker once and measure with Platform enabled on a synthetic, non-superuser database | Detect a broken or missing worker before accepting memory figures |
-| `proxy.ts` | Route the five public plugin listing destinations to `/platform-info/[section]` on the Platform host | Serve signed-out help pages and direct privacy and terms requests to the existing TrialAgents policies |
+| `proxy.ts` | Route the five public plugin listing destinations to `/platform-info/[section]` on the Platform host | Serve the signed-out help, privacy and terms pages |
 | `package.json` | Install the locked server and compiler packages in the Render build | Match the target architecture |
 | `scripts/service-workers.mjs` | Defer only the new Platform worker until CTIS is ready or the original timeout fires. Keep every sibling in its existing startup group. | Preserve existing startup and delivery behavior |
 | `scripts/start-render.mjs` | Include Platform in the supervisor condition | Allow Platform to run independently |

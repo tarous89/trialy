@@ -71,7 +71,6 @@ export function baseApp(requestsPerMinute=180) {
  app.get(/^\/(about|connectors|support|privacy|terms)\/?$/, (req,res,next)=>{
   const page=platformInformation(req.params[0]);
   if(!page)return next();
-  if('location' in page)return res.redirect(302,page.location);
   return res.type('html').send(page.html);
  });
  app.get('/health',(_req,res)=>res.json({status:'ok',service:'trialy'}));return app;

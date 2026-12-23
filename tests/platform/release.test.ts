@@ -24,12 +24,14 @@ test('only explicit enablement adds a worker and never changes the five existing
   }
 })
 
-test('public plugin links reach help or the published policy before the signed-out app fallback', async () => {
+test('public plugin links reach help, the policy and the terms before the signed-out app fallback', async () => {
   const site = request(baseApp())
-  for (const [section, title] of [['about', 'TrialAgents Platform'], ['connectors', 'Connect an assistant'], ['support', 'Platform support']]) {
-    const response = await site.get('/' + section + '/').expect(200).expect('Content-Type', /text\/html/)
-    assert.ok(response.text.includes('<h1>' + title + '</h1>'))
-    assert.doesNotMatch(response.text, /ty-boot|<script/)
+  for (const [section, title] of [['about', 'TrialAgents Platform'], ['connectors', 'Platform connector guide'], ['support', 'Platform support'],
+    ['privacy', 'Platform privacy policy'], ['terms', 'Platform terms of service']]) {
+    const response = await site.get('/' + section + '/?return=https://example.invalid').expect(200).expect('Content-Type', /text\/html/)
+    assert.ok(response.text.includes('<h1 id="information-title">' + title + '</h1>'))
+    assert.doesNotMatch(response.text, /ty-boot|<script|example\.invalid/)
+    for (const other of ['about', 'connectors', 'support', 'privacy', 'terms']) if (other !== section) assert.ok(response.text.includes(`<a href="/${other}">`), other)
     if (section === 'connectors') {
       for (const file of ['plugins/chatgpt/mcp.json', 'plugins/claude/.mcp.json']) {
         const manifest = JSON.parse(await readFile(file, 'utf8'))
@@ -37,8 +39,6 @@ test('public plugin links reach help or the published policy before the signed-o
       }
     }
   }
-  await site.get('/privacy?return=https://example.invalid').expect(302).expect('Location', 'https://trialagents.com/privacy-policy')
-  await site.get('/terms').expect(302).expect('Location', 'https://trialagents.com/terms-of-service')
   await site.get('/support/extra').expect(404)
   assert.equal(platformInformation('__proto__'), null)
   assert.equal(platformInformation('constructor'), null)
