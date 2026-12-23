@@ -29,8 +29,8 @@ Checked live without signing in on 22 December 2026: the public pages open, both
 | App entry | [https://platform.trialagents.com/](https://platform.trialagents.com/) |
 | Setup and documentation | [https://platform.trialagents.com/connectors](https://platform.trialagents.com/connectors) |
 | Support | [https://platform.trialagents.com/support](https://platform.trialagents.com/support) · contact@trialagents.com |
-| Privacy | [Platform privacy](https://platform.trialagents.com/privacy) redirects to [TrialAgents privacy policy](https://trialagents.com/privacy-policy). **Release blocker:** the policy dated 9 December 2026 covers TrialAgents Intel only. Publish the [Platform section](PRIVACY.md) first. |
-| Terms | [Platform terms](https://platform.trialagents.com/terms) redirects to [TrialAgents terms of service](https://trialagents.com/terms-of-service) |
+| Privacy | [https://platform.trialagents.com/privacy](https://platform.trialagents.com/privacy) · [source and open points](PRIVACY.md) |
+| Terms | [https://platform.trialagents.com/terms](https://platform.trialagents.com/terms) |
 | ChatGPT MCP | [https://mcp.trialagents.com/platform/chatgpt](https://mcp.trialagents.com/platform/chatgpt) |
 | Claude MCP | [https://mcp.trialagents.com/platform/claude](https://mcp.trialagents.com/platform/claude) |
 | Protected resource metadata | [ChatGPT discovery](https://mcp.trialagents.com/.well-known/oauth-protected-resource/platform/chatgpt) · [Claude discovery](https://mcp.trialagents.com/.well-known/oauth-protected-resource/platform/claude) |
@@ -124,7 +124,7 @@ OpenAI's [submission guide](https://developers.openai.com/plugins/deploy/submiss
 
 ## Implementation and release
 
-1. Publish the Platform section of the privacy policy. Verify release versions, public information routes, both protected-resource metadata responses and exact OAuth audience handling. Keep old paths available until the agreed migration.
+1. Keep the Platform privacy policy and terms current. Verify release versions, public information routes, both protected-resource metadata responses and exact OAuth audience handling. Keep old paths available until the agreed migration.
 2. Split the shared public tool definitions by host. Keep a common authorization and operation layer. Test every public name, effect, schema, error and the serialized size. For an empty unbound app target three model calls from workspace selection to draft review. A human publishes it.
 3. Reuse the web interface in the two bundles, beginning with workspace choice, Apps, Templates, Database and the review drawer. Then cover Documents, Exchange, connector information and Activity. Test all 16 templates by host and record any fallback.
 4. Run the synthetic cases on desktop and mobile, including real host consent, grant revocation, panel isolation, text responses and retries. Measure approval prompts in Claude. Check the ChatGPT tool list for hidden actions, cross-host wording and iframe disclosure.
