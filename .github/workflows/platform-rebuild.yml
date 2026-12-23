@@ -5,9 +5,9 @@ name: Platform rebuild
 on:
   push:
     branches: [main, 'claude/platform-rebuild-**']
-    paths: ['app/**', 'src/web/**', 'src/shared/**', 'scripts/build-platform-web.mjs', 'scripts/build-server.mjs', 'scripts/stage-app.mjs', 'index.html', 'vite.config.ts', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
+    paths: ['app/**', 'src/web/**', 'src/shared/**', 'scripts/build-platform-web.mjs', 'scripts/build-server.mjs', 'scripts/stage-app.mjs', 'scripts/build-panel.mjs', 'plugins/**', 'docs/plugins/**', 'index.html', 'vite.config.ts', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
   pull_request:
-    paths: ['app/**', 'src/web/**', 'src/shared/**', 'scripts/build-platform-web.mjs', 'scripts/build-server.mjs', 'scripts/stage-app.mjs', 'index.html', 'vite.config.ts', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
+    paths: ['app/**', 'src/web/**', 'src/shared/**', 'scripts/build-platform-web.mjs', 'scripts/build-server.mjs', 'scripts/stage-app.mjs', 'scripts/build-panel.mjs', 'plugins/**', 'docs/plugins/**', 'index.html', 'vite.config.ts', 'mcp/**', 'integration/**', 'tests/phase0/**', 'tests/containment/**', 'tests/platform/**', '.github/workflows/platform-rebuild.yml', 'package.json']
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

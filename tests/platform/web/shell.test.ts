@@ -75,6 +75,11 @@ test('website on the rebuilt core', async t => {
   await page.getByRole('button', { name: 'Create project' }).click()
   await page.getByText('Browser project', { exact: true }).first().waitFor({ timeout: 5000 })
   await open('database','Synthetic Company 01')
+  // An assistant's panel links to one table of one workspace.
+  await page.goto(`${base}/?workspaceId=${w}&tab=database&tableId=${tables.studies.id}`)
+  await page.locator('.ty-db-table-name[aria-current=true]', { hasText: 'Studies' }).waitFor()
+  await page.goto(`${base}/?workspaceId=${w}&tab=database&tableId=00000000-0000-4000-8000-000000000000`)
+  await page.getByText('Synthetic Company 01').first().waitFor()
   await page.getByRole('switch', { name: 'Allow edits' }).click()
   await page.getByRole('button', { name: 'Add row' }).click()
   const row = page.getByRole('dialog', { name: 'Add row to Companies' })

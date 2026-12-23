@@ -4,58 +4,11 @@ import { randomUUID, createHash } from 'node:crypto'
 import { host, closeHost, asWorkspace, newAccount, person } from './host.js'
 import { caller, platformFor, call } from './router-host.js'
 import { homeScenario, logOf } from './ops-home-scenario.js'
-import { route } from '../../app/server/src/router/route.js'
 import { extractOne } from '../../app/server/src/services/extraction.js'
 import { upload } from '../../app/server/src/services/documents.js'
-import type { Caller, Platform, Request as Op } from '../../app/server/src/router/types.js'
-const { platformHttp } = await import('../../mcp/' + 'http.mjs')
-const privateTool = 'platform_workspace_request'
+import { client, privateTool } from './assistant-client.js'
 after(closeHost)
-function client(platform: Platform, user: Caller, host: string) {
-  const audience = 'https://mcp.trialagents.com/platform/' + host
-  const handle = platformHttp({
-    host,
-    audience,
-    readWidget: async () => '<html>' + host + '</html>',
-    authorize: async (token: string, aud: string) =>
-      token === host && aud === audience ? { ...user, id: user.userId } : null,
-    run: (who: Caller, r: Op) => route(platform, who, r, (e) => console.error(e)),
-  })
-  const send = (method: string, params: any, token = host) =>
-    handle(
-      new Request(audience, {
-        method: 'POST',
-        headers: {
-          authorization: 'Bearer ' + token,
-          'content-type': 'application/json',
-          accept: 'application/json, text/event-stream',
-        },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      }),
-    )
-  async function rpc(method: string, params: any = {}) {
-    const res = await send(method, params),
-      raw = await res.text()
-    assert.equal(res.status, 200, raw.slice(0, 300))
-    const message = JSON.parse(
-      raw
-        .split('\n')
-        .find((l: string) => l.startsWith('data:'))
-        ?.slice(5) ?? raw,
-    )
-    assert.ok(message.result, JSON.stringify(message.error))
-    return message.result
-  }
-  const tool = (name: string, args: object) => rpc('tools/call', { name, arguments: args })
-  const ok = async (name: string, args: object) => {
-    const r = await tool(name, args)
-    assert.ok(!r.isError, name + JSON.stringify(r.structuredContent).slice(0, 400))
-    assert.deepEqual(JSON.parse(r.content[0].text), r.structuredContent)
-    return r.structuredContent
-  }
-  return { send, rpc, tool, ok }
-}
-for (const name of ['chatgpt', 'claude'])
+for (const name of ['chatgpt', 'claude'] as const)
   test(name + ' stateless MCP, three model calls, single-click approval and replay protection', async () => {
     const { db } = await host(),
       platform = platformFor(db),
@@ -89,8 +42,9 @@ for (const name of ['chatgpt', 'claude'])
     const { workspace } = await ok('open_workspace', {})
     assert.ok(workspace)
     assert.ok(Buffer.byteLength((await ok('read_guide', { workspace })).guide) < 8192)
-    const draft = await ok('write_app', {
+    const draft = await ok('write_app_draft', {
       workspace,
+      requestKey: randomUUID(),
       name: 'Decision board',
       manifest: { manifest: 2, runtime: 'native', entry: 'index.html', scope: 'workspace', roles: [] },
       files: { 'index.html': '<h1>Decisions</h1>' },
@@ -126,6 +80,8 @@ for (const name of ['chatgpt', 'claude'])
       'prepare_exchange',
       'access',
       'write_app',
+      'templates',
+      'call_connector',
     ]) {
       assert.ok((await tool(n, { ...claim, approvalToken })).isError, n)
     }
@@ -145,27 +101,23 @@ for (const name of ['chatgpt', 'claude'])
     const app = await ok(privateTool, { workspace, op: 'open_panel_app', input: { appId: draft.appId } })
     assert.ok(app.websiteOnly && !app.content)
     const source = await ok('read_app', { workspace, appId: draft.appId })
-    const share = await ok('access', {
-      workspace,
-      share: {
-        kind: 'public',
-        appId: draft.appId,
-        appVersion: source.version,
-        mode: 'view',
-        days: 7,
-        reviewedSource: true,
-      },
-    })
-    const review = await ok(privateTool, { op: 'read_app_service_review', workspace, input: { reviewId: share.id } })
+    // Sharing starts on Claude. The person reads and approves the same review in its panel.
+    const shareInput = { appId: draft.appId, appVersion: source.version, mode: 'view', days: 7, reviewedSource: true }
+    const share =
+      name === 'claude'
+        ? await ok('prepare_review', { workspace, proposal: { kind: 'app_sharing', audience: 'public', ...shareInput } })
+        : { reviewId: ((await call(platform, user, 'prepare_app_sharing', { kind: 'public', ...shareInput }, { workspace })).body as any).id }
+    const review = await ok(privateTool, { op: 'read_app_service_review', workspace, input: { reviewId: share.reviewId } })
     const sharing = {
       op: 'confirm_app_service_review',
-      input: { reviewId: share.id, digest: review.digest, confirmed: true },
+      input: { reviewId: share.reviewId, digest: review.digest, confirmed: true },
     }
     const permission = await tool(privateTool, { workspace, op: 'begin_approval', input: sharing })
     const link = await ok(privateTool, { workspace, ...sharing, approvalToken: permission._meta.approvalToken })
     assert.match(link.url, /\/shared-app#/)
-    const revised = await ok('write_app', {
+    const revised = await ok('write_app_draft', {
       workspace,
+      requestKey: randomUUID(),
       appId: draft.appId,
       expectedVersion: source.version,
       manifest: source.manifest,
@@ -174,7 +126,7 @@ for (const name of ['chatgpt', 'claude'])
     assert.notEqual(revised.versionId, draft.versionId)
   })
 
-for (const assistant of ['chatgpt', 'claude'])
+for (const assistant of ['chatgpt', 'claude'] as const)
   test(assistant + ' requires effective Data Edit to queue email, even with panel approval', async () => {
     const { db } = await host()
     const { platform, owner, w: workspace, at } = await homeScenario(db)
@@ -225,7 +177,7 @@ for (const assistant of ['chatgpt', 'claude'])
 test('assistant data, connector, scanned file, email audit and plan limits use the same router', async () => {
   const { db } = await host(),
     { platform, owner, w: workspace, at, tables } = await homeScenario(db)
-  const { ok, tool } = client(platform, owner, 'chatgpt')
+  const { ok, tool, refused } = client(platform, owner, 'claude')
   const table = tables.companies.id
   const schema = await ok('describe_schema', { workspace, exact: true })
   assert.equal(schema.tables.find((t: any) => t.id === table).count, 3)
@@ -267,17 +219,28 @@ test('assistant data, connector, scanned file, email audit and plan limits use t
     requests++
     return { status: 200, body: '{"value":"accepted"}', bytes: 20, durationMs: 3 }
   }
-  await ok('call_connector', { workspace, connectionId, operation: 'lookup', requestKey: randomUUID() })
+  const looked = await ok('read_connector', { workspace, connectionId, operation: 'lookup' })
   assert.equal(requests, 1)
-  const write = await ok('call_connector', { workspace, connectionId, operation: 'submit', requestKey: randomUUID() })
-  assert.equal(write.status, 'review_required')
+  assert.deepEqual((await ok('read_connector', { workspace, resultId: looked.id })).result, { value: 'accepted' })
+  const reviews = () =>
+    asWorkspace(db, workspace, (tx) => tx.unsafe("select id from platform.connector_reviews where workspace_id=$1", [workspace]))
+  const waiting = (await reviews()).length
+  await refused('read_connector', { workspace, connectionId, operation: 'submit' }, 'review_required')
+  assert.equal((await reviews()).length, waiting, 'a refused write leaves no review behind')
+  const proposal = { kind: 'connector_write', connectionId, operation: 'submit', requestKey: randomUUID() }
+  await refused('prepare_review', { workspace, proposal: { ...proposal, operation: 'lookup' } }, 'invalid_input')
+  const stored = await ok('prepare_review', { workspace, proposal })
+  assert.equal(stored.status, 'waiting_for_person')
+  assert.equal(stored.digest, undefined)
   assert.equal(requests, 1)
+  const { digest } = await ok(privateTool, { workspace, op: 'read_connector_review', input: { reviewId: stored.reviewId } })
+  const write = { reviewId: stored.reviewId, digest }
   const confirm = async (op: string, input: any) => {
     const token = await tool(privateTool, { workspace, op: 'begin_approval', input: { op, input } })
     return tool(privateTool, { workspace, op, input, approvalToken: token._meta.approvalToken })
   }
   const accept = (p: any) =>
-    confirm('confirm_connector_review', { reviewId: p.reviewId, digest: p.digest, confirmed: true })
+    confirm('confirm_connector_review', { reviewId: p.reviewId ?? p.id, digest: p.digest, confirmed: true })
   assert.ok((await accept(review)).isError)
   assert.ok(!(await accept(write)).isError)
   assert.equal(requests, 2)
@@ -299,11 +262,11 @@ test('assistant data, connector, scanned file, email audit and plan limits use t
     (await tool('documents', { workspace, action: 'text', versionId })).structuredContent.error,
     'text_unavailable',
   )
-  assert.equal(
-    (await ok('documents', { workspace, action: 'get_original', versionId })).base64,
-    part.toString('base64'),
-  )
-  await ok('documents', { workspace, action: 'store_text', versionId, pages: [{ page: 1, text: 'cobalt evidence' }] })
+  const scan = await tool('documents', { workspace, action: 'get_original', versionId })
+  assert.deepEqual(scan.content[1], { type: 'image', mimeType: 'image/png', data: part.toString('base64') })
+  assert.ok(!JSON.stringify(scan.structuredContent).includes(part.toString('base64')))
+  await refused('documents', { workspace, action: 'store_text', versionId, pages: [] }, 'invalid_input')
+  await ok('save_document_text', { workspace, versionId, pages: [{ page: 1, text: 'cobalt evidence' }] })
   assert.equal(
     (await ok('documents', { workspace, action: 'search', query: 'cobalt' })).results[0].versionId,
     versionId,
@@ -319,7 +282,7 @@ test('assistant data, connector, scanned file, email audit and plan limits use t
   assert.equal(queued.status, 'queued')
   assert.equal(
     ((await logOf(db, workspace, 'email.queued'))[0].detail as { channel: string }).channel,
-    'conversation-chatgpt',
+    'conversation-claude',
   )
   assert.ok(
     (await tool(privateTool, { workspace, op: 'send_email', input: { ...email, requestKey: randomUUID() } })).isError,
@@ -340,12 +303,17 @@ test('schema reviews bind the person and workspace, and removing fields requires
   const { db } = await host(),
     { platform, owner, member, w: workspace } = await homeScenario(db)
   const api = client(platform, owner, 'claude')
-  const field = (key: string) => ({ key, name: key, kind: 'text', ai: true })
+  const field = (key: string) => ({ key, name: key, kind: 'text' })
   const fields = [field('title'), field('notes')]
-  const plan = (operation: any) => api.ok('plan_schema_change', { workspace, operation })
-  const prepared = await plan({ kind: 'create_type', name: 'Review matrix', fields })
-  assert.match(prepared.reviewUrl, /platformReview=/)
-  assert.equal(prepared.impact.rows, 0)
+  const { schemaVersion } = await api.ok('describe_schema', { workspace })
+  const propose = (schemaVersion: number, step: any) => api.ok('plan_schema_change', { workspace, schemaVersion, steps: [step] })
+  const read = (reviewId: string) =>
+    api.ok(privateTool, { op: 'read_panel_preview', workspace, input: { previewId: reviewId } })
+  const proposed = await propose(schemaVersion, { kind: 'create_table', label: 'Review matrix', fields })
+  assert.match(proposed.reviewUrl, /platformReview=/)
+  assert.equal(proposed.status, 'waiting_for_person')
+  assert.equal(proposed.digest, undefined)
+  const prepared = await read(proposed.reviewId)
   const op = 'commit_change'
   const claim = async (p: any) => {
     const input = { previewId: p.id, digest: p.digest, confirmed: true }
@@ -355,7 +323,11 @@ test('schema reviews bind the person and workspace, and removing fields requires
   const first = await claim(prepared)
   const other = await call(platform, owner, 'create_workspace', { name: 'Another' })
   assert.ok(other.status < 400)
-  const different = (await api.ok('open_workspace', {})).workspaces.find((w: any) => w.id !== workspace).id
+  // With two workspaces and no choice, the answer is a question and nothing is opened.
+  const which = await api.ok('open_workspace', {})
+  assert.equal(which.workspace, undefined)
+  assert.match(which.next, /which workspace/)
+  const different = which.workspaces.find((w: any) => w.id !== workspace).id
   assert.equal(
     (await api.tool(privateTool, { ...first, workspace: different })).structuredContent.error,
     'approval_required',
@@ -365,42 +337,79 @@ test('schema reviews bind the person and workspace, and removing fields requires
     'approval_required',
   )
   const result = await api.ok(privateTool, first)
-  const typeId = result.objects[0].id
-  const remove = await plan({
-    kind: 'update_type',
-    typeId,
-    name: 'Review matrix',
-    expectedVersion: 1,
-    fields: fields.slice(0, 1),
-  })
-  const p = await api.ok(privateTool, { op: 'read_panel_preview', workspace, input: { previewId: remove.id } })
-  assert.ok(p.websiteOnly)
+  const table = result.objects[0].id
+  const now = (await api.ok('describe_schema', { workspace })).schemaVersion
+  await api.refused('plan_schema_change', { workspace, schemaVersion: now - 1, steps: [{ kind: 'archive_table', table }] }, 'stale_version')
+  const remove = await read((await propose(now, { kind: 'archive_column', table, column: 'notes' })).reviewId)
+  assert.ok(remove.websiteOnly)
   const attempt = await claim(remove)
   assert.equal((await api.tool(privateTool, attempt)).structuredContent.error, 'website_required')
   assert.equal((await call(platform, owner, op, attempt.input, { csrf: 'wrong' })).status, 403)
   assert.equal((await call(platform, owner, op, attempt.input)).status, 200)
 })
 
-test('plugin packages resolve their skills, endpoints and review tools', async () => {
+test('each package is complete and matches the approved listing and review cases word for word', async () => {
   const { readFile, readdir } = await import('node:fs/promises')
   const { tools } = await import('../../mcp/' + 'tools.mjs')
-  const visible = tools('ui://trialagents-platform/example.html').filter((t: any) => t.name !== privateTool)
-  const names = new Set(visible.map((t: any) => t.name))
-  assert.equal(names.size, 19)
-  for (const name of ['claude', 'chatgpt']) {
-    const dir = 'plugins/' + name + '/'
-    const json = async (f: string) => JSON.parse(await readFile(dir + f, 'utf8'))
-    const manifest = await json(name === 'claude' ? '.claude-plugin/plugin.json' : 'plugin.json')
-    const cfg = await json(name === 'claude' ? '.mcp.json' : 'mcp.json')
-    const spec = manifest.extensions?.['com.openai']
-    const skill = await readFile(dir + (spec?.onboardingSkill ?? 'skills/trialagents/SKILL.md'), 'utf8')
-    assert.deepEqual(await readdir(dir + 'skills'), ['trialagents'])
+  const { version } = await import('../../mcp/' + 'http.mjs')
+  const read = (f: string) => readFile(f, 'utf8')
+  const rows = (await read('docs/plugins/REVIEW.md')).split('\n').filter((l) => /^\| [PN]\d/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()))
+  const positive = rows.filter((r) => r[0].startsWith('P')), negative = rows.filter((r) => r[0].startsWith('N'))
+  assert.deepEqual([positive.length, negative.length], [5, 3])
+  const allowed = { chatgpt: ['LICENSE', 'README.md', 'assets/icon-dark.png', 'assets/icon.png', 'mcp.json', 'plugin.json', 'skills/platform/SKILL.md'],
+    claude: ['.claude-plugin/plugin.json', '.mcp.json', 'LICENSE', 'README.md', 'assets/icon.png', 'skills/platform/SKILL.md'] }
+  for (const name of ['claude', 'chatgpt'] as const) {
+    const dir = 'plugins/' + name + '/', other = name === 'claude' ? 'chatgpt' : 'claude'
+    const files = (await readdir(dir, { recursive: true, withFileTypes: true })).filter((f) => !f.isDirectory())
+    assert.ok(files.every((f) => f.isFile()), 'no links')
+    assert.deepEqual(files.map((f) => (f.parentPath + '/' + f.name).replace(/\/+/g, '/').slice(dir.length)).sort(), allowed[name])
+    const manifest = JSON.parse(await read(dir + (name === 'claude' ? '.claude-plugin/plugin.json' : 'plugin.json')))
+    const cfg = JSON.parse(await read(dir + (name === 'claude' ? '.mcp.json' : 'mcp.json')))
+    const skill = await read(dir + 'skills/platform/SKILL.md'), readme = await read(dir + 'README.md')
+    assert.equal(manifest.name, 'trialagents-platform')
+    assert.equal(manifest.version, version)
+    assert.deepEqual(Object.keys(cfg.mcpServers), [manifest.name])
     assert.equal(cfg.mcpServers[manifest.name].url, 'https://mcp.trialagents.com/platform/' + name)
-    assert.doesNotMatch(JSON.stringify([manifest, cfg, skill, visible]), /upgrade|checkout|priceCents|\bUSD\b/i)
-    if (name === 'chatgpt') {
-      assert.equal(spec.onboardingSkill, './skills/trialagents/SKILL.md')
-      for (const scenario of spec.review.test_cases.positive)
-        for (const tool of scenario.tools_triggered.split(', ')) assert.ok(names.has(tool), tool)
+    assert.match(skill, /^---\nname: platform\n/)
+
+    const listing = await read(`docs/plugins/${name.toUpperCase()}.md`)
+    const part = (from: string, to: string) => listing.split(from)[1].split(to)[0].trim()
+    const long = part('**Long description**', '## Conversation starters')
+    const starters = [...part('## Conversation starters', '## Implementation').matchAll(/^- (.+)$/gm)].map((m) => m[1])
+    assert.equal(manifest.description, part('**Package description**', '**Long description**'))
+    assert.ok(readme.includes(long))
+    assert.equal(long.match(/^- \*\*/gm)!.length, 16, 'all 16 apps')
+    assert.equal(starters.length, 3)
+    assert.match(starters[0], /Pipeline Radar/)
+    for (const s of starters) assert.ok(s.length <= 128 && readme.includes(s))
+
+    // A skill names only tools this host has.
+    const own = new Set<string>(tools(name, 'ui://x').map((t: any) => t.name)), theirs = tools(other, 'ui://x').map((t: any) => t.name)
+    for (const t of theirs) if (!own.has(t) && t.includes('_')) assert.ok(!skill.includes(t), name + ' skill names ' + t)
+    assert.ok([...own].filter((t) => skill.includes(t)).length >= 12)
+    assert.doesNotMatch(skill, name === 'claude' ? /ChatGPT/ : /Claude/)
+    const everything = JSON.stringify([manifest, cfg, skill, readme, tools(name, 'ui://x')])
+    assert.doesNotMatch(everything, /upgrade|checkout|priceCents|\bUSD\b|\bpricing plan|subscribe/i)
+    const mails = everything.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? []
+    assert.ok(mails.every((m) => m === 'contact@trialagents.com'), mails.join())
+    assert.doesNotMatch(everything, /(sk|pk|ghp|xox)[-_][A-Za-z0-9]{12}|BEGIN [A-Z ]*KEY|eyJ[A-Za-z0-9_-]{20}/)
+
+    if (name === 'claude') {
+      for (const k of ['icon', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl', 'license']) assert.ok(manifest[k], k)
+      const short = part('**Connector description**', '## Conversation starters').split('\n').filter((l) => l.startsWith('>')).map((l) => l.replace(/^> ?/, '')).join('\n')
+      assert.ok(short.length <= 2000 && short.match(/^- \*\*/gm)!.length === 16)
+      continue
     }
+    const { interface: ui, review, onboardingSkill } = manifest.extensions['com.openai']
+    assert.equal(ui.longDescription, long.replaceAll('**', ''))
+    assert.ok(ui.longDescription.length <= 4000 && ui.shortDescription.length <= 30 && ui.displayName.length <= 30)
+    assert.deepEqual(ui.defaultPrompt, starters)
+    assert.equal(onboardingSkill, './skills/platform/SKILL.md')
+    assert.deepEqual(review.test_cases.positive.map((c: any) => [c.description, c.prompt, c.tools_triggered, c.expected_behavior]),
+      positive.map((r) => [r[0].split(' · ')[1], r[1], r[2].replaceAll('`', ''), r[4]]))
+    assert.deepEqual(review.test_cases.negative.map((c: any) => [c.prompt, c.description]), negative.map((r) => [r[1], r[2]]))
+    for (const c of review.test_cases.positive) for (const t of c.tools_triggered.split(', ')) assert.ok(own.has(t), t)
+    const reasons = (await read('docs/plugins/ANNOTATIONS.md')).split('\n').filter((l) => l.startsWith('| `')).map((l) => l.split('|').slice(1, 5).map((c) => c.trim().replaceAll('`', '')))
+    assert.deepEqual(reasons, tools(name, 'ui://x').map((t: any) => [t.name, ...['readOnlyHint', 'destructiveHint', 'openWorldHint'].map((h) => String(t.annotations[h]))]))
   }
 })

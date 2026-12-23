@@ -153,7 +153,12 @@ test('access: directory, grid and saving the grid', async () => {
   // An assistant cannot save access: its batch waits as a draft for the owner.
   const claude = caller(owner, { principal: 'claude', channel: 'conversation-claude' })
   v = await version()
-  const drafted = await op(claude, 'save_access_grid', { batch: { expectedVersion: v, changes: [change(member.userId, 'table', tables.contacts.id, true, true)] } })
+  const propose = () => op(claude, 'save_access_grid', { batch: { expectedVersion: v, changes: [change(member.userId, 'table', tables.contacts.id, true, true)] } })
+  // One limited to less than Edit cannot propose access either, its own included.
+  assert.deepEqual([(await propose()).status, await version()], [403, v])
+  assert.equal((await save(owner, v, [change('claude', 'connection', w, true, true), { ...change('claude', 'connection', w, true, true), field: 'apps' }])).status, 200)
+  v = await version()
+  const drafted = await propose()
   assert.equal(drafted.status, 200)
   const { reviewUrl, saved: wasSaved } = drafted.body as { reviewUrl: string; saved: boolean }
   assert.equal(wasSaved, false)

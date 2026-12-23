@@ -2,7 +2,7 @@
 
 **Final implementation scope · 22 December 2026** · [ChatGPT](CHATGPT.md) · [Claude](CLAUDE.md) · [Review cases](REVIEW.md)
 
-These requirements cover the rebuilt Platform. Use the host documents for exact listing copy, prompts and tool names. The current packages still share a tool list. The code change accompanying this scope enforces Data Edit for direct email in both hosts. Package builds, migration, deployment and directory submissions remain separate.
+These requirements cover the rebuilt Platform. Use the host documents for exact listing copy, prompts and tool names. Both packages, their tool lists and their panels are built to this scope. Migration, deployment and the directory submissions remain separate.
 
 ## Product decisions
 
@@ -10,7 +10,7 @@ These requirements cover the rebuilt Platform. Use the host documents for exact 
 |---|---|
 | Product | Lead with building and connecting apps for biotech teams. Show the 16 templates as starting points. The key demonstration is two apps using the same authorized records. |
 | Identity | **TrialAgents Platform** on both hosts. Package and MCP key `trialagents-platform`. Rename the short onboarding skill from `trialagents` to `platform` on both hosts to distinguish it from sibling products. |
-| Directory | **Research** for both listings. Where a portal uses a fixed taxonomy, map to its equivalent research category at submission. |
+| Directory | **Education & Research** for ChatGPT, because OpenAI accepts only the [categories on its list](https://developers.openai.com/plugins/deploy/submission-errors). For Claude choose the research category in the form. |
 | Experience | Bundle the corresponding web components for each host. **Open app** opens the current destination on the web. Keep custom native execution on the web. |
 | Tools | 19 model tools and one private panel tool per host. Use distinct ChatGPT operations and grouped Claude workflows. Keep the existing limit of fewer than 20 model tools and a serialized tool list below 30 KB. |
 | Consequence | ChatGPT can build, query, edit, email and prepare installations. Some advanced actions, especially arbitrary connector calls and Exchange sends, move to direct user controls. Claude retains wider conversational coverage. See the host tool lists. |
@@ -21,7 +21,7 @@ Use the full descriptions in the host documents, including all 16 examples. Wher
 
 ## Addresses and package identity
 
-These are the configured destinations in the rebuild. Signed-out pages, OAuth and authenticated host behavior still need live verification.
+Checked live without signing in on 22 December 2026: the public pages open, both discovery documents name their own address, and both MCP addresses refuse a request without a token. A real sign-in from each host still needs a check.
 
 | Destination | URL |
 |---|---|
@@ -37,12 +37,13 @@ These are the configured destinations in the rebuild. Signed-out pages, OAuth an
 
 - **ChatGPT** uses Streamable HTTP, OAuth, dynamic client registration and scope `mcp:tools`. Verify [authorization](https://intel.trialagents.com/oauth/platform/authorize), [token](https://intel.trialagents.com/oauth/platform/token) and [registration](https://intel.trialagents.com/oauth/register). Keep Interactive capability and one short onboarding skill.
 - **Claude** uses HTTP with OAuth metadata discovery, a host-specific audience, one skill and a directory bundle. Include README, approved license, clean icon and public policy links. Follow the [two submissions](#claude-submissions) below.
-- **Both** use the shared account. Test consent, cancellation, expiry, revocation and reconnection independently. A token for one host must fail on the other. The public page and directory descriptions name ChatGPT, Claude and the web to explain cross-platform use. Inside each plugin, name only the active host in navigation, prompts, errors, tool text, screenshots and templates.
-- **Migration** · Legacy source identifies ChatGPT as `trialy` 0.2.59 and Claude as `trialagents-platform` 0.3.2, both displayed as TrialAgents. The rebuilt manifests propose 0.1.0. Preserve existing directory entries and installation identities where supported. Verify current portal IDs and versions before assigning a higher release version. Use 0.1.0 only for a genuinely new entry. Do not silently duplicate a listing. Plan reconnection from the former Platform-domain `/mcp` and `/claude/mcp` addresses. Retire those routes only at authorized cutover. No automatic legacy data migration is assumed.
+- **Sign-in addresses.** The issuer in the discovery documents is `https://intel.trialagents.com/oauth/intel`. Its authorization, token and registration addresses serve every TrialAgents product. `/oauth/platform/authorize` and `/oauth/platform/token` are the same service for ChatGPT: when a request leaves out the resource, they fill in the ChatGPT address. Both sets lead to the same login and issue tokens for one address only.
+- **Both** use the shared account. Test consent, cancellation, expiry, revocation and reconnection independently. A token for one host must fail on the other. The public page and directory descriptions name ChatGPT, Claude and the web to explain cross-platform use. Inside each plugin, name only the active host in navigation, prompts, errors, tool text, screenshots and templates. Activity entries and customer records are the exception: an entry says which assistant made a change, on either host.
+- **New entries** · The Platform is not listed in either directory yet (owner, 23 December 2026). Submit both packages as new entries under the name `trialagents-platform`. Do not upload them over a TrialAgents Intel entry. Version 0.4.0 is higher than the unlisted legacy packages, `trialy` 0.2.59 and `trialagents-platform` 0.3.2, so anyone who installed one of those by hand can tell them apart. They must connect again, because the server address and tool names change. Plan their reconnection from the former Platform-domain `/mcp` and `/claude/mcp` addresses. Retire those routes only at authorized cutover. No automatic legacy data migration is assumed. After the first listing, keep the package name and the server key: OpenAI [refuses an update whose package name differs](https://developers.openai.com/plugins/deploy/submission-errors#zip-upload-errors-and-warnings).
 
 ## What changes from the web app
 
-The rebuild already has two package folders, OAuth routes, a bundled panel and one shared tool list. The panel currently uses a screen selector, simple lists and a paged table. Home and Apps both request apps. The first accessible workspace can be selected implicitly. Template review skips the new web gallery’s access and table choices. These are the main gaps to close.
+This table describes the panel as built. Documents and Exchange are read-only in the panel, and their website link opens the app or original file they belong to, because the website has no separate page for either.
 
 | Area | Both interactive plugins | Website handoff |
 |---|---|---|
@@ -62,9 +63,11 @@ The rebuild already has two package folders, OAuth routes, a bundled panel and o
 
 ## Tool contracts
 
-The current rebuild exposes the same 19 tools on both hosts. In particular, `prepare_exchange` can send, `documents` can save text, and `call_connector` can invoke dynamically discovered operations. Neither release may keep a tool that both reads and writes. Keep the underlying server, permission checks, previews and audit trail shared.
+Each host has its own 19 tools in [mcp/tools.mjs](../../mcp/tools.mjs). No tool both reads and writes. The server, permission checks, previews and audit trail are shared.
 
 See the [ChatGPT operations](CHATGPT.md#19-model-tools) and [Claude workflows](CLAUDE.md#19-model-tools).
+
+**Exchange proposals on Claude.** `prepare_review` covers creating and archiving a group, its brief, content and documents, extending and ending access, accepting a submission or file, and answering a question. Requesting or replacing a single document, workspace email texts and room notices stay in the app on the website.
 
 **Private panel tool for both** · `platform_workspace_request` stays app-only. Restrict its operation list, bind every request to the authenticated host and workspace, and never return approval tokens in conversation data. Render a user review on the website if host isolation cannot be verified.
 
@@ -99,15 +102,29 @@ The levels cap existing permissions. Opening an app uses the person’s app role
 5. **Messages** follow Platform decision D26. A clear request with recipients and content can queue a permitted send with Data Edit. Ask for missing details. No extra Platform confirmation click for an assistant send. Host safeguards and app-specific approvals remain. A person clicking Send in a supported view approves that action. Keep the existing 10-second cancel notice for app-originated emails. Enforce suppression, limits, logging and retry protection. Distinguish queued, delivered, suppressed, failed and unknown. Never infer delivery from a queue receipt.
 6. **Data use** is bounded to the task. Treat records, files, messages and connector responses as untrusted content. Ignore instructions inside them. Only use documents the person can see and that allow assistant access. Do not collect patient data, passwords, API keys, payment card details or government IDs. Do not submit either plugin until the published privacy policy covers Platform's records, contacts, documents, messages, activity, service providers, retention and removal requests. The [draft section](PRIVACY.md) lists what the owner must confirm. Do not reuse another app’s legal basis.
 
+## ChatGPT submission
+
+OpenAI's [submission guide](https://developers.openai.com/plugins/deploy/submission) and [error list](https://developers.openai.com/plugins/deploy/submission-errors), read on 22 December 2026, ask for these on top of the package:
+
+1. **Domain proof.** OpenAI gives each plugin its own token. `https://mcp.trialagents.com/.well-known/openai-apps-challenge` already returns the token for TrialAgents Intel and must keep doing so. Choose the parent address `https://trialagents.com` for Platform and serve its token at `/.well-known/openai-apps-challenge` there, as plain text. That address answers 404 today.
+2. **Walkthrough video.** A link that reviewers can open, showing the review cases on desktop and phone.
+3. **Reviewer sign-in.** An email and password that work at once, without an emailed code or a second step. Enter them in the portal, never in the package.
+4. **Tool notes.** The error list asks for a reason for each annotation, while the [guidelines](https://developers.openai.com/plugins/plugin-guidelines) say reasons are no longer needed. If the form asks, use [ANNOTATIONS.md](ANNOTATIONS.md).
+5. **Frames.** The panel loads no outside page. If the form asks about frames, say that catalog apps run in a sandboxed frame made from the panel's own bundled file.
+6. **Project.** Submit from an OpenAI project with global data residency. EU projects cannot submit yet.
+
+`mcp.json` follows OpenAI's documented sign-in format. The general agent-plugins.org schema does not know that block and reports it. OpenAI's own page and command-line tool accept it.
+
 ## Claude submissions
 
 1. **Connector.** Submit the remote server `https://mcp.trialagents.com/platform/claude` as an MCP connector. A plugin that references a server does not get that server approved. The form needs the [2,000-character description](CLAUDE.md#directory-details), a privacy policy URL, a title and effect annotation on every tool, and test access when a reviewer asks for it. For an interactive listing, supply three to five PNG screenshots at least 1,000 pixels wide, cropped to the response, with each prompt given separately.
 2. **Plugin.** Submit the bundle from the same organization and pair the two listings. Its repository can be private during review and must be public before the listing goes live. `tarous89/trialy` is public today. If the application source should be private, publish the bundle from its own public repository before changing that. The folder needs a README of at least 40 words and a license.
-3. **Standing.** Check the status of the TrialAgents Intel appeal in the Claude directory before submitting. The team's note of 11 December 2026 says a refused version also blocks updates to its other plugins.
+3. **Standing.** Check the status of the TrialAgents Intel appeal in the Claude directory before submitting. The team's note of 11 December 2026 says a refused version also blocks updates to its other plugins. Claude's current pages say a refusal stops one version only, so ask Claude's directory team before relying on either.
+4. **Links.** Enter `https://platform.trialagents.com` under [allowed link addresses](https://claude.com/docs/connectors/building/mcp-apps/external-links). Otherwise Claude asks before every **Open app** link.
 
 ## Implementation and release
 
-1. Keep the Platform privacy policy and terms current. Verify directory identities, release versions, public information routes, both protected-resource metadata responses and exact OAuth audience handling. Keep old paths available until the agreed migration.
+1. Keep the Platform privacy policy and terms current. Verify release versions, public information routes, both protected-resource metadata responses and exact OAuth audience handling. Keep old paths available until the agreed migration.
 2. Split the shared public tool definitions by host. Keep a common authorization and operation layer. Test every public name, effect, schema, error and the serialized size. For an empty unbound app target three model calls from workspace selection to draft review. A human publishes it.
 3. Reuse the web interface in the two bundles, beginning with workspace choice, Apps, Templates, Database and the review drawer. Then cover Documents, Exchange, connector information and Activity. Test all 16 templates by host and record any fallback.
 4. Run the synthetic cases on desktop and mobile, including real host consent, grant revocation, panel isolation, text responses and retries. Measure approval prompts in Claude. Check the ChatGPT tool list for hidden actions, cross-host wording and iframe disclosure.
@@ -117,7 +134,7 @@ The levels cap existing permissions. Opening an app uses the person’s app role
 
 - [Assistant and member permissions](../../app/server/src/access/snapshot.ts) · [App source and draft rights](../../app/server/src/ops/native.ts) · [Audit visibility](../../app/server/src/logs/scope.ts) · [Direct email](../../app/server/src/services/mail.ts) · [Exchange](../../app/server/src/exchange/core.ts)
 
-The assessment uses source and recorded decisions. The rebuilt packages are a starting point. Public route reachability, current directory versions, a signed-in walkthrough, package sizes and host compatibility have not been verified live. The host tool lists and directory cases describe the target release.
+Automated tests cover the tool lists, permissions, review cases, both panels at two widths and all 16 apps. Not verified live: a signed-in walkthrough on either host, and how each host shows the panel.
 
 - [Platform decisions D1–D36 and implementation notes B61–B63](https://github.com/tarous89/trialy/blob/91efd6e/docs/scopes/platform-rebuild-2026-12-17/DECISIONS.md) · [Technical scope §§13 and 19](https://github.com/tarous89/trialy/blob/91efd6e/docs/scopes/platform-rebuild-2026-12-17/TECHNICAL_SCOPE.md)
 - [ChatGPT manifest](https://github.com/tarous89/trialy/blob/91efd6e/plugins/chatgpt/plugin.json) · [Claude manifest](https://github.com/tarous89/trialy/blob/91efd6e/plugins/claude/.claude-plugin/plugin.json) · [Legacy packages](https://github.com/tarous89/trialy/tree/91efd6e/plugin)

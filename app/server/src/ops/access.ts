@@ -3,7 +3,7 @@
 // owner manages access; a member reads their own. Roles on one app, access requests and
 // app sharing are in access-apps.ts.
 import crypto from 'node:crypto'
-import { fail, notFound } from '../db/errors.js'
+import { fail, forbidden, notFound } from '../db/errors.js'
 import { define } from '../router/route.js'
 import type { Context } from '../router/types.js'
 import { runInWorkspace, type Context as Open } from '../records/context.js'
@@ -39,6 +39,8 @@ async function keepDraft(context: Context, batch: ReturnType<typeof parseBatch>)
   const digest = crypto.createHash('sha256').update(JSON.stringify(batch)).digest('hex')
   await runInWorkspace(context.db, context.session, context.workspaceId, { write: true }, open => {
     if (!isOwner(open)) fail(403, 'owner_required', 'Only the account owner can change access')
+    // An assistant limited to less than Edit cannot propose to widen anyone's access, its own included.
+    if (open.access.assistant && (open.access.assistant.data !== 'edit' || open.access.assistant.apps !== 'edit')) forbidden('This assistant cannot propose access changes')
     planGrid(batch, open.catalog, open.access.apps, context.workspaceId)      // refuses now what could not be saved later
     return {
       args: { draft: { id, batch, digest } },

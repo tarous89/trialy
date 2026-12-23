@@ -10,7 +10,7 @@ import { ARGS, intLiteral, isUuid, uuidLiteral, Values } from '../compiler/value
 import { runInWorkspace } from '../records/context.js'
 import { cursorKey, seek, writeBefore, type Seek, type Snapshot } from './cursor.js'
 import { FULL_SCOPE, LIMITED_SCOPE, logScope, ROW_EVENT, uuidArray, type LogScope } from './scope.js'
-import { actionsShownAs, authorizationOf, CATEGORY_SQL, describe, eventFacts, isRowEvent, originOf, outcomeOf, recordChanges, shownAction, type Event } from './present.js'
+import { actionsShownAs, assistantOf, authorizationOf, CATEGORY_SQL, describe, eventFacts, isRowEvent, originOf, outcomeOf, recordChanges, shownAction, type Event } from './present.js'
 
 export type ActivityQuery = {
   offset: number; limit: number; query: string; category: string; outcome: string
@@ -93,7 +93,7 @@ function shape(event: Event, scope: LogScope, names: Names, tableLabel: (id: str
   return {
     id: String(event.seq), created_at: event.at, actor_id: event.user_id, action: shownAction(event.action),
     resource_id: event.row_id ?? (row ? null : event.app_id ?? project?.id ?? event.table_id) ?? null,
-    outcome: outcomeOf(event), origin: originOf(event.principal), category: event.category,
+    outcome: outcomeOf(event), origin: originOf(event.principal), ...assistantOf(event.principal), category: event.category,
     project_id: app?.project ?? project?.id ?? null,
     resource_name: (row || !event.app_id ? table : null) ?? app?.name ?? project?.name ?? 'Workspace event',
     app_id: app?.id ?? null, app_name: app?.name ?? null,
@@ -190,7 +190,7 @@ select json_build_object('rows', coalesce((select json_agg(p order by p.seq desc
           const changes = table ? recordChanges(event.changes, scope.fields(table.id)) : []
           return {
             id: String(event.seq), at: event.at, actorId: event.user_id, actorName: event.principal === 'system' ? 'TrialAgents' : nameOf(event.user_id),
-            origin: originOf(event.principal), action: shownAction(event.action), description: describe(event, nameOf, table?.label ?? null),
+            origin: originOf(event.principal), ...assistantOf(event.principal), action: shownAction(event.action), description: describe(event, nameOf, table?.label ?? null),
             ...(changes.length ? { changes } : {}),
           }
         })

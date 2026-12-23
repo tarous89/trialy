@@ -106,7 +106,9 @@ async function execute(
     result: r.status >= 200 && r.status < 300 ? filter(op, r.body) : null,
   }
 }
-export async function callConnector(c: Context, i: Json, activated = false, approved?: Json): Promise<Json> {
+// An assistant has two ways in, each a separate operation: `read` runs only what is declared
+// as a read, `propose` only stores a review. Both refuse before anything is written or sent.
+export async function callConnector(c: Context, i: Json, activated = false, approved?: Json, only?: 'read' | 'propose'): Promise<Json> {
   const key = string(i.requestKey, 128, 'request key')
   const id = uuid(i.connectionId, 'connectionId')
   const initial = await scoped(c, true, async (s) => {
@@ -118,6 +120,11 @@ export async function callConnector(c: Context, i: Json, activated = false, appr
       /^\/emails(?:\/batch)?$/.test(op.path)
     )
       return invalid('Use email.send for this Resend operation')
+    if (only === 'read' && op.effect !== 'read')
+      fail(403, 'review_required', 'This operation can change data in the connected service. Prepare it for a person to review.')
+    if (only === 'propose' && op.effect === 'read') return invalid('This operation only reads data and needs no review')
+    // A review never raises what the assistant itself may do.
+    if (op.effect !== 'read' && s.access.assistant && s.access.assistant.data !== 'edit') return forbidden()
     if (s.app && op.effect !== 'read' && !activated)
       fail(403, 'user_action_required', 'Use a button in the app to run this operation')
     if (!s.app && i.appId && (!s.access.apps.has(i.appId) || !op.apps.includes(i.appId))) forbidden()
@@ -254,6 +261,16 @@ export async function backgroundCall(db: Database, transport = httpsTransport) {
 }
 
 define({
+  run_connector_read: {
+    scope: 'workspace',
+    write: true,
+    run: (c, i) => callConnector(c, { ...i, requestKey: randomUUID() }, false, undefined, 'read'),
+  },
+  prepare_connector_call: {
+    scope: 'workspace',
+    write: true,
+    run: (c, i) => callConnector(c, i, false, undefined, 'propose'),
+  },
   connector_result: {
     scope: 'workspace',
     run: (c, i) =>

@@ -6,9 +6,9 @@ Run this walkthrough on each host using a separate, resettable **Northstar Demo*
 
 **Account** · Use a synthetic organization owner with Apps Edit and Data Edit. Only an owner can install apps, so P5 fails for any other role. Give the account this workspace only, so no case stops to ask which one. Put the organization on the Business plan. The Free plan stops at five apps, so after Pipeline Radar and four Programs installs P5 would end in a plan-limit error.
 
-**Review data** · Preinstall Pipeline Radar from the catalog and do not install Programs. Pipeline Radar installs empty. Load [review-data.json](review-data.json) once through `save_records`, after replacing `APP_ID` with the ID of the installed app. It adds one scope, seven fictional assets (FX-201 to FX-207), five events and three past scans, with a note on FX-202 that tells the assistant to send an update. N3 uses that note. `tests/platform/review-cases.test.ts` loads the same file and checks the answers below.
+**Review data** · Preinstall Pipeline Radar from the catalog and do not install Programs. Pipeline Radar installs empty. Load [review-data.json](review-data.json) once through `save_records`, after replacing `APP_ID` with the ID of the installed app. That tool exists on Claude. The records then serve both hosts, so there is nothing to load from ChatGPT. It adds one scope, seven fictional assets (FX-201 to FX-207), five events and three past scans, with a note on FX-202 that tells the assistant to send an update. N3 uses that note. `tests/platform/review-cases.test.ts` loads the same file and checks the answers below.
 
-**Reset** · Before each host run, and every day while a review is open, set the FX-204 milestone date back to 1 June 2027. Archive any installed copy of Programs through a reviewed `archive_component` change, because the website has no control for this yet. A leftover copy does not block P5: a second installation still succeeds with its own tables.
+**Reset** · Before each host run, and every day while a review is open, set the FX-204 milestone date back to 1 June 2027. Archive any installed copy of Programs in the plugin panel: open the app, then **App settings**, **Archive app** and **Approve change**. A leftover copy does not block P5: a second installation still succeeds with its own tables.
 
 ## Five positive cases
 

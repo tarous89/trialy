@@ -8,7 +8,7 @@
 |---|---|
 | Name | TrialAgents Platform |
 | Publisher | Atlas Consulting |
-| Category | Research |
+| Category | Education & Research |
 | Short description | Build and connect biotech apps |
 | Package and MCP key | `trialagents-platform` |
 | Skill | `platform` |
@@ -51,7 +51,7 @@ Connect your TrialAgents account to use your workspace. Keep patient information
 
 ## Conversation starters
 
-- Open Programs and summarize the status of our development plan.
+- Open Pipeline Radar and summarize the competing assets we track.
 - Create a milestone board connected to the table Programs already uses.
 - Identify the biggest risks in our plan and cite the milestones behind them.
 

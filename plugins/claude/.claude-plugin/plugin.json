@@ -1,23 +1,24 @@
 {
   "name": "trialagents-platform",
   "displayName": "TrialAgents Platform",
-  "version": "0.1.0",
-  "description": "Build and review apps, work with records and documents, and coordinate exchanges in your TrialAgents Platform workspaces.",
+  "version": "0.4.0",
+  "description": "Build and customize biotech research apps in Claude, work with shared records across Claude, ChatGPT and the web, and connect your team’s tools through APIs.",
   "author": {
     "name": "Atlas Consulting",
     "email": "contact@trialagents.com",
     "url": "https://trialagents.com"
   },
   "homepage": "https://platform.trialagents.com/about",
+  "documentationUrl": "https://platform.trialagents.com/connectors",
+  "supportUrl": "https://platform.trialagents.com/support",
   "privacyPolicyUrl": "https://platform.trialagents.com/privacy",
   "termsOfServiceUrl": "https://platform.trialagents.com/terms",
-  "supportUrl": "https://platform.trialagents.com/support",
-  "documentationUrl": "https://platform.trialagents.com/connectors",
   "repository": "https://github.com/tarous89/trialy",
-  "license": "Proprietary",
+  "license": "SEE LICENSE IN LICENSE",
+  "icon": "./assets/icon.png",
   "keywords": [
-    "trialagents",
-    "workspace",
+    "biotech",
+    "research",
     "apps",
     "records",
     "documents"

@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto'
 import { Server, createMcpHandler } from '@modelcontextprotocol/server'
 import { tools, invoke, instructions } from './tools.mjs'
+export const version = '0.4.0'
 const origin = 'https://platform.trialagents.com'
 const mime = 'text/html;profile=mcp-app'
 export const claudeDomain = (audience) =>
@@ -92,12 +93,13 @@ export function platformHttp({ host, audience, authorize, run, readWidget }) {
     const handler = createMcpHandler(
       () => {
         const server = new Server(
-          { name: 'TrialAgents Platform', version: '0.1.0' },
-          { capabilities: { tools: {}, resources: {} }, instructions },
+          { name: 'TrialAgents Platform', version },
+          { capabilities: { tools: {}, resources: {} }, instructions: instructions(host) },
         )
-        server.setRequestHandler('tools/list', async () => ({ tools: tools((await current()).resource.uri) }))
+        server.setRequestHandler('tools/list', async () => ({ tools: tools(host, (await current()).resource.uri) }))
         server.setRequestHandler('tools/call', async ({ params }) =>
           invoke(
+            host,
             params.name,
             params.arguments ?? {},
             (r, panel = false) =>

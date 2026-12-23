@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { buildApp } from './build.js'
+import { CLAIM_KEY, STORE_KEY, keyed, retryKey } from '../records/retry.js'
 import { define } from '../router/route.js'
 import type { Context } from '../router/types.js'
 import { openContext, runInWorkspace, type Context as Open } from '../records/context.js'
@@ -60,7 +61,7 @@ function bindings(open: Open, id: string | null, manifest: Json, connections: Js
 }
 
 async function write(context: Context, input: Json) {
-  known(input, ['appId','expectedVersion','projectId','name','manifest','files','connections'])
+  known(input, ['appId','expectedVersion','projectId','name','manifest','files','connections','requestKey'])
   const manifest = object(input.manifest)
   known(manifest,['manifest','runtime','scope','entry','roles','documents','connectors','email','exchange'])
   if (manifest.manifest !== 2 || manifest.runtime !== 'native') invalid('Use a native v2 manifest')
@@ -87,15 +88,19 @@ async function write(context: Context, input: Json) {
   bindings(before,creating ? null : app,manifest,object(input.connections ?? {}))
   const {source,document} = await buildApp(files,manifest.entry)
   const content = {source, document, sourceDigest:sha(source), documentDigest:sha(document)}
-  return runInWorkspace(context.db, context.session, context.workspaceId, {write:true}, open => {
+  // A retry with the same key answers with the draft that the first call saved.
+  const requestKey = retryKey(context.session, 'draft', input.requestKey, {...input, requestKey:undefined})
+  const saved = (result: Json) => ({...result, url:context.platform.origin + '/apps/' + result.appId + '?workspaceId=' + context.workspaceId + '&draft=' + result.versionId})
+  return keyed(context, requestKey, saved, () => runInWorkspace(context.db, context.session, context.workspaceId, {write:true, requestKey}, open => {
     if (open.access.assistant && open.access.assistant.apps !== 'edit') forbidden('App editing is disabled')
     const links = bindings(open, creating ? null : app, manifest, object(input.connections ?? {}))
     return {
       args:{app,vid,name,project,creating,expected,manifest,links,...content},
-      statements:['select platform.write_native_draft() as r'],
-      read: ([result]) => ({...result as Json, url:context.platform.origin + '/apps/' + app + '?workspaceId=' + context.workspaceId + '&draft=' + vid}),
+      statements:requestKey ? [CLAIM_KEY, 'select platform.write_native_draft() as r', STORE_KEY(`(select jsonb_build_object('appId',a.id,'versionId',a.draft_version_id,'version',a.version,'draft',true)
+        from platform.apps a where a.workspace_id=(platform.args()->>'workspace')::uuid and a.id=(platform.args()->>'app')::uuid)`)] : ['select platform.write_native_draft() as r'],
+      read: results => saved(results[requestKey ? 1 : 0] as Json),
     }
-  })
+  }))
 }
 
 type Version = { name:string; versionId:string; version:number; draft:boolean; initial:boolean; manifest:Json; digest:string; author:string; content:string; enabled:boolean }
@@ -134,7 +139,7 @@ function load(context: Context, app: string, draft?: string, kind: 'source'|'doc
 define({
   read_guide:{scope:'workspace',run:async c=>{
     await openContext(c.db,c.session,c.workspaceId)
-    return {guide:`Use write_app with name, files, connections and a manifest like
+    return {guide:`Use write_app_draft with name, files, connections, requestKey and a manifest like
 {"manifest":2,"runtime":"native","entry":"main.tsx","scope":"workspace","roles":[{"role":"items","fields":[{"field":"name","kind":"text","mode":"write"}]}]}.
 Map each role to its table ID in connections. The default preview is read-only. An owner tests it on the website and approves in the panel or on the website. To revise, supply appId and expectedVersion with the same roles and connections.
 Use index.html, JS, JSX, TS or TSX as entry. Script entries get a root div with id="root". Use relative imports or react 19.3.0, react-dom 19.3.0 (including react-dom/client), recharts 3.5.1, lucide-react 0.555.0, date-fns 4.1.0, htm 3.1.1, @trialagents/app and @trialagents/kit.css. CSS, JSON and local PNG, JPEG, GIF, WebP, SVG and WOFF2 assets are bundled. Send binary files as {base64:string}. Maximum 200 files, 2 MiB source and 3 MiB built document.
@@ -150,7 +155,7 @@ Do not rely on network, cookies, localStorage, IndexedDB, workers, downloads, po
     if(!c.caller.channel.startsWith('panel-')) return forbidden()
     const id=uuid(i.appId,'appId'),draft=i.draft?uuid(i.draft,'draft'):undefined
     const v=await load(c,id,draft)
-    if(v.manifest.runtime==='native')return {name:v.name,websiteOnly:true,url:c.platform.origin+'/apps/'+id+'?workspaceId='+c.workspaceId+(draft?'&draft='+draft:'')}
+    if(v.manifest.runtime==='native')return {name:v.name,version:v.version,appRole:v.appRole,websiteOnly:true,url:c.platform.origin+'/apps/'+id+'?workspaceId='+c.workspaceId+(draft?'&draft='+draft:'')}
     return v
   }},
   open_native_app:{scope:'workspace',website:true,run:(c,i) => load(c,uuid(i.appId,'appId'),i.draft ? uuid(i.draft,'draft') : undefined)},

@@ -12,7 +12,8 @@ import {Button,SearchField} from './ui/Controls.js';
 import {Icon} from './ui/Icon.js';
 type Call=(name:string,args:any)=>Promise<any>;
 const text=(v:any)=>v==null?'—':Array.isArray(v)?v.join(', '):typeof v==='boolean'?(v?'True':'False'):String(v);
-export function DatabasePanel({workspaceId,projectId='',call,onAccess,onDownload,contextActive=true}:{contextActive?:boolean;workspaceId:string;projectId?:string;call:Call;onDownload?:(name:string,text:string)=>Promise<void>;onOpenTable:(id:string)=>void;onAccess:(workspaceId:string)=>void}){
+/** `firstTableId` is the table a link asked for. It is looked up once, also beyond the first page of tables. */
+export function DatabasePanel({workspaceId,projectId='',call,onAccess,onDownload,contextActive=true,firstTableId}:{contextActive?:boolean;firstTableId?:string;workspaceId:string;projectId?:string;call:Call;onDownload?:(name:string,text:string)=>Promise<void>;onOpenTable:(id:string)=>void;onAccess:(workspaceId:string)=>void}){
  const [contextEdits,setContextEdits]=useState<string[]>([]);const contextDirty=contextEdits.length>0;
  const [expanded,setExpanded]=useState<Record<string,boolean>>({}),[adding,setAdding]=useState(false);
  const [catalogStart,setCatalogStart]=useState(0);
@@ -26,13 +27,18 @@ export function DatabasePanel({workspaceId,projectId='',call,onAccess,onDownload
  const dirty=Object.keys(edits).length+deleted.length>0;
  const tableWorkspace=tables.find(t=>t.id===selected)?.workspaceId??workspaceId;
  const invoke=(name:string,args:any={})=>call(name,{workspaceId:tableWorkspace,...args});
- const catalogRequest=useRef(0);
- async function catalog(start=catalogStart){const g=generation.current,n=++catalogRequest.current;try{
+ const catalogRequest=useRef(0),wanted=useRef(firstTableId);
+ async function catalog(start=catalogStart):Promise<void>{const g=generation.current,n=++catalogRequest.current;try{
   const p=await call('read_account_schema',{offset:start,limit:25});
   if(g!==generation.current||n!==catalogRequest.current)return;
+  if(wanted.current&&!p.tables.some((t:any)=>t.id===wanted.current)){
+   if(p.nextOffset!==null)return catalog(p.nextOffset);
+   wanted.current=undefined;if(start)return catalog(0);
+  }
+  const linked=wanted.current;wanted.current=undefined;
   setTables(p.tables);setCatalogOffset(p.nextOffset);setCatalogStart(start);
-  setSelected(old=>p.tables.some((t:any)=>t.id===old)?old:p.tables[0]?.id??'');
-  setExpanded(old=>Object.keys(old).length?old:{[p.tables[0]?.id]:true});setOffset(0);
+  setSelected(old=>p.tables.some((t:any)=>t.id===old)?old:linked??p.tables[0]?.id??'');
+  setExpanded(old=>Object.keys(old).length?old:{[linked??p.tables[0]?.id]:true});setOffset(0);
  }catch(e){if(g===generation.current&&n===catalogRequest.current)setError((e as Error).message);}}
 
  useEffect(()=>{generation.current++;setCatalogStart(0);setAdding(false);setExpanded({});setTables([]);setSelected('');setPage(null);setEdits({});setDeleted([]);setEditing(false);setPendingReceipt(null);setError('');void catalog(0);return()=>{generation.current++;};},[workspaceId]);

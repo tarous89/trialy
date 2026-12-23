@@ -3,7 +3,7 @@
 // comes from the access snapshot; what concerns other people is decided inside the
 // statement that changes it.
 import crypto from 'node:crypto'
-import { fail, invalid, notFound } from '../db/errors.js'
+import { fail, forbidden, invalid, notFound } from '../db/errors.js'
 import { define } from '../router/route.js'
 import type { Context } from '../router/types.js'
 import { runInWorkspace, type Context as Open } from '../records/context.js'
@@ -189,6 +189,7 @@ define({
       return shareGuards(() => inWorkspace(context, true, open => {
         const mine = roleOn(open, config.appId) ?? notFound('Component not found')
         if (mine !== 'owner') fail(403, 'app_owner_required', 'Only an owner of this app can share it')
+        if (open.access.assistant && open.access.assistant.apps !== 'edit') forbidden('App editing is disabled')
         return {
           args: { share: { id, body: { ...config, bindings: sharedBindings(open.catalog, config) } } }, statements: [PREPARE_SQL],
           read: results => ({
